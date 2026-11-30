@@ -5892,6 +5892,41 @@ where
 
 - Because CoverageCollections have a different range per parameter, and both an analyte and its qualifier are unique parameters with regards to OGC EDR standards, requesting one or the other doesn't give the user a full picture. Both must be requested to fully understand an analyte. To adhere to OGC EDR standards it was decided that `?parameter-name=analyte` will *not* return the `analyte qualifier` time series. The user *must* request `?parameter-name=analyte,analyte qualifier` to get both the measurements and any/all associated qualifiers.
 
+## Endpoints
+
+Paths are relative to the base path, `/ogcapi/collections/water_chemistry`. Required parameters are in **bold**.
+
+| **Method** | **Path** | **Query parameters** | **Response type** | **Use** |
+| --- | --- | --- | --- | --- |
+| GET | `/` | `f` | JSON (collection metadata) | Describe the collection: title, description, spatial/temporal extent, the parameters it serves (`parameter_names`), and the query types it supports (`data_queries`). |
+| GET | `/locations` | `datetime`, `parameter-name`, `bbox`, `f` | GeoJSON `FeatureCollection` (see [Sites](#sites)) | List every well that has at least one reading matching the filters. With no parameters, returns every well in the collection. |
+| GET | `/locations/{locId}` | `datetime`, `parameter-name`, `f` | CoverageJSON `CoverageCollection` (see [Time series](#time-series)) | Get the time series for one well. `locId` is the feature `id` from `/locations`. With no `datetime`, returns the well's entire record. |
+| GET | `/position` | **`coords`**, `datetime`, `parameter-name`, `f` | CoverageJSON `CoverageCollection` | Get time series for wells whose location intersects the `coords` WKT geometry. A `Point` must match a well's coordinates exactly, so prefer `/locations/{locId}` for a single well. |
+| GET | `/area` | **`coords`**, `datetime`, `parameter-name`, `f` | CoverageJSON `CoverageCollection` | Get time series for every well inside the `coords` WKT `Polygon`. `coords` is a required query parameter.|
+| GET | `/cube` | **`bbox`**, `datetime`, `parameter-name`, `f` | CoverageJSON `CoverageCollection` | Get time series for every well inside the `bbox`. `bbox` is a required query parameter. |
+
+Parameter behaviour:
+
+- `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the reading timestamps.
+- `parameter-name`: comma-separated. `<analyte>` and `<analyte> qualifier` are separate parameters, so naming only one omits the other's range.
+  - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`. The qualifier is meant to be read alongside the level.
+- `bbox` is a comma-separated list of the following values: `minx`, `miny`, `maxx`, `maxy`. They are defined via longitude and latitude in WGS84 (EPSG:4326).
+- `coords` is a WKT Polygon that uses longitude latitude pairs, defined using WGS84 (EPS:4326).
+- `f`: `json` (default for clients) or `html`.
+
+Not supported:
+
+- `/radius`, `/trajectory`, `/corridor` and `/items` return `400 Unsupported query type`.
+- `/instances` returns an empty list. Manual readings have no transducer deployments.
+- `z` and `crs` are accepted, and so is `limit` on `/locations`, but they are ignored. There is no pagination.
+
+Responses:
+
+- `200`: data found.
+- `204 No Content`: the coverage queries (`/locations/{locId}`, `/position`, `/area`, `/cube`) matched no readings.
+- `400`: invalid parameter, e.g. missing `coords` or `bbox`, malformed WKT.
+- `413`: request too large (planned; see [Integration with WeaverAPI](#integration-with-weaverapi)).
+
 ## ogc_waterchemistry view
 
 - Add `unit_symbol_column` and `unit_label_column` so that the symbols and labels for each `observedProperty` can differ. See [EDR Formation/Construction](#edr-formationconstruction) for more details.
@@ -5925,3 +5960,4 @@ where
 - Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
 - Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
 - Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
+- The lookup tables were not imported, meaning each analytes description is not accessible from the database. Should we import those tables? If not, should the descriptions just be the analytes, even if they're not clear to the public.
