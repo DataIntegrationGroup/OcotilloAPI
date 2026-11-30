@@ -5911,7 +5911,7 @@ Parameter behaviour:
 - `parameter-name`: comma-separated. `<analyte>` and `<analyte> qualifier` are separate parameters, so naming only one omits the other's range.
   - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`. The qualifier is meant to be read alongside the level.
 - `bbox` is a comma-separated list of the following values: `minx`, `miny`, `maxx`, `maxy`. They are defined via longitude and latitude in WGS84 (EPSG:4326).
-- `coords` is a WKT Polygon that uses longitude latitude pairs, defined using WGS84 (EPS:4326).
+- `coords`: WKT using longitude latitude pairs in WGS84 (EPSG:4326). Use `POINT` or `MULTIPOINT` for `/position`, or `POLYGON` or `MULTIPOLYGON` for `/area`.
 - `f`: `json` (default for clients) or `html`.
 
 Not supported:
