@@ -4850,9 +4850,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "mg/L",
+                "symbol": "dimensionless",
                 "label": {
-                    "en": "mg/L"
+                    "en": "dimensionless"
                 }
             }
         },
