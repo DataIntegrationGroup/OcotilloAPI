@@ -11,7 +11,7 @@
 | Authentication | None, public data only for `/ogcapi/...`. |
 
 # Purpose
-The purpose of this document is to determine and record the shape of the `/water_chemistryt` OGC EDR API endpoints. These endpoints will be used by external sources and so the schemas defined herein will act as the source of truth for how it will be shaped by OcotilloAPI and how it will be consumed by others (e.g. WeaverAPI).
+The purpose of this document is to determine and record the shape of the `/water_chemistry` OGC EDR API endpoints. These endpoints will be used by external sources and so the schemas defined herein will act as the source of truth for how it will be shaped by OcotilloAPI and how it will be consumed by others (e.g. WeaverAPI).
 
 # /water_chemistry
 
@@ -19,8 +19,8 @@ The purpose of this document is to determine and record the shape of the `/water
 The data served by the `/water_chemistry` OGC EDR endpoints will consist of
 
 - Well information and water chemistry observations.
-- Public data for `/ogcapi/water_chemistry/` endpoints.
-- Both real and `null` values, both of which contain corresponding reasons for their state.
+- Public data for `/ogcapi/collections/water_chemistry/` endpoints.
+- Both real and `null` values. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier.
 
 ### Shape
 
@@ -41,12 +41,15 @@ The sites will be returned as a FeatureCollection of [GeoJSONs](https://geojson.
             },
             "properties": {
                 "name": name,
-                "elevation": elevation,
-                "elevation_units": "m",
-                "horizontal_datum": "WGS84",
+                "ground_surface_elevation": elevation,
+                "ground_surface_elevation_units": "m",
                 "vertical_datum": "NAVD88",
                 "well_depth": well_depth,
                 "well_depth_units": "ft",
+                "geologic_formation": {
+                    "code": code,
+                    "description": description
+                },
                 "alternate_ids": [
                     {
                         "id": id,
@@ -60,18 +63,21 @@ The sites will be returned as a FeatureCollection of [GeoJSONs](https://geojson.
 }
 ```
 
-where
+where, for the following, `id` is at `features[].id` and all other fields are under `features[].properties`
 
 | **Field** | **Type** | **Description** |
 | --- | --- | --- |
-| `id` | `str` | Internal id of the well |
-| `elevation` | `float` | Elevation of the well, in meters |
-| `elevation_units` | `str` | Always `"m"` |
-| `horizontal_datum` | `str` | Always `"WGS84"` |
+| `id` | `int` | Internal id of the well |
+| `name` | `str` | The name of the well (e.g. the PointID) |
+| `ground_surface_elevation` | `float` | Elevation of the ground surface where the well is located, in meters |
+| `ground_surface_elevation_units` | `str` | Always `"m"` |
 | `vertical_datum` | `str` | Always `"NAVD88"` |
 | `well_depth` | `float` or `null` | Depth of the well, in feet |
 | `well_depth_units` | `str` | Always `"ft"` |
+| `geologic_formation` | `dict` | The geologic formation completion code and description |
 | `alternate_ids` | `list` | Alternate ids for the well. Each element is an object with `id`, `relation`, and `organization` |
+
+According to the standard [RFC 7946](https://www.rfc-editor.org/info/rfc7946/#section-4) the CRS must be "a geographic coordinate reference system, using the World Geodetic System 1984 (WGS 84) datum, with longitude and latitude units of decimal degrees."
 
 #### Time series
 
@@ -109,12 +115,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "3H qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "3H:3He Age": {
             "type": "Parameter",
@@ -143,12 +165,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "3H:3He Age qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ag": {
             "type": "Parameter",
@@ -177,12 +215,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ag qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ag(total)": {
             "type": "Parameter",
@@ -211,12 +265,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ag(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Al": {
             "type": "Parameter",
@@ -245,12 +315,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Al qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Al(total)": {
             "type": "Parameter",
@@ -279,12 +365,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Al(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "ALK": {
             "type": "Parameter",
@@ -313,12 +415,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "ALK qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "As": {
             "type": "Parameter",
@@ -347,12 +465,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "As qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "As(total)": {
             "type": "Parameter",
@@ -381,12 +515,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "As(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "AsIII": {
             "type": "Parameter",
@@ -415,12 +565,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "AsIII qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "AsV": {
             "type": "Parameter",
@@ -449,12 +615,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "AsV qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "B": {
             "type": "Parameter",
@@ -483,12 +665,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "B qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "B(total)": {
             "type": "Parameter",
@@ -517,12 +715,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "B(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ba": {
             "type": "Parameter",
@@ -551,12 +765,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ba qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ba(total)": {
             "type": "Parameter",
@@ -585,12 +815,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ba(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Be": {
             "type": "Parameter",
@@ -619,12 +865,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Be qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Be(total)": {
             "type": "Parameter",
@@ -653,12 +915,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Be(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Br": {
             "type": "Parameter",
@@ -687,12 +965,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Br qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "C13r": {
             "type": "Parameter",
@@ -721,12 +1015,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "C13r qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "C14": {
             "type": "Parameter",
@@ -755,12 +1065,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "C14 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "C14_corrected": {
             "type": "Parameter",
@@ -789,12 +1115,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "C14_corrected qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "C14_years": {
             "type": "Parameter",
@@ -823,12 +1165,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "C14_years qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ca": {
             "type": "Parameter",
@@ -857,12 +1215,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ca qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ca(total)": {
             "type": "Parameter",
@@ -891,12 +1265,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ca(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cd": {
             "type": "Parameter",
@@ -925,12 +1315,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cd qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cd(total)": {
             "type": "Parameter",
@@ -959,12 +1365,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cd(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CFC11": {
             "type": "Parameter",
@@ -993,12 +1415,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CFC11 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CFC113": {
             "type": "Parameter",
@@ -1027,12 +1465,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CFC113 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CFC113_12": {
             "type": "Parameter",
@@ -1061,12 +1515,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CFC113_12 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CFC12": {
             "type": "Parameter",
@@ -1095,12 +1565,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CFC12 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cl": {
             "type": "Parameter",
@@ -1129,12 +1615,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cl qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CN6": {
             "type": "Parameter",
@@ -1163,12 +1665,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CN6 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Co": {
             "type": "Parameter",
@@ -1197,12 +1715,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Co qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Co(total)": {
             "type": "Parameter",
@@ -1231,12 +1765,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Co(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CO3": {
             "type": "Parameter",
@@ -1265,12 +1815,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CO3 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "CONDLAB": {
             "type": "Parameter",
@@ -1299,12 +1865,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "CONDLAB qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cr": {
             "type": "Parameter",
@@ -1333,12 +1915,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cr qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cr(total)": {
             "type": "Parameter",
@@ -1367,12 +1965,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cr(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cu": {
             "type": "Parameter",
@@ -1401,12 +2015,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cu qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Cu(total)": {
             "type": "Parameter",
@@ -1435,12 +2065,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Cu(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "d13C-DIC": {
             "type": "Parameter",
@@ -1469,12 +2115,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "d13C-DIC qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "d18O-SO4": {
             "type": "Parameter",
@@ -1503,12 +2165,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "d18O-SO4 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "d34S-SO4": {
             "type": "Parameter",
@@ -1537,12 +2215,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "d34S-SO4 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "DOC": {
             "type": "Parameter",
@@ -1571,12 +2265,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "DOC qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "ERT": {
             "type": "Parameter",
@@ -1605,12 +2315,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "ERT qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "F": {
             "type": "Parameter",
@@ -1639,12 +2365,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "F qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Fe": {
             "type": "Parameter",
@@ -1673,12 +2415,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Fe qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Fe(total)": {
             "type": "Parameter",
@@ -1707,12 +2465,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Fe(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "H2r": {
             "type": "Parameter",
@@ -1741,12 +2515,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "H2r qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "H2S": {
             "type": "Parameter",
@@ -1775,12 +2565,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "H2S qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "HCO3": {
             "type": "Parameter",
@@ -1809,12 +2615,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "HCO3 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Hg": {
             "type": "Parameter",
@@ -1843,12 +2665,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Hg qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Hg(total)": {
             "type": "Parameter",
@@ -1877,12 +2715,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Hg(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "HRD": {
             "type": "Parameter",
@@ -1911,12 +2765,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "HRD qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "IONBAL": {
             "type": "Parameter",
@@ -1945,12 +2815,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "IONBAL qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "K": {
             "type": "Parameter",
@@ -1979,12 +2865,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "K qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "K(total)": {
             "type": "Parameter",
@@ -2013,12 +2915,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "K(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Li": {
             "type": "Parameter",
@@ -2047,12 +2965,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Li qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Li(total)": {
             "type": "Parameter",
@@ -2081,12 +3015,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Li(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Mg": {
             "type": "Parameter",
@@ -2115,12 +3065,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Mg qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Mg(total)": {
             "type": "Parameter",
@@ -2149,12 +3115,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Mg(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Mn": {
             "type": "Parameter",
@@ -2183,12 +3165,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Mn qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Mn(total)": {
             "type": "Parameter",
@@ -2217,12 +3215,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Mn(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Mo": {
             "type": "Parameter",
@@ -2251,12 +3265,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Mo qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Mo(total)": {
             "type": "Parameter",
@@ -2285,12 +3315,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Mo(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Na": {
             "type": "Parameter",
@@ -2319,12 +3365,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Na qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Na(total)": {
             "type": "Parameter",
@@ -2353,12 +3415,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Na(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Na+K": {
             "type": "Parameter",
@@ -2387,12 +3465,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Na+K qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "NH3": {
             "type": "Parameter",
@@ -2421,12 +3515,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "NH3 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "NH4": {
             "type": "Parameter",
@@ -2455,12 +3565,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "NH4 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ni": {
             "type": "Parameter",
@@ -2489,12 +3615,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ni qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ni(total)": {
             "type": "Parameter",
@@ -2523,12 +3665,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ni(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "NO2": {
             "type": "Parameter",
@@ -2557,12 +3715,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "NO2 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "NO2(N)": {
             "type": "Parameter",
@@ -2591,12 +3765,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "NO2(N) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "NO3": {
             "type": "Parameter",
@@ -2625,12 +3815,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "NO3 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "NO3(N)": {
             "type": "Parameter",
@@ -2659,12 +3865,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "NO3(N) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "O18r": {
             "type": "Parameter",
@@ -2693,12 +3915,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "O18r qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "OH": {
             "type": "Parameter",
@@ -2727,12 +3965,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "OH qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Pb": {
             "type": "Parameter",
@@ -2761,12 +4015,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Pb qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Pb(total)": {
             "type": "Parameter",
@@ -2795,12 +4065,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Pb(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "pHL": {
             "type": "Parameter",
@@ -2829,12 +4115,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "pHL qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "PO4": {
             "type": "Parameter",
@@ -2863,12 +4165,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "PO4 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sb": {
             "type": "Parameter",
@@ -2897,12 +4215,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sb qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sb(total)": {
             "type": "Parameter",
@@ -2931,12 +4265,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sb(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Se": {
             "type": "Parameter",
@@ -2965,12 +4315,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Se qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Se(total)": {
             "type": "Parameter",
@@ -2999,12 +4365,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Se(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sf6": {
             "type": "Parameter",
@@ -3033,12 +4415,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sf6 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Si": {
             "type": "Parameter",
@@ -3067,12 +4465,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Si qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Si(total)": {
             "type": "Parameter",
@@ -3101,12 +4515,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Si(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "SiO2": {
             "type": "Parameter",
@@ -3135,12 +4565,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "SiO2 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sn": {
             "type": "Parameter",
@@ -3169,12 +4615,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sn qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sn(total)": {
             "type": "Parameter",
@@ -3203,12 +4665,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sn(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "SO4": {
             "type": "Parameter",
@@ -3237,12 +4715,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "SO4 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sr": {
             "type": "Parameter",
@@ -3271,12 +4765,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sr qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sr(total)": {
             "type": "Parameter",
@@ -3305,12 +4815,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sr(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Sr87:Sr86": {
             "type": "Parameter",
@@ -3339,12 +4865,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Sr87:Sr86 qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "TAn": {
             "type": "Parameter",
@@ -3373,12 +4915,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "TAn qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "TCat": {
             "type": "Parameter",
@@ -3407,12 +4965,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "TCat qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "TDS": {
             "type": "Parameter",
@@ -3441,12 +5015,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "TDS qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Th": {
             "type": "Parameter",
@@ -3475,12 +5065,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Th qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Th(total)": {
             "type": "Parameter",
@@ -3509,12 +5115,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Th(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ti": {
             "type": "Parameter",
@@ -3543,12 +5165,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ti qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Ti(total)": {
             "type": "Parameter",
@@ -3577,12 +5215,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Ti(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "TKN": {
             "type": "Parameter",
@@ -3611,12 +5265,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "TKN qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Tl": {
             "type": "Parameter",
@@ -3645,12 +5315,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Tl qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Tl(total)": {
             "type": "Parameter",
@@ -3679,12 +5365,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Tl(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "TN": {
             "type": "Parameter",
@@ -3713,12 +5415,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "TN qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "TOC": {
             "type": "Parameter",
@@ -3747,12 +5465,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "TOC qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "U": {
             "type": "Parameter",
@@ -3781,12 +5515,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "U qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "U(total)": {
             "type": "Parameter",
@@ -3815,12 +5565,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "U(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "V": {
             "type": "Parameter",
@@ -3849,12 +5615,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "V qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "V(total)": {
             "type": "Parameter",
@@ -3883,12 +5665,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "V(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Zn": {
             "type": "Parameter",
@@ -3917,12 +5715,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Zn qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         },
         "Zn(total)": {
             "type": "Parameter",
@@ -3951,12 +5765,28 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "id": "Zn(total) qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
-                }
-            },
-            "categories": [
-                "Non-detect",
-                "Greater than"
-            ]
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "label": {
+                            "en": "Non-detect. Less than the MDL or MRL."
+                        }
+                    },
+                    {
+                        "id": "Greater than",
+                        "label": {
+                            "en": "Greater than"
+                        }
+                    },
+                    {
+                        "id": "No analysis done for this parameter at this day/time",
+                        "label": {
+                            "en": "No analysis done for this parameter at this day/time"
+                        }
+                    }
+                ]
+            }
         }
     },
     "coverages": [
@@ -3995,38 +5825,103 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             },
             "ranges": {
-                "groundwater level below ground surface": {
+                "3H": {
                     "type": "NdArray",
                     "dataType": "float",
                     "axisNames": ["t"],
                     "shape": [n],
-                    "values": [value 1, value 2, ..., value n]
+                    "values": [3H value 1, 3H value 2, ..., 3H value n]
                 },
-                "groundwater level reason": {
+                "3H qualifier": {
                     "type": "NdArray",
                     "dataType": "string",
                     "axisNames": ["t"],
                     "shape": [n],
-                    "values": [value 1 reason, value 2 reason, ..., value n reason]
+                    "values": [3H value 1 qualifier, 3H value 2 qualifier, ..., 3H value n qualifier]
+                },
+                "3H:3He Age": {
+                    "type": "NdArray",
+                    "dataType": "float",
+                    "axisNames": ["t"],
+                    "shape": [n],
+                    "values": [3H:3He Age value 1, 3H:3He Age value 2, ..., 3H:3He Age value n]
+                },
+                "3H:3He Age qualifier": {
+                    "type": "NdArray",
+                    "dataType": "string",
+                    "axisNames": ["t"],
+                    "shape": [n],
+                    "values": [3H:3He Age value 1 qualifier, 3H:3He Age value 2 qualifier, ..., 3H:3He Age value n qualifier]
+                },
+                ...,
+                "Zn(total)": {
+                    "type": "NdArray",
+                    "dataType": "float",
+                    "axisNames": ["t"],
+                    "shape": [n],
+                    "values": [Zn(total) value 1, Zn(total) value 2, ..., Zn(total) value n]
+                },
+                "Zn(total) qualifier": {
+                    "type": "NdArray",
+                    "dataType": "string",
+                    "axisNames": ["t"],
+                    "shape": [n],
+                    "values": [Zn(total) value 1 qualifier, Zn(total) value 2 qualifier, ..., Zn(total) value n qualifier]
                 }
             }
-        }
+        },
+        ...
     ]
 }
 ```
 
+where
+
+| **Field** | **Type** | **Description** |
+| --- | --- | --- |
+| `coverages[].id` | `str` | Relates the coverage back to the feature's (well's) `id` where it is measured. Note that `id` is a `str` for coverages but an `int` for features |
+| `coverages[].domain.axes.x.values` | `list[float]` | Longitude of the well. There is only one item in the list. |
+| `coverages[].domain.axes.y.values` | `list[float]` | Latitude of the well. There is only one item in the list. |
+| `coverages[].domain.axes.t.values` | `list[str]` | ISO 8601 datetime strings for each element in each range |
+| `coverages[].ranges["<parameter>"].shape` | `list[int]` | `[n]`, where n is the number of observations in the coverage for a given parameter. Null values are counted. |
+| `coverages[].ranges["<parameter>"].values` | `list[float \| null]` | observations for a given parameter |
+| `coverages[].ranges["<parameter> qualifier"].shape` | `list[int]` | `[n]`, where n is the number of qualifiers in the coverage for a given parameter. Null values are counted. |
+| `coverages[].ranges["<parameter> qualifier"].values` | `list[str \| null]` | qualifiers for each observation for a given parameter. Null values are counted. |
+
 # Notes
+
+- Because CoverageCollections have a different range per parameter, and both an analyte and its qualifier are unique parameters with regards to OGC EDR standards, requesting one or the other doesn't give the user a full picture. Both must be requested to fully understand an analyte. To adhere to OGC EDR standards it was decided that `?parameter-name=analyte` will *not* return the `analyte qualifier` time series. The user *must* request `?parameter-name=analyte,analyte qualifier` to get both the measurements and any/all associated qualifiers.
 
 ## ogc_waterchemistry view
 
-The following fields will need to be changed/coerced (using an if statement?) since they differ from the keys in the parameters. This is because the `parameter-name` query parameter is provided as a comma-separated list, so the names can't contain commas.
-
-- 
+- Add `unit_symbol_column` and `unit_label_column` so that the symbols and labels for each `observedProperty` can differ. See [EDR Formation/Construction](#edr-formationconstruction) for more details.
+- Each row will account for an observation at the same day/time. That means that each row will have the observation's value and its associated qualifier.
+- Coerce `Symbol` field to the qualifier categories in the view.
 
 ## EDR Formation/Construction
 
-- the `observedProperty` no longer corresponds with the key, so the edr_provider needs to be updated
+- The `observedProperty` units have varying `symbol`s and `label`s, so the EDR provider and dictionaries will need to be updated to account for this. Each `parameter_column` dictionary should have a `unit_symbol_column` and `unit_label_column`. This will then get read in by the provider. For this change...
+  - Update the dictionaries
+  - Update the StationEDRProvider
+  - Update `ogc_manual_waterlevels` and `ogc_internal_manual_waterlevels` views
+  - Update `ogc_waterchemistry` and `ogc_internal_waterchemistry` views
+  - Update the tests
+- If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `No analysis done for this parameter at this day/time`.
+  - Update the lexicon to have this qualifier message because the categories are 
+
+## Lexicon
+- Add the qualifier categories to the lexicon.
 
 # Outstanding questions
 
-- What should we do for the `id` in the observedProperty? Is there a URL we can link to? Some other suggestion?
+- Is the qualifier `No analysis done for this parameter at this day/time` sufficient and descriptive enough?
+- Because the qualifiers are categorical, the "no analysis done at this day/time" message should remain vague enough to apply to each parameter. Since the message will be in each parameter's qualifier series, it should be easily applied to that specific parameter. Should, however, it say `No analysis done at this day/time` since the qualifier itself is a parameter? Or would that be confusing?
+- Since we are naming the qualifier here `parameter qualifier` should we update the manual waterlevels view to rename `groundwater level reason` to `groundwater level below ground surface qualifier`?
+- Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
+- Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
+- Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
+- What does the `M` "Symbol" mean? Also in `NMA_MinorandTraceChemistry`.
+- Is the data coming from `NMA_MajorChemistry` and `NMA_MinorandTraceChemistry` only? Or are we also going to include radionucliides and field parameters? (Should those be separate collections?)
+- Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
+- Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
+- Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
