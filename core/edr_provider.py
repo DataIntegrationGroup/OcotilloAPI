@@ -18,24 +18,57 @@ A PostgreSQL-backed OGC API - EDR provider for pygeoapi (see ADR3).
 
 pygeoapi's bundled EDR providers target gridded/xarray data. Ocotillo's
 observational data is relational point/time-series, so this provider serves
-CoverageJSON directly from the publication-filtered ``ogc_waterlevels`` and
+CoverageJSON directly from the publication-filtered ``ogc_manual_waterlevels`` and
 ``ogc_water_chemistry`` views.
 
-Each backing view is a flat table of readings with the columns::
+Each backing view is a flat table with one row per reading. Every view has the
+station columns::
 
-    id, thing_id, station_name, longitude, latitude, datetime,
-    value, unit, parameter_name, release_status
-    (+ deployment_id on ogc_waterlevels)
+    id, thing_id, thing_type, name, longitude, latitude, release_status
 
-The provider groups readings by station (``thing_id``) into a CoverageJSON
-``PointSeries`` coverage, one parameter per ``parameter_name``. Transducer
-deployments (``deployment_id``) are exposed as EDR instances of the
-``waterlevels`` collection.
+plus the independent-axis column the collection names in ``independent_axis``
+(``{"axis": "t", "column": "datetime"}`` for a time series), and optionally:
+
+    <instance_field>  e.g. a deployment id, exposed as EDR instances
+
+Parameters are not fixed columns. Each entry in the collection's
+``parameter_columns`` names a group of columns that carries one parameter value
+per row::
+
+    name_column       the parameter's name, read from the data (SELECT DISTINCT)
+    value_column      its value, of the entry's data_type (float/integer/string)
+    unit_column       its unit, or None for a parameter without one
+    lexicon_category  for a categorical parameter, the lexicon category whose
+                      terms are its allowed values (published as CoverageJSON
+                      categories); None otherwise
+
+so a view can carry several parameters on one row (wide), many parameters down
+one name column (long), or both. ``ogc_manual_waterlevels``, for example::
+
+    observation_parameter_name  'groundwater level below ground surface'
+    observation_value           value - COALESCE(measuring_point_height, 0)
+    observation_unit            'ft'
+    qualifier_parameter_name    'groundwater level reason'
+    qualifier_value             groundwater_level_reason
+    (no unit column)
+
+Rules the views must follow:
+
+- emit the name on every row that carries the parameter, even when the value
+  is null, or discovery can miss the parameter entirely; a null name means
+  the row carries nothing for that entry;
+- a name appears in only one ``parameter_columns`` entry, with one unit.
+
+The provider groups rows by station (``thing_id``) into one CoverageJSON
+coverage each, with one range per parameter along the independent axis.
+Parameters on the same row share an axis index. Only a time axis
+(``PointSeries``) is supported today.
 """
 
 import logging
 import os
 import re
+from datetime import datetime
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -73,7 +106,24 @@ def _expand_env(value):
     return _ENV_RE.sub(lambda m: os.environ.get(m.group(1), ""), value)
 
 
-class WaterEDRProvider(BaseEDRProvider):
+def categories_from_lexicon(rows):
+    """CoverageJSON categories from lexicon ``term``/``definition`` rows.
+
+    Each category's id and label are the term. A description is added only
+    where the definition says more than the term itself; many lexicon terms
+    are their own definition, and repeating them adds nothing.
+    """
+    categories = []
+    for row in rows:
+        term, definition = row["term"], row["definition"]
+        category = {"id": term, "label": {"en": term}}
+        if definition and definition != term:
+            category["description"] = {"en": definition}
+        categories.append(category)
+    return categories
+
+
+class StationEDRProvider(BaseEDRProvider):
     """EDR provider serving CoverageJSON from a flat ogc_* readings view."""
 
     def __init__(self, provider_def):
@@ -88,20 +138,39 @@ class WaterEDRProvider(BaseEDRProvider):
             "password": _expand_env(data.get("password", "")),
         }
         # The backing view is a trusted, config-supplied identifier.
-        self.table = provider_def.get("table")
-        self.id_field = provider_def.get("id_field", "id")
-        self.time_field = "datetime"
-        # Only the waterlevels collection exposes transducer instances.
+        self.table = provider_def["table"]
+        self.id_field = provider_def["id_field"]
+        self.parameter_columns = provider_def["parameter_columns"]
+        self.station_properties = provider_def["station_properties"]
+        self.independent_axis = provider_def["independent_axis"]["axis"]
+        self.independent_axis_column_name = provider_def["independent_axis"]["column"]
+
+        # optional - .get defaults to None if not present
         self.instance_field = provider_def.get("instance_field")
 
-        self._fields = {}
-        self.get_fields()
+        if self.independent_axis == "t":
+            self.domain_type = "PointSeries"
+            self.independent_axis_transformer = datetime.isoformat
+            self.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
+        else:
+            # Only "t" (time) is currently supported as the independent axis.
+            # Future support for other independent axes (e.g., vertical "z") may be added here.
+            raise ValueError(f"Unsupported independent axis: {self.independent_axis}")
 
-        # Station metadata carried by some backing views but not others: the
-        # chemistry views (d9e0f1a2b3c4) span wells and springs and expose
-        # thing_type so a consumer can tell them apart. Detected rather than
-        # assumed, so a view without the column keeps working unchanged.
-        self._has_thing_type = self._has_column("thing_type")
+        self._fields = {}
+        # parameter name -> CoverageJSON categories, for categorical parameters.
+        # Filled by get_fields during discovery, since names come from the data.
+        self._lexicon_categories = {}
+
+        # each request loads its own provider, meaning the fields need to be discovered each time.
+        # there is currently no caching mechanism for discovered fields.
+        # if we run into latency issues we may need to implement caching for discovered fields, such
+        # as at the module level (keyed by table name, for example).
+        # parameter name -> the one unit published for it, for parameters whose
+        # rows report more than one (R13); rows in other units are skipped.
+        # Filled by get_fields.
+        self._kept_units = {}
+        self.get_fields()
 
     # ------------------------------------------------------------------ db
     def _connect(self):
@@ -148,6 +217,9 @@ class WaterEDRProvider(BaseEDRProvider):
     def get_fields(self):
         """Return the parameter-name fields present in the backing view.
 
+        In an EDR provider ``fields`` are the parameters, not the supporting view's
+        columns in the database.
+
         Each call hands back fresh per-field dicts. pygeoapi's
         get_collection_schema mutates what a provider returns in place --
         popping ``format``, assigning ``x-ogc-role`` -- so returning the
@@ -156,29 +228,144 @@ class WaterEDRProvider(BaseEDRProvider):
         """
         if self._fields:
             return {name: dict(field) for name, field in self._fields.items()}
-        try:
-            rows = self._fetch(
-                f"SELECT DISTINCT parameter_name, unit "  # noqa: S608 (trusted table)
-                f"FROM {self.table} ORDER BY parameter_name"
+
+        fields = {}
+
+        # parameter name -> {unit: row count} (unit None for a parameter
+        # without a unit column, or a row with a null unit)
+        unit_counts = {}
+
+        # parameter name -> CoverageJSON categories
+        lexicon_categories = {}
+
+        # The fetched dict is the per-category cache, so chemistry qualifiers sharing a category cost one query.
+        fetched = {}  # lexicon category -> categories, so each is queried once
+        for spec in self.parameter_columns:
+            name_column = spec["name_column"]
+            unit_column = spec["unit_column"] if spec["unit_column"] else "NULL"
+            data_type = spec["data_type"]
+            lexicon_category = spec["lexicon_category"]
+
+            try:
+                # One row per (parameter, unit) pair with its row count.
+                # GROUP BY/ORDER BY use SELECT-list positions (1 = name,
+                # 2 = unit) so the query also works when the unit is the
+                # literal NULL; keep them in step if the SELECT list changes.
+                rows = self._fetch(
+                    f"SELECT {name_column} AS parameter_name, {unit_column} AS unit, "
+                    f"COUNT(*) AS row_count "
+                    f"FROM {self.table} WHERE {name_column} IS NOT NULL "
+                    f"GROUP BY 1, 2 ORDER BY 1"
+                )
+                if lexicon_category and rows and lexicon_category not in fetched:
+                    fetched[lexicon_category] = self._create_lexicon_categories(
+                        lexicon_category
+                    )
+            except ProviderConnectionError:
+                # View may not exist yet (e.g. OpenAPI generation before migrate).
+                LOGGER.warning(
+                    "View may not exist yet (e.g. OpenAPI generation before migrate)."
+                )
+                continue
+
+            for row in rows:
+                parameter_name = row["parameter_name"]
+                counts = unit_counts.setdefault(parameter_name, {})
+                counts[row["unit"]] = counts.get(row["unit"], 0) + row["row_count"]
+                fields[parameter_name] = {
+                    "type": "number" if data_type == "float" else data_type,
+                    "title": parameter_name,
+                    "description": parameter_name,
+                }
+
+                # a categorical parameter's allowed values: categories for
+                # CoverageJSON and parameter_names, enum for /schema. Names
+                # sharing a lexicon category share one list.
+                if lexicon_category:
+                    categories = fetched[lexicon_category]
+                    lexicon_categories[parameter_name] = categories
+                    fields[parameter_name]["enum"] = [c["id"] for c in categories]
+
+        # R13: a parameter is published in one unit. When its rows report more
+        # than one, the most common unit is kept and rows in any other unit are
+        # skipped -- in coverages and in the row filter (_filters) -- rather
+        # than publishing values under a unit they are not in.
+        kept_units = {}
+        for parameter_name, counts in unit_counts.items():
+            # most rows first; ties broken by unit (None last) so the choice
+            # is the same on every request
+            ranked = sorted(
+                counts.items(),
+                key=lambda item: (-item[1], item[0] is None, str(item[0])),
             )
-        except ProviderConnectionError:
-            # View may not exist yet (e.g. OpenAPI generation before migrate).
-            return {}
-        for row in rows:
-            self._fields[row["parameter_name"]] = {
-                "type": "number",
-                "title": row["parameter_name"],
-                "x-ogc-unit": row["unit"],
-            }
+            unit = ranked[0][0]
+            # NULL in the SQL arrives as None, not the string "NULL"
+            if unit is not None:
+                fields[parameter_name]["x-ogc-unit"] = unit
+            if len(ranked) > 1:
+                kept_units[parameter_name] = unit
+                LOGGER.warning(
+                    "%s: parameter %r reports more than one unit; publishing its "
+                    "%d rows in %r and skipping %s.",
+                    self.table,
+                    parameter_name,
+                    ranked[0][1],
+                    unit,
+                    ", ".join(f"{n} rows in {u!r}" for u, n in ranked[1:]),
+                )
+        self._kept_units = kept_units
+
         # Same prose source as the feature collections, keyed by parameter
         # name rather than column name. Parameter names are read out of the
         # data, so an undocumented analyte keeps its generated title.
-        self._fields = describe_fields(self.table, self._fields)
+        self._lexicon_categories = lexicon_categories
+        self._fields = describe_fields(self.table, fields)
         return {name: dict(field) for name, field in self._fields.items()}
 
     @property
     def fields(self):
         return self.get_fields()
+
+    def get_parameters(self, parameters=None, as_list=False):
+        """EDR parameter metadata for the collection page (``parameter_names``).
+
+        Overrides BaseEDRProvider.get_parameters, which reads
+        ``field["x-ogc-unit"]`` unconditionally: a parameter without a unit,
+        like a categorical qualifier, would raise KeyError and 500 the
+        collection page. Here ``unit`` is published only when the field has
+        one, matching the CoverageJSON parameters block.
+        """
+        fields = self.fields  # one call: each access builds fresh copies
+        names = list(parameters) if parameters else list(fields)
+
+        out_params = {}
+        for name in names:
+            field = fields[name]
+            label = field.get("title", name)
+            parameter = {
+                "id": name,
+                "type": "Parameter",
+                "name": label,
+                "observedProperty": {"id": name, "label": {"en": label}},
+            }
+            if field.get("description") is not None:
+                parameter["observedProperty"]["description"] = {
+                    "en": field["description"]
+                }
+            if field.get("x-ogc-unit") is not None:
+                parameter["unit"] = {
+                    "symbol": {
+                        "value": field["x-ogc-unit"],
+                        "type": "http://www.opengis.net/def/uom/UCUM/",
+                    }
+                }
+            if name in self._lexicon_categories:
+                parameter["observedProperty"]["categories"] = self._lexicon_categories[
+                    name
+                ]
+            out_params[name] = parameter
+
+        return list(out_params.values()) if as_list else out_params
 
     # ----------------------------------------------------------- instances
     def instances(self):
@@ -230,7 +417,7 @@ class WaterEDRProvider(BaseEDRProvider):
                 select_properties=select_properties,
                 instance=instance,
             )
-            return self._coverage_collection(rows)
+            return self._coverage_collection(rows, select_properties=select_properties)
 
         # location listing: one feature per station with data
         clauses, params = self._filters(
@@ -239,13 +426,24 @@ class WaterEDRProvider(BaseEDRProvider):
             instance=instance,
             bbox=bbox,
         )
+
+        non_specific_station_columns = [
+            "thing_id",
+            "thing_type",
+            "name",
+            "longitude",
+            "latitude",
+        ]
+        specific_station_columns = [
+            c for c in self.station_properties if c not in non_specific_station_columns
+        ]
+        columns = ", ".join(non_specific_station_columns + specific_station_columns)
+
         where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
-        columns = "thing_id, station_name, longitude, latitude"
-        if self._has_thing_type:
-            columns += ", thing_type"
         rows = self._fetch(
-            f"SELECT DISTINCT {columns} "  # noqa: S608 (trusted table/columns)
-            f"FROM {self.table}{where} ORDER BY thing_id",
+            f"SELECT DISTINCT ON (thing_id) {columns} "  # noqa: S608 (trusted table/columns)
+            f"FROM {self.table}{where} "
+            "ORDER BY thing_id",
             params,
         )
         return {
@@ -265,10 +463,12 @@ class WaterEDRProvider(BaseEDRProvider):
         }
 
     def _station_properties(self, row):
-        properties = {"name": row["station_name"]}
-        if self._has_thing_type:
-            properties["thing_type"] = row["thing_type"]
-        return properties
+        """GeoJSON properties for one station on /locations.
+
+        Each column in the collection's ``station_properties`` config is
+        published under its own name.
+        """
+        return {column: row[column] for column in self.station_properties}
 
     def area(
         self, wkt=None, select_properties=None, datetime_=None, instance=None, **kwargs
@@ -280,7 +480,7 @@ class WaterEDRProvider(BaseEDRProvider):
             select_properties=select_properties,
             instance=instance,
         )
-        return self._coverage_collection(rows)
+        return self._coverage_collection(rows, select_properties=select_properties)
 
     def position(
         self, wkt=None, select_properties=None, datetime_=None, instance=None, **kwargs
@@ -292,7 +492,7 @@ class WaterEDRProvider(BaseEDRProvider):
             select_properties=select_properties,
             instance=instance,
         )
-        return self._coverage_collection(rows)
+        return self._coverage_collection(rows, select_properties=select_properties)
 
     def cube(
         self, bbox=None, select_properties=None, datetime_=None, instance=None, **kwargs
@@ -304,9 +504,23 @@ class WaterEDRProvider(BaseEDRProvider):
             select_properties=select_properties,
             instance=instance,
         )
-        return self._coverage_collection(rows)
+        return self._coverage_collection(rows, select_properties=select_properties)
 
     # --------------------------------------------------------- read/filter
+    """
+    Developer's notes:
+    datetime_ filters the axis column, which for a time series (axis "t") is
+    the time column. pygeoapi also passes the EDR `z` parameter, which arrives
+    in the query methods' **kwargs and is ignored, as the water-level contract
+    says. When a vertical-profile collection (axis "z") is added:
+      - thread z through locations/area/position/cube -> _read -> _filters;
+      - z filters the axis column (depth/elevation);
+      - datetime_ must filter the profile's own time column instead, not the
+        axis -- add a separate time column to independent_axis config;
+      - coverages group by station + profile, not station alone.
+
+    """
+
     def _filters(
         self, datetime_=None, select_properties=None, instance=None, bbox=None, wkt=None
     ):
@@ -315,14 +529,42 @@ class WaterEDRProvider(BaseEDRProvider):
         if datetime_:
             start, end = self._parse_interval(datetime_)
             if start is not None:
-                clauses.append("datetime >= %s")
+                clauses.append(f"{self.independent_axis_column_name} >= %s")
                 params.append(start)
             if end is not None:
-                clauses.append("datetime <= %s")
+                clauses.append(f"{self.independent_axis_column_name} <= %s")
                 params.append(end)
+        if self._kept_units:
+            # Skip the whole row when any parameter on it is in a unit other
+            # than its kept one (R13) -- the observation is unpublishable, and
+            # so is its qualifier on the same row. Mirrors _is_off_unit, so
+            # /locations lists no station whose only rows are off-unit.
+            kept_names = sorted(self._kept_units)
+            kept_units = [self._kept_units[name] for name in kept_names]
+            for s in self.parameter_columns:
+                if s["unit_column"] is None:
+                    continue
+                # The alias's columns are named so they cannot shadow the
+                # view's: water_chemistry's unit column is called `unit`, and
+                # an alias column `unit` would capture the bare reference,
+                # comparing the kept unit with itself.
+                clauses.append(
+                    "NOT EXISTS (SELECT 1 FROM unnest(%s::text[], %s::text[]) "
+                    "AS kept_units(kept_parameter_name, kept_unit) "
+                    f"WHERE kept_parameter_name = {s['name_column']} "
+                    f"AND kept_unit IS DISTINCT FROM {s['unit_column']})"
+                )
+                params.extend([kept_names, kept_units])
         if select_properties:
-            clauses.append("parameter_name = ANY(%s)")
-            params.append(list(select_properties))
+            names = list(select_properties)
+            clauses.append(
+                "("
+                + " OR ".join(
+                    f"{s['name_column']} = ANY(%s)" for s in self.parameter_columns
+                )
+                + ")"
+            )
+            params.extend([names] * len(self.parameter_columns))
         if instance and self.instance_field:
             clauses.append(f"{self.instance_field} = %s")
             params.append(instance)
@@ -358,80 +600,215 @@ class WaterEDRProvider(BaseEDRProvider):
             clauses.append("thing_id = %s")
             params.append(thing_id)
         where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+
+        columns = [
+            "thing_id",
+            "longitude",
+            "latitude",
+            self.independent_axis_column_name,
+        ]
+        for parameter_column_set in self.parameter_columns:
+            for key in ("name_column", "value_column", "unit_column"):
+                column = parameter_column_set[key]
+                if column is not None and column not in columns:
+                    columns.append(column)
+
+        # only one row per independent axis is kept
+        # id breaks ties between rows at the same axis value, so the row kept
+        # by _coverage_collection's duplicate check is the same on every request.
         return self._fetch(
-            f"SELECT thing_id, station_name, longitude, latitude, "  # noqa: S608
-            f"datetime, value, unit, parameter_name "
+            f"SELECT {', '.join(columns)} "  # noqa: S608 (trusted, config-supplied columns)
             f"FROM {self.table}{where} "
-            f"ORDER BY thing_id, parameter_name, datetime",
+            f"ORDER BY thing_id, {self.independent_axis_column_name}, {self.id_field}",
             params,
         )
 
     # ------------------------------------------------------- coveragejson
     def _parameter_documentation(self, parameter_name):
-        """Documented title/description for one EDR parameter, or ``{}``."""
-        return table_entries(self.table).get(parameter_name, {})
+        """Documented title/description for one EDR parameter, or ``{}`` if
+        undocumented in ogc-field-descriptions.yml and log with a warning."""
+        entry = table_entries(self.table).get(parameter_name)
+        if entry is None:
+            LOGGER.warning(
+                "No field description for EDR parameter %r in %s; "
+                "falling back to its name.",
+                parameter_name,
+                self.table,
+            )
+            return {}
+        return entry
 
-    def _coverage_collection(self, rows):
+    def _is_off_unit(self, row):
+        """Whether any parameter on ``row`` is in a unit other than its kept
+        one (R13), which makes the whole row unpublishable.
+
+        Whole row, not just that value: in a wide view the row's other
+        parameters (e.g. the groundwater level reason) qualify that very
+        observation, and must not be published without it.
+        """
+        for parameter_column_set in self.parameter_columns:
+            unit_column = parameter_column_set["unit_column"]
+            name = row[parameter_column_set["name_column"]]
+            if (
+                unit_column is not None
+                and name in self._kept_units
+                and row[unit_column] != self._kept_units[name]
+            ):
+                return True
+        return False
+
+    def _publishes(self, row, parameter_column_set, selected_properties):
+        """Whether ``row``'s parameter in ``parameter_column_set`` goes into
+        the coverage: the row has one in that column, and the request did not
+        name only other parameters. Off-unit rows are skipped before this.
+        """
+        name = row[parameter_column_set["name_column"]]
+        return name is not None and (
+            selected_properties is None or name in selected_properties
+        )
+
+    def _coverage_collection(self, rows, select_properties=None):
+        # _filters already keeps off-unit rows out of the query; this keeps
+        # the coverage right for rows from anywhere else
+        rows = [row for row in rows if not self._is_off_unit(row)]
         if not rows:
             raise ProviderNoDataError("No data found")
 
+        # only keep the selected properties if specified
+        selected_properties = set(select_properties) if select_properties else None
+
+        # collect unique parameter metadata, where a parameter is assumed to always have the same unit
+        # if a unit exists for that parameter
         parameters = {}
-        # group rows by (thing_id) -> per station coverage, and by parameter
         stations = {}
         for row in rows:
             stations.setdefault(row["thing_id"], []).append(row)
-            name = row["parameter_name"]
-            if name not in parameters:
-                # A CoverageJSON client reads observedProperty.label for the
-                # display name and description for the explanation; both were
-                # the raw parameter name before the field metadata existed.
-                entry = self._parameter_documentation(name)
-                parameters[name] = {
-                    "type": "Parameter",
-                    "description": {"en": entry.get("description", name)},
-                    "observedProperty": {
-                        "id": name,
-                        "label": {"en": entry.get("title", name)},
-                    },
-                    "unit": {"symbol": row["unit"], "label": {"en": row["unit"]}},
-                }
+            for parameter_column_set in self.parameter_columns:
+                name = row[parameter_column_set["name_column"]]
 
+                # Off-unit rows were dropped above, so the unit taken from the
+                # row below is the parameter's published unit (x-ogc-unit).
+                if not self._publishes(row, parameter_column_set, selected_properties):
+                    continue
+
+                if name not in parameters:
+                    # A CoverageJSON client reads observedProperty.label for the
+                    # display name and description for the explanation; both were
+                    # the raw parameter name before the field metadata existed.
+                    entry = self._parameter_documentation(name)
+                    parameters[name] = {
+                        "type": "Parameter",
+                        "description": {"en": entry.get("description", name)},
+                        "observedProperty": {
+                            "id": name,
+                            "label": {"en": entry.get("title", name)},
+                        },
+                    }
+
+                    # a categorical parameter lists its allowed values. .get, not
+                    # [name]: a name added to the view after discovery ran has
+                    # no entry, and is published without categories.
+                    categories = self._lexicon_categories.get(name)
+                    if categories is not None:
+                        parameters[name]["observedProperty"]["categories"] = categories
+
+                    # not every parameter has a unit, so leave it out if it is None
+                    if parameter_column_set["unit_column"] is not None:
+                        parameters[name]["unit"] = {
+                            "symbol": row[parameter_column_set["unit_column"]],
+                            "label": {"en": row[parameter_column_set["unit_column"]]},
+                        }
+
+        # build the coverage for each station, one at a time
         coverages = []
-        for thing_id, srows in stations.items():
-            lon = srows[0]["longitude"]
-            lat = srows[0]["latitude"]
-            by_param = {}
-            for r in srows:
-                by_param.setdefault(r["parameter_name"], []).append(r)
+        for thing_id, station_rows in stations.items():
+            lon = station_rows[0]["longitude"]
+            lat = station_rows[0]["latitude"]
 
-            # union of timestamps across params for this station
-            times = sorted({r["datetime"] for r in srows})
-            t_index = {t: i for i, t in enumerate(times)}
+            # union of independent axis - e.g. timestamp or vertical depth - across params for this station
+            independent_axis_raw_values = sorted(
+                {r[self.independent_axis_column_name] for r in station_rows}
+            )
+
+            # used to look up the data with the raw independent axis values since transformed
+            # values may not work (e.g. after converting timestamps to ISO format)
+            independent_axis_index = {
+                raw_value: i for i, raw_value in enumerate(independent_axis_raw_values)
+            }
+
+            # one range per parameter where each range's values are the same length
+            # (meaning None if a parameter was not reported for a particular independent axis value,
+            # such as when a parameter is not reported for a particular timestamp or depth)
             ranges = {}
-            for name, prows in by_param.items():
-                values = [None] * len(times)
-                for r in prows:
-                    values[t_index[r["datetime"]]] = r["value"]
-                ranges[name] = {
-                    "type": "NdArray",
-                    "dataType": "float",
-                    "axisNames": ["t"],
-                    "shape": [len(times)],
-                    "values": values,
-                }
+
+            # (parameter name, axis index value) slots already filled. Tracked
+            # separately from the values: a filled slot may hold None (a
+            # reason-only reading), so `values[i] is not None` cannot tell
+            # and could pair values and their qualifiers incorrectly
+
+            # filled is a set of (name, axis index value) tuples indicating which slots have been filled
+            filled = set()
+            for r in station_rows:
+                axis_value = r[self.independent_axis_column_name]
+                i = independent_axis_index[axis_value]
+
+                # this row's (parameter_column_set, name) pairs to publish. A
+                # None name leaves the slot None, keeping every range the same
+                # length; an unselected name is left out.
+                row_parameters = [
+                    (parameter_column_set, r[parameter_column_set["name_column"]])
+                    for parameter_column_set in self.parameter_columns
+                    if self._publishes(r, parameter_column_set, selected_properties)
+                ]
+
+                # Keep or skip the whole row, so a value and its qualifier
+                # always come from the same row. Rows arrive ordered by id
+                # within an axis value (_read), so the lowest id wins. Keyed by
+                # name as well as index: in a long view (water_chemistry)
+                # several parameters legitimately share an axis value.
+                duplicates = [name for _, name in row_parameters if (name, i) in filled]
+                if duplicates:
+                    LOGGER.warning(
+                        "Duplicate row for %s at %s=%s in station %s; keeping "
+                        "the first row as ordered by id and skipping this one.",
+                        ", ".join(repr(name) for name in duplicates),
+                        self.independent_axis_column_name,
+                        axis_value,
+                        thing_id,
+                    )
+                    continue
+
+                for parameter_column_set, name in row_parameters:
+                    if name not in ranges:
+                        ranges[name] = {
+                            "type": "NdArray",
+                            "dataType": parameter_column_set["data_type"],
+                            "axisNames": [self.independent_axis],
+                            "shape": [len(independent_axis_raw_values)],
+                            "values": [None] * len(independent_axis_raw_values),
+                        }
+                    ranges[name]["values"][i] = r[parameter_column_set["value_column"]]
+                    filled.add((name, i))
+
+            # transform the raw independent axis values for the coverage output (e.g., ISO formatted timestamps)
             coverages.append(
                 {
                     "type": "Coverage",
                     "id": str(thing_id),
                     "domain": {
                         "type": "Domain",
-                        "domainType": "PointSeries",
+                        "domainType": self.domain_type,
                         "axes": {
                             "x": {"values": [lon]},
                             "y": {"values": [lat]},
-                            "t": {"values": [t.isoformat() for t in times]},
+                            self.independent_axis: {
+                                "values": [
+                                    self.independent_axis_transformer(raw_value)
+                                    for raw_value in independent_axis_raw_values
+                                ]
+                            },
                         },
-                        "referencing": [GEOGRAPHIC_CRS, TEMPORAL_RS],
+                        "referencing": self.referencing,
                     },
                     "ranges": ranges,
                 }
@@ -439,7 +816,7 @@ class WaterEDRProvider(BaseEDRProvider):
 
         return {
             "type": "CoverageCollection",
-            "domainType": "PointSeries",
+            "domainType": self.domain_type,
             "parameters": parameters,
             "coverages": coverages,
         }
@@ -455,5 +832,23 @@ class WaterEDRProvider(BaseEDRProvider):
             return start, end
         return datetime_, datetime_
 
+    def _create_lexicon_categories(self, lexicon_category):
+        """CoverageJSON categories for one lexicon category, read from the DB.
+
+        The lexicon is the source of truth for a categorical parameter's
+        allowed values, so the categories list every term in the category,
+        not only the ones that occur in the response.
+        """
+        rows = self._fetch(
+            "SELECT DISTINCT t.term, t.definition "
+            "FROM lexicon_term t "
+            "JOIN lexicon_term_category_association a ON a.term_id = t.id "
+            "JOIN lexicon_category c ON c.id = a.category_id "
+            "WHERE c.name = %s "
+            "ORDER BY t.term",
+            [lexicon_category],
+        )
+        return categories_from_lexicon(rows)
+
     def __repr__(self):
-        return f"<WaterEDRProvider> {self.table}"
+        return f"<StationEDRProvider> {self.table}"
