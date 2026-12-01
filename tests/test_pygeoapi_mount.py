@@ -117,6 +117,29 @@ def test_each_mount_advertises_its_own_server_url(loaded_mounts):
     assert internal_url == pygeoapi._internal_server_url()
 
 
+def test_only_the_public_mount_caps_page_size(loaded_mounts):
+    # BDMS-1608: the anonymous mount rejects pages over 1,000 features; the
+    # authenticated one keeps 10,000 so desktop GIS clients are unaffected.
+    public_module, internal_module = loaded_mounts
+
+    public_limits = public_module.api_.config["server"]["limits"]
+    internal_limits = internal_module.api_.config["server"]["limits"]
+
+    assert public_limits["max_items"] == 1000
+    assert public_limits["on_exceed"] == "error"
+    assert internal_limits["max_items"] == 10000
+    assert internal_limits.get("on_exceed", "throttle") == "throttle"
+
+    # A collection-level `limits` block would override the server's.
+    for api in (public_module.api_, internal_module.api_):
+        overridden = [
+            name
+            for name, resource in api.config["resources"].items()
+            if "limits" in resource
+        ]
+        assert not overridden, f"collections override server limits: {overridden}"
+
+
 def test_loading_a_mount_restores_config_env_vars():
     # Leaving the last-loaded mount's paths in the environment would decide
     # the config for anything that imports pygeoapi later in the process.

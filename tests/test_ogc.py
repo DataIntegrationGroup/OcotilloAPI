@@ -985,6 +985,24 @@ def test_ogc_new_collection_items_endpoints(ogc_client):
         assert payload["type"] == "FeatureCollection"
 
 
+def test_ogc_items_accepts_limit_up_to_the_cap(ogc_client):
+    response = ogc_client.get("/ogcapi/collections/water_wells/items?limit=1000")
+    assert response.status_code == 200
+    assert len(response.json()["features"]) <= 1000
+
+
+@pytest.mark.parametrize("limit", [1001, 10000])
+def test_ogc_items_rejects_limit_over_the_cap(ogc_client, limit):
+    # BDMS-1608: a 400 rather than a silently truncated page.
+    response = ogc_client.get(
+        f"/ogcapi/collections/water_wells/items?f=json&limit={limit}"
+    )
+    assert response.status_code == 400
+    payload = response.json()
+    assert payload["code"] == "InvalidParameterValue"
+    assert "1000" in payload["description"]
+
+
 def test_ogc_project_areas_items_expose_groups_with_project_areas(ogc_client, group):
     # project_areas now serves only children of the "Aquifer Mapping Study Areas"
     # container group (migration c5d6e7f8a9b0), so parent the fixture group under
