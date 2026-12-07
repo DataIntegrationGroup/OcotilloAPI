@@ -110,9 +110,21 @@ def create_select_statement_for_union(
             csi.CollectionDate                            AS collection_date,
 
             -- observation
-            o.{analyte_column}                                      AS observation_parameter_name,
+            o.{analyte_column}                               AS observation_parameter_name,
             o.{value_column}                                 AS observation_value,
-            o.{units_column}                                        AS observation_units,
+            o.{units_column}                                 AS observation_units_symbol,
+            CASE o.{units_column}
+                WHEN 'deg C' THEN 'degrees Celsius'
+                WHEN 'dimensionless' THEN 'dimensionless'
+                WHEN 'epm' THEN 'equivalents per milliliter'
+                WHEN 'mg/L' THEN 'milligrams per liter'
+                WHEN 'pm' THEN 'per mil (o/oo) or parts per thousand'
+                WHEN 'pmc' THEN 'percent modern carbon'
+                WHEN 'TU' THEN 'Tritium units'
+                WHEN 'uS/cm' THEN 'microsiemens per centimeter'
+                WHEN 'yrs' THEN 'years'
+                ELSE o.{units_column}
+            END                                            AS observation_units_label,
 
             -- observation qualifiers
             CONCAT(o.{analyte_column}, ' qualifier')                AS observation_qualifier_name,
