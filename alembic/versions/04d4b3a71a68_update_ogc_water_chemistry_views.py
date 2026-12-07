@@ -56,30 +56,49 @@ depends_on: Union[str, Sequence[str], None] = None
 
 PUBLIC_VIEW_NAME: str = "ogc_water_chemistry"
 INTERNAL_VIEW_NAME: str = "ogc_internal_water_chemistry"
+# Each entry gives SQL expressions, not bare column names, because the
+# legacy tables differ: MajorChemistry, Radionuclides and FieldParameters use
+# quoted mixed-case columns, MinorTraceChemistry uses lowercase ones, and
+# FieldParameters has no qualifier column at all. `o` is the table's alias.
 TABLES: list[dict] = [
     {
         "table_name": "NMA_MajorChemistry",
-        "analyte_column": "Analyte",
-        "value_column": "SampleValue",
-        "units_column": "Units",
-        "qualifier_column": "Symbol",
+        "analyte": 'o."Analyte"',
+        "value": 'o."SampleValue"',
+        "units": 'o."Units"',
+        "qualifier": 'o."Symbol"',
     },
     {
         "table_name": "NMA_MinorTraceChemistry",
-        "analyte_column": "analyte",
-        "value_column": "sample_value",
-        "units_column": "units",
-        "qualifier_column": "symbol",
+        "analyte": 'o."analyte"',
+        "value": 'o."sample_value"',
+        "units": 'o."units"',
+        "qualifier": 'o."symbol"',
+    },
+    {
+        "table_name": "NMA_Radionuclides",
+        "analyte": 'o."Analyte"',
+        "value": 'o."SampleValue"',
+        "units": 'o."Units"',
+        "qualifier": 'o."Symbol"',
+    },
+    {
+        "table_name": "NMA_FieldParameters",
+        "analyte": 'o."FieldParameter"',
+        "value": 'o."SampleValue"',
+        "units": 'o."Units"',
+        # No qualifier column; ::text keeps the UNION ALL column typed.
+        "qualifier": "NULL::text",
     },
 ]
 
 
 def create_select_statement_for_union(
     table_name: str,
-    analyte_column: str,
-    value_column: str,
-    units_column: str,
-    qualifier_column: str,
+    analyte: str,
+    value: str,
+    units: str,
+    qualifier: str,
     public_only: bool,
 ) -> str:
     """
@@ -87,9 +106,9 @@ def create_select_statement_for_union(
     for the backing view. This is necessary because each table has essentially
     the same structure, though the data are found in different tables
 
-    Optional table_names:
-        - NMA_MajorChemistry
-        - NMA_MinorTraceChemistry
+    ``analyte``, ``value``, ``units`` and ``qualifier`` are SQL expressions
+    over the table aliased ``o`` (see TABLES), so a table without a column can
+    pass a literal such as ``NULL::text``.
     """
     reading_filter = (
         "csi.\"PublicRelease\" IS NOT FALSE AND t.release_status = 'public' AND"
@@ -106,13 +125,13 @@ def create_select_statement_for_union(
             csi."CollectionDate"                            AS collection_date,
 
             -- observation
-            TRIM(o."{analyte_column}")                              AS observation_parameter_name,
-            o."{value_column}"                                AS observation_value,
-            CASE o."{units_column}"
+            TRIM({analyte})                              AS observation_parameter_name,
+            {value}                                AS observation_value,
+            CASE {units}
                 WHEN 'pm' THEN 'per mil'
-                ELSE o."{units_column}"
+                ELSE {units}
             END                                            AS observation_units_symbol,
-            CASE o."{units_column}"
+            CASE {units}
                 WHEN '% diff' THEN 'percent difference'
                 WHEN 'deg C' THEN 'degrees Celsius'
                 WHEN 'dimensionless' THEN 'dimensionless'
@@ -123,15 +142,15 @@ def create_select_statement_for_union(
                 WHEN 'TU' THEN 'Tritium units'
                 WHEN 'uS/cm' THEN 'microsiemens per centimeter'
                 WHEN 'yrs' THEN 'years'
-                ELSE o."{units_column}"
+                ELSE {units}
             END                                            AS observation_units_label,
 
             -- observation qualifiers
-            CONCAT(TRIM(o."{analyte_column}"), ' qualifier')                AS observation_qualifier_name,
-            CASE NULLIF(TRIM(o."{qualifier_column}"), '')
+            CONCAT(TRIM({analyte}), ' qualifier')                AS observation_qualifier_name,
+            CASE NULLIF(TRIM({qualifier}), '')
                 WHEN '>' THEN 'Greater than the reported value'
                 WHEN '<' THEN 'Non-detect, below the reporting limit'
-                ELSE NULLIF(TRIM(o."{qualifier_column}"), '')
+                ELSE NULLIF(TRIM({qualifier}), '')
             END                                            AS observation_qualifier_value,
 
             -- station columns
@@ -185,8 +204,8 @@ def create_select_statement_for_union(
             WHERE {reading_filter} (
                 csi."CollectionDate" IS NOT NULL
                 AND (
-                    o."{value_column}" IS NOT NULL
-                    OR NULLIF(TRIM(o."{qualifier_column}"), '') IS NOT NULL
+                    {value} IS NOT NULL
+                    OR NULLIF(TRIM({qualifier}), '') IS NOT NULL
                 )
             )
         """
@@ -207,10 +226,10 @@ def upgrade() -> None:
         for table in TABLES:
             sql_string_for_table = create_select_statement_for_union(
                 table_name=table["table_name"],
-                analyte_column=table["analyte_column"],
-                value_column=table["value_column"],
-                units_column=table["units_column"],
-                qualifier_column=table["qualifier_column"],
+                analyte=table["analyte"],
+                value=table["value"],
+                units=table["units"],
+                qualifier=table["qualifier"],
                 public_only=public_only,
             )
             sql_strings.append(sql_string_for_table)
