@@ -9,6 +9,8 @@ attribute 'get'``), and take the whole server down with it.
 import stat
 import threading
 
+import pytest
+
 from core.pygeoapi import _write_atomic
 
 CONTENT = "server:\n  url: http://example.invalid\n" + "# padding\n" * 5000
@@ -51,4 +53,30 @@ def test_sets_mode_and_leaves_no_temporary_files(tmp_path):
 
     assert path.read_text(encoding="utf-8") == "new"
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert [p.name for p in tmp_path.iterdir()] == ["pygeoapi-config.yml"]
+
+
+def test_failed_replace_keeps_old_file_and_removes_temporary(tmp_path, monkeypatch):
+    path = tmp_path / "pygeoapi-config.yml"
+    path.write_text("old", encoding="utf-8")
+
+    def fail_replace(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("core.pygeoapi.os.replace", fail_replace)
+    with pytest.raises(OSError, match="disk full"):
+        _write_atomic(path, "new", 0o600)
+
+    assert path.read_text(encoding="utf-8") == "old"
+    assert [p.name for p in tmp_path.iterdir()] == ["pygeoapi-config.yml"]
+
+
+def test_failed_write_keeps_old_file_and_removes_temporary(tmp_path):
+    path = tmp_path / "pygeoapi-config.yml"
+    path.write_text("old", encoding="utf-8")
+
+    with pytest.raises(TypeError):
+        _write_atomic(path, b"not text", 0o600)  # type: ignore[arg-type]
+
+    assert path.read_text(encoding="utf-8") == "old"
     assert [p.name for p in tmp_path.iterdir()] == ["pygeoapi-config.yml"]

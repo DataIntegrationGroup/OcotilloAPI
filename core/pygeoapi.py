@@ -615,7 +615,9 @@ def _write_atomic(path: Path, text: str, mode: int) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
-        os.chmod(tmp, mode)
+            # On the open descriptor, not the path: chmod by name would act on
+            # whatever file sits at that path by then.
+            os.fchmod(handle.fileno(), mode)
         os.replace(tmp, path)
     except BaseException:
         try:
