@@ -19,7 +19,7 @@ The purpose of this document is to determine and record the shape of the `/water
 The data served by the `/water_chemistry` OGC EDR endpoints will consist of
 
 - Well information and water chemistry observations.
-- Public data for `/ogcapi/collections/water_chemistry/` endpoints.
+- Public data for `/ogcapi/collections/water_chemistry/` endpoints. This is determined for an observation from the legacy NMA tables as `PublicRelease IS NOT FALSE` since there are many samples in `NMA_Chemistry_SampleInfo` where `PublicRelease` is `NULL`.
 - Both real and `null` values. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier.
 
 ### Shape
