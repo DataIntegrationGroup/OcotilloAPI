@@ -6,9 +6,15 @@ server:
   mimetype: application/json; charset=UTF-8
   encoding: utf-8
   language: en-US
+  # This mount is anonymous, so anyone can ask for any page size, and
+  # 10,000-feature pages took the API down (BDMS-1607). Over the cap is a
+  # 400, not a silent clamp, so a client cannot mistake a truncated page for
+  # the whole layer. The internal mount keeps 10,000: it is authenticated,
+  # and desktop GIS clients page through it.
   limits:
     default_items: 10
-    max_items: 10000
+    max_items: 1000
+    on_exceed: error
   map:
     url: https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png
     attribution: "© OpenStreetMap contributors"
