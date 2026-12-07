@@ -5960,5 +5960,4 @@ Responses:
 - Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
 - Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
 - Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
-- The lookup tables were not imported, meaning each analytes description is not accessible from the database. Should we import those tables? If not, should the descriptions just be the analytes, even if they're not clear to the public.
 - Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
