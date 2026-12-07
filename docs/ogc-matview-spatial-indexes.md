@@ -42,7 +42,11 @@ index scan. Nothing else uses it:
 
 On a materialized view, `EXPLAIN` of that predicate shows a `Seq Scan` today.
 With a GiST index on `point` (tried in a rolled-back transaction on
-`ogc_minor_chemistry_wells`), it becomes an `Index Scan` on that index.
+`ogc_minor_chemistry_wells`), it becomes an `Index Scan` on that index. That
+was with `enable_seqscan = off` on a nearly empty development database, so it
+shows only that the index path exists. Whether the planner picks it with
+normal settings, and how much faster it is, needs unforced measurements on
+production-sized data; those belong to BDMS-1612.
 
 So a GiST index is a cheap, real improvement for bounding-box clients, such as
 GIS tools and scrapers walking the state in tiles. It is **not** a fix for the
@@ -73,8 +77,10 @@ spatial index.
 | `transducer_daily_data` | none | n/a | not an OGC layer |
 
 Each point view has only its unique btree on `id`. That index is required by
-`REFRESH MATERIALIZED VIEW CONCURRENTLY`, which the nightly pg_cron job uses
-(`docs/pg_cron-nightly-refresh.md`).
+`REFRESH MATERIALIZED VIEW CONCURRENTLY`, which manual refreshes can use
+(`oco refresh-materialized-views --concurrently`). The nightly pg_cron job does
+not: it runs plain `REFRESH MATERIALIZED VIEW`, which locks each view against
+reads while it rebuilds (`docs/pg_cron-nightly-refresh.md`).
 
 ### The plain views are already covered
 
@@ -108,8 +114,12 @@ migration, rather than leave the next scraper a table to scan.
 
 - A GiST index on a single-point column holding one row per well is small,
   roughly the size of the btree on `id`.
-- It adds a little time to the nightly concurrent refresh, which already
-  maintains one index per view.
+- It adds time to every refresh, because a refresh rebuilds every index on the
+  view. The nightly refresh is plain, not concurrent, so that time is spent
+  with the view locked against reads. It is expected to be small for one
+  point per well, but it should be measured: time
+  `SELECT refresh_materialized_views()` (or a single view's `REFRESH`) on a
+  production-sized copy with and without the indexes.
 - Views that are dropped and recreated must recreate the index as well. Several
   migrations rebuild these views (for example
   `o8b9c0d1e2f3_rebuild_water_elevation_materialized_view.py`). Any later
