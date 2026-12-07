@@ -126,8 +126,8 @@ def create_select_statement_for_union(
             -- observation qualifiers
             CONCAT(o."{analyte_column} ", ' qualifier')                AS observation_qualifier_name,
             CASE o."{qualifier_column} "
-                WHEN '>' THEN 'Greater than'
-                WHEN '<' THEN 'Non-detect. Less than the MDL or MRL.'
+                WHEN '>' THEN 'Greater than the reported value'
+                WHEN '<' THEN 'Non-detect, below the reporting limit'
                 WHEN '' THEN NULL
                 WHEN ' ' THEN NULL
                 ELSE o."{qualifier_column} "
