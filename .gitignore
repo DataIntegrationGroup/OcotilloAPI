@@ -62,3 +62,6 @@ mise.toml
 
 # Data migration change reports (run artifacts, not source)
 reports/
+
+# Local performance runs (BDMS-1612): dumps hold PII.
+/benchmark-results/
