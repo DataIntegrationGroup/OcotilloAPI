@@ -170,7 +170,7 @@ def create_select_statement_for_union(
             -- station columns
             t.id                                           AS thing_id,
             t.name                                         AS name,
-            t.thing_type                                   AS thing_type,
+            t.thing_type                                   AS site_type,
             ST_X(l.point)                                  AS longitude,
             ST_Y(l.point)                                  AS latitude,
 
