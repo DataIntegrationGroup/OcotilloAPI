@@ -106,9 +106,9 @@ def create_select_statement_for_union(
             csi."CollectionDate"                            AS collection_date,
 
             -- observation
-            o."{analyte_column}  "                             AS observation_parameter_name,
-            o."{value_column} "                                AS observation_value,
-            o."{units_column} "                                AS observation_units_symbol,
+            o."{analyte_column}"                             AS observation_parameter_name,
+            o."{value_column}"                                AS observation_value,
+            o."{units_column}"                                AS observation_units_symbol,
             CASE o."{units_column} "
                 WHEN '% diff' THEN 'percent difference'
                 WHEN 'deg C' THEN 'degrees Celsius'
@@ -120,17 +120,17 @@ def create_select_statement_for_union(
                 WHEN 'TU' THEN 'Tritium units'
                 WHEN 'uS/cm' THEN 'microsiemens per centimeter'
                 WHEN 'yrs' THEN 'years'
-                ELSE o."{units_column} "
+                ELSE o."{units_column}"
             END                                            AS observation_units_label,
 
             -- observation qualifiers
-            CONCAT(o."{analyte_column} ", ' qualifier')                AS observation_qualifier_name,
+            CONCAT(o."{analyte_column}", ' qualifier')                AS observation_qualifier_name,
             CASE o."{qualifier_column} "
                 WHEN '>' THEN 'Greater than the reported value'
                 WHEN '<' THEN 'Non-detect, below the reporting limit'
                 WHEN '' THEN NULL
                 WHEN ' ' THEN NULL
-                ELSE o."{qualifier_column} "
+                ELSE o."{qualifier_column}"
             END                                            AS observation_qualifier_value,
 
             -- station columns
