@@ -20,17 +20,22 @@
 #   --instance PROJECT:REGION:INSTANCE   start cloud-sql-proxy (uses your gcloud
 #                                        application-default credentials)
 #   --source-host HOST [--source-port N] connect directly (e.g. a proxy you run)
+#   --backup FILE|gs://BUCKET/PATH       restore a nightly SQL export (.sql or
+#                                        .sql.gz, e.g. gs://ocotillo/sql-exports/
+#                                        latest.sql.gz, as oco restore-local-db
+#                                        takes); nothing touches a live database
 #   --dump FILE                          reuse a pg_dump -Fc file, skip the dump
-# with --source-db NAME and --source-user NAME. The password is read from
-# SOURCE_PGPASSWORD, or prompted for.
+# --instance and --source-host also need --source-db NAME and --source-user
+# NAME. The password is read from SOURCE_PGPASSWORD, or prompted for.
 #
 # Examples:
+#   scripts/benchmark_matview_gist_full.sh --backup gs://ocotillo/sql-exports/latest.sql.gz
 #   scripts/benchmark_matview_gist_full.sh --instance my-proj:us-west3:ocotillo-staging \
 #       --source-db ocotilloapi --source-user ocotillo_ro
 #   scripts/benchmark_matview_gist_full.sh --dump benchmark-results/20261207T1700/ocotillo.dump
 #
 # Needs: docker, pg_dump/pg_restore/psql at least as new as the source server,
-# uv, curl; cloud-sql-proxy for --instance. Paste benchmark-results/<stamp>/report.md
+# uv, curl; cloud-sql-proxy for --instance; gcloud for a gs:// --backup. Paste benchmark-results/<stamp>/report.md
 # into PR #1079.
 set -euo pipefail
 
@@ -43,6 +48,8 @@ SOURCE_PORT="5432"
 SOURCE_DB=""
 SOURCE_USER=""
 DUMP=""
+BACKUP=""
+PLAIN=0 # 1 when restoring a plain SQL export with psql
 KEEP=0
 SQL_RUNS=20
 HTTP_RUNS=10
@@ -57,7 +64,7 @@ CONTAINER="ocotillo-bench-db"
 POSTGIS_TAG="" # default: <source major>-3.5
 
 usage() {
-  sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'
   cat <<'EOF'
 
 Options:
@@ -80,6 +87,7 @@ while [ $# -gt 0 ]; do
   --source-db) SOURCE_DB="$2"; shift 2 ;;
   --source-user) SOURCE_USER="$2"; shift 2 ;;
   --dump) DUMP="$2"; shift 2 ;;
+  --backup) BACKUP="$2"; shift 2 ;;
   --sql-runs) SQL_RUNS="$2"; shift 2 ;;
   --http-runs) HTTP_RUNS="$2"; shift 2 ;;
   --load-requests) LOAD_REQUESTS="$2"; shift 2 ;;
@@ -100,9 +108,14 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is not installed"; }
 for tool in docker pg_restore psql uv curl; do need "$tool"; done
 docker info >/dev/null 2>&1 || die "docker is not running"
 
-if [ -z "$DUMP" ]; then
+if [ -n "$BACKUP" ]; then
+  case "$BACKUP" in
+  gs://*) need gcloud ;;
+  *) [ -f "$BACKUP" ] || die "no such backup: $BACKUP" ;;
+  esac
+elif [ -z "$DUMP" ]; then
   need pg_dump
-  [ -n "$INSTANCE" ] || [ -n "$SOURCE_HOST" ] || die "give --instance, --source-host or --dump"
+  [ -n "$INSTANCE" ] || [ -n "$SOURCE_HOST" ] || die "give --backup, --instance, --source-host or --dump"
   [ -n "$SOURCE_DB" ] || die "--source-db is required"
   [ -n "$SOURCE_USER" ] || die "--source-user is required"
   if [ -n "$INSTANCE" ]; then need cloud-sql-proxy; fi
@@ -137,9 +150,27 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# --- 1. dump the source -------------------------------------------------------
+# --- 1. get a copy of the source -----------------------------------------------
 SOURCE_MAJOR=""
-if [ -z "$DUMP" ]; then
+if [ -n "$BACKUP" ]; then
+  case "$BACKUP" in
+  gs://*)
+    log "Downloading $BACKUP"
+    gcloud storage cp "$BACKUP" "$OUT/" >>"$LOG" 2>&1 || die "could not download $BACKUP; see $LOG"
+    DUMP="$OUT/$(basename "$BACKUP")"
+    MADE_DUMP=1 # downloaded here, so deleted at the end like a dump we made
+    ;;
+  *) DUMP="$BACKUP" ;;
+  esac
+  case "$DUMP" in
+  *.sql | *.sql.gz)
+    PLAIN=1
+    # pg_dump's header names the server version; it sets the image's major.
+    SOURCE_MAJOR="$( (gzip -dcf "$DUMP" 2>/dev/null || true) | head -40 |
+      sed -nE 's/^-- Dumped from database version ([0-9]+).*/\1/p' | head -1)"
+    ;;
+  esac
+elif [ -z "$DUMP" ]; then
   if [ -z "${SOURCE_PGPASSWORD:-}" ]; then
     printf 'Password for %s@%s: ' "$SOURCE_USER" "$SOURCE_DB" >&2
     read -rs SOURCE_PGPASSWORD
@@ -179,14 +210,14 @@ fi
 
 # --- 2. throwaway PostGIS container --------------------------------------------
 if [ -z "$POSTGIS_TAG" ]; then
-  if [ -z "$SOURCE_MAJOR" ]; then
+  if [ -z "$SOURCE_MAJOR" ] && [ "$PLAIN" -eq 0 ]; then
     # A reused dump records the server it came from.
     SOURCE_MAJOR="$(pg_restore -l "$DUMP" | sed -nE 's/^;[[:space:]]+Dumped from database version: ([0-9]+).*/\1/p')"
   fi
   POSTGIS_TAG="${SOURCE_MAJOR:-17}-3.5"
 fi
 RESTORE_MAJOR="$(pg_restore --version | sed -E 's/[^0-9]*([0-9]+).*/\1/')"
-if [ -n "$SOURCE_MAJOR" ] && [ "$RESTORE_MAJOR" -lt "$SOURCE_MAJOR" ]; then
+if [ "$PLAIN" -eq 0 ] && [ -n "$SOURCE_MAJOR" ] && [ "$RESTORE_MAJOR" -lt "$SOURCE_MAJOR" ]; then
   die "pg_restore $RESTORE_MAJOR is older than the dump's server ($SOURCE_MAJOR)"
 fi
 
@@ -205,15 +236,26 @@ done
 psql -Atc 'select 1' >/dev/null || die "benchmark database did not start"
 
 # --- 3. restore -------------------------------------------------------------
-log "Restoring (pg_restore -j $JOBS); pg_cron is skipped, the container has none"
-pg_restore -l "$DUMP" | grep -v -E 'pg_cron|SCHEMA - cron' >"$OUT/restore.list"
 set +e
-pg_restore --no-owner --no-acl -j "$JOBS" -L "$OUT/restore.list" -d ocotillo_bench "$DUMP" \
-  2>"$OUT/restore-errors.log"
+if [ "$PLAIN" -eq 1 ]; then
+  # A plain export: drop the role-dependent lines oco restore-local-db drops,
+  # and pg_cron, which this image lacks. Unlike that command it keeps going
+  # past an error; the checks below decide whether the restore is usable.
+  log "Restoring the SQL export with psql; roles, grants and pg_cron are skipped"
+  gzip -dcf "$DUMP" |
+    grep -v -i -E '^[[:space:]]*(SET[[:space:]]+ROLE|SET[[:space:]]+SESSION[[:space:]]+AUTHORIZATION|GRANT|REVOKE|ALTER[[:space:]]+DEFAULT[[:space:]]+PRIVILEGES)\b|^[[:space:]]*ALTER[[:space:]].*[[:space:]]OWNER[[:space:]]+TO\b|pg_cron' |
+    psql -q -v ON_ERROR_STOP=0 -d ocotillo_bench >/dev/null 2>"$OUT/restore-errors.log"
+  ERRORS="$(grep -c 'ERROR:' "$OUT/restore-errors.log" || true)"
+else
+  log "Restoring (pg_restore -j $JOBS); pg_cron is skipped, the container has none"
+  pg_restore -l "$DUMP" | grep -v -E 'pg_cron|SCHEMA - cron' >"$OUT/restore.list"
+  pg_restore --no-owner --no-acl -j "$JOBS" -L "$OUT/restore.list" -d ocotillo_bench "$DUMP" \
+    2>"$OUT/restore-errors.log"
+  ERRORS="$(grep -c '^pg_restore: error' "$OUT/restore-errors.log" || true)"
+fi
 set -e
-ERRORS="$(grep -c '^pg_restore: error' "$OUT/restore-errors.log" || true)"
 if [ "$ERRORS" -gt 0 ]; then
-  echo "pg_restore reported $ERRORS error(s); see $OUT/restore-errors.log." >&2
+  echo "The restore reported $ERRORS error(s); see $OUT/restore-errors.log." >&2
   echo "Usually missing extensions or roles that don't matter here; the checks below decide." >&2
 fi
 
@@ -245,8 +287,10 @@ PYGEOAPI_POSTGRES_PORT=$BENCH_PORT
 PYGEOAPI_POSTGRES_USER=bench
 PYGEOAPI_POSTGRES_PASSWORD=bench
 PYGEOAPI_POSTGRES_DB=ocotillo_bench
-MODE=development
-AUTHENTIK_DISABLE_AUTHENTICATION=1
+# Not development: that mode seeds sample rows into the clone at startup, and
+# with several workers they race on it. /ogcapi is anonymous, so auth stays on.
+MODE=benchmark
+AUTHENTIK_DISABLE_AUTHENTICATION=0
 EOF
 # Exported as well: the app and the scripts load .env without override, so a
 # value already in this shell would otherwise win over the file.
@@ -291,11 +335,18 @@ set -e
 
 # --- 6. HTTP + nightly refresh, without then with -----------------------------
 start_api() {
+  # Something already on the port would answer for us and be measured instead.
+  if curl -s -o /dev/null "http://127.0.0.1:$API_PORT/"; then
+    die "port $API_PORT is in use (an API left from an earlier run?); stop it first"
+  fi
   uv run --no-sync gunicorn main:app -k uvicorn.workers.UvicornWorker -w "$WORKERS" \
     -b "127.0.0.1:$API_PORT" --timeout 300 >>"$OUT/api.log" 2>&1 &
   API_PID=$!
   for _ in $(seq 90); do
-    curl -sf -o /dev/null "http://127.0.0.1:$API_PORT/ogcapi/collections?f=json" && return 0
+    if curl -sf -o /dev/null "http://127.0.0.1:$API_PORT/ogcapi/collections?f=json"; then
+      kill -0 "$API_PID" 2>/dev/null || die "the API exited; see $OUT/api.log"
+      return 0
+    fi
     kill -0 "$API_PID" 2>/dev/null || die "the API exited; see $OUT/api.log"
     sleep 1
   done
@@ -338,9 +389,9 @@ set -e
 {
   echo "## BDMS-1612 measurements"
   echo
-  echo "- Clone of \`${SOURCE_DB:-$(basename "$DUMP")}\`, alembic revision \`$REVISION\`, restored into postgis/postgis:$POSTGIS_TAG on $(uname -s) $(uname -m), $STAMP."
+  echo "- Clone of \`${SOURCE_DB:-${BACKUP:-$(basename "$DUMP")}}\`, alembic revision \`$REVISION\`, restored into postgis/postgis:$POSTGIS_TAG on $(uname -s) $(uname -m), $STAMP."
   echo "- API: gunicorn, $WORKERS uvicorn workers (production runs 8)."
-  echo "- pg_restore errors: $ERRORS (see restore-errors.log)."
+  echo "- Restore errors: $ERRORS (see restore-errors.log)."
   echo
   echo "### SQL"
   echo
