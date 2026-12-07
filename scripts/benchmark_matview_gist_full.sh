@@ -26,7 +26,9 @@
 #                                        takes); nothing touches a live database
 #   --dump FILE                          reuse a pg_dump -Fc file, skip the dump
 # --instance and --source-host also need --source-db NAME and --source-user
-# NAME. The password is read from SOURCE_PGPASSWORD, or prompted for.
+# NAME. The password is read from SOURCE_PGPASSWORD, or prompted for; with
+# --iam (Cloud SQL IAM database login, --source-user your Google account
+# email) there is none: cloud-sql-proxy logs in with your gcloud credentials.
 #
 # Examples:
 #   scripts/benchmark_matview_gist_full.sh --backup gs://ocotillo/sql-exports/latest.sql.gz
@@ -51,6 +53,7 @@ DUMP=""
 BACKUP=""
 PLAIN=0 # 1 when restoring a plain SQL export with psql
 KEEP=0
+IAM=0
 SQL_RUNS=20
 HTTP_RUNS=10
 LOAD_REQUESTS=500
@@ -79,6 +82,7 @@ Options:
   --postgis-image IMG image repository (default postgis/postgis; imresamu/postgis
                       on arm64, since postgis/postgis publishes amd64 only)
   --keep              leave the container running and keep the dump afterwards
+  --iam               Cloud SQL IAM database login (with --instance); no password
 EOF
 }
 
@@ -100,6 +104,7 @@ while [ $# -gt 0 ]; do
   --postgis-tag) POSTGIS_TAG="$2"; shift 2 ;;
   --postgis-image) POSTGIS_IMAGE="$2"; shift 2 ;;
   --keep) KEEP=1; shift ;;
+  --iam) IAM=1; shift ;;
   -h | --help) usage; exit 0 ;;
   *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -175,28 +180,35 @@ if [ -n "$BACKUP" ]; then
     ;;
   esac
 elif [ -z "$DUMP" ]; then
-  if [ -z "${SOURCE_PGPASSWORD:-}" ]; then
+  PROXY_ARGS=""
+  if [ "$IAM" -eq 1 ]; then
+    [ -n "$INSTANCE" ] || die "--iam needs --instance: the proxy does the IAM login"
+    PROXY_ARGS="--auto-iam-authn"
+    SOURCE_PGPASSWORD=""
+  elif [ -z "${SOURCE_PGPASSWORD:-}" ]; then
     printf 'Password for %s@%s: ' "$SOURCE_USER" "$SOURCE_DB" >&2
     read -rs SOURCE_PGPASSWORD
     echo >&2
   fi
 
   if [ -n "$INSTANCE" ]; then
-    log "Starting cloud-sql-proxy for $INSTANCE on 127.0.0.1:$PROXY_PORT"
-    cloud-sql-proxy --port "$PROXY_PORT" "$INSTANCE" >>"$LOG" 2>&1 &
+    log "Starting cloud-sql-proxy for $INSTANCE on 127.0.0.1:$PROXY_PORT${PROXY_ARGS:+ ($PROXY_ARGS)}"
+    # shellcheck disable=SC2086
+    cloud-sql-proxy $PROXY_ARGS --port "$PROXY_PORT" "$INSTANCE" >>"$LOG" 2>&1 &
     PROXY_PID=$!
     SOURCE_HOST=127.0.0.1
     SOURCE_PORT=$PROXY_PORT
     for _ in $(seq 30); do
-      PGPASSWORD="$SOURCE_PGPASSWORD" psql -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
+      # -w: never prompt. A wrong or missing password fails here, not at a prompt.
+      PGPASSWORD="$SOURCE_PGPASSWORD" psql -w -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
         -U "$SOURCE_USER" -d "$SOURCE_DB" -Atc 'select 1' >/dev/null 2>&1 && break
       sleep 1
     done
   fi
 
-  SOURCE_MAJOR="$(PGPASSWORD="$SOURCE_PGPASSWORD" psql -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
-    -U "$SOURCE_USER" -d "$SOURCE_DB" -Atc 'show server_version_num')" ||
-    die "cannot connect to $SOURCE_DB on $SOURCE_HOST:$SOURCE_PORT as $SOURCE_USER"
+  SOURCE_MAJOR="$(PGPASSWORD="$SOURCE_PGPASSWORD" psql -w -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
+    -U "$SOURCE_USER" -d "$SOURCE_DB" -Atc 'show server_version_num' 2>>"$LOG")" ||
+    die "cannot connect to $SOURCE_DB on $SOURCE_HOST:$SOURCE_PORT as $SOURCE_USER; see $LOG"
   SOURCE_MAJOR=$((SOURCE_MAJOR / 10000))
   DUMP_MAJOR="$(pg_dump --version | sed -E 's/[^0-9]*([0-9]+).*/\1/')"
   [ "$DUMP_MAJOR" -ge "$SOURCE_MAJOR" ] ||
@@ -204,9 +216,10 @@ elif [ -z "$DUMP" ]; then
 
   DUMP="$OUT/ocotillo.dump"
   log "Dumping $SOURCE_DB (PostgreSQL $SOURCE_MAJOR) to $DUMP -- read-only, may take a while"
-  PGPASSWORD="$SOURCE_PGPASSWORD" pg_dump -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
+  PGPASSWORD="$SOURCE_PGPASSWORD" pg_dump -w -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
     -U "$SOURCE_USER" -d "$SOURCE_DB" -Fc --no-owner --no-acl --exclude-schema=cron \
-    -f "$DUMP" 2>>"$LOG"
+    -f "$DUMP" 2>>"$LOG" ||
+    die "pg_dump failed (often: $SOURCE_USER cannot read every table); see $LOG"
   MADE_DUMP=1
   unset SOURCE_PGPASSWORD
   if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2>/dev/null || true; PROXY_PID=""; fi
