@@ -202,7 +202,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -252,7 +252,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -302,7 +302,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -352,7 +352,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -402,7 +402,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -452,7 +452,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -502,7 +502,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -552,7 +552,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -602,7 +602,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -652,7 +652,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -702,7 +702,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -752,7 +752,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -802,7 +802,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -852,7 +852,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -902,7 +902,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1202,7 +1202,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1252,7 +1252,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1302,7 +1302,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1352,7 +1352,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1602,7 +1602,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1652,7 +1652,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1702,7 +1702,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1752,7 +1752,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1802,7 +1802,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1902,7 +1902,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -1952,7 +1952,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2002,7 +2002,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2052,7 +2052,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2252,7 +2252,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2352,7 +2352,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2402,7 +2402,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2452,7 +2452,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2552,7 +2552,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2602,7 +2602,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2652,7 +2652,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2702,7 +2702,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2752,7 +2752,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2852,7 +2852,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2902,7 +2902,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -2952,7 +2952,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3002,7 +3002,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3052,7 +3052,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3102,7 +3102,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3152,7 +3152,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3202,7 +3202,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3252,7 +3252,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3302,7 +3302,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3352,7 +3352,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3402,7 +3402,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3452,7 +3452,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3502,7 +3502,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3552,7 +3552,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3602,7 +3602,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3652,7 +3652,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3702,7 +3702,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3752,7 +3752,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3802,7 +3802,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3852,7 +3852,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -3952,7 +3952,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4002,7 +4002,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4052,7 +4052,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4152,7 +4152,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4202,7 +4202,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4252,7 +4252,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4302,7 +4302,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4352,7 +4352,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4452,7 +4452,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4502,7 +4502,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4552,7 +4552,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4602,7 +4602,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4652,7 +4652,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4702,7 +4702,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4752,7 +4752,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -4802,7 +4802,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5002,7 +5002,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5052,7 +5052,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5102,7 +5102,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5152,7 +5152,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5202,7 +5202,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5252,7 +5252,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5302,7 +5302,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5352,7 +5352,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5402,7 +5402,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5452,7 +5452,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5502,7 +5502,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5552,7 +5552,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5602,7 +5602,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5652,7 +5652,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5702,7 +5702,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
@@ -5752,7 +5752,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "mg/L",
                 "label": {
-                    "en": "mg/L"
+                    "en": "milligrams per liter"
                 }
             }
         },
