@@ -150,6 +150,7 @@ def create_select_statement_for_union(
                 WHEN 'mg/L' THEN 'milligrams per liter'
                 WHEN 'mV' THEN 'millivolts'
                 WHEN 'pCi/L' THEN 'picocuries per liter'
+                WHEN 'pH' THEN 'pH units'
                 WHEN 'pm' THEN 'per mil (o/oo) or parts per thousand'
                 WHEN 'pmc' THEN 'percent modern carbon'
                 WHEN 'TU' THEN 'Tritium units'
