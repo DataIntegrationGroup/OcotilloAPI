@@ -92,6 +92,10 @@ TABLES: list[dict] = [
     },
 ]
 
+# Visually identical, but different characters. The legacy data uses both.
+MICRO_SIGN = "\u00b5"  # µ  U+00B5 MICRO SIGN
+GREEK_MU = "\u03bc"  # μ  U+03BC GREEK SMALL LETTER MU
+
 
 def create_select_statement_for_union(
     table_name: str,
@@ -128,15 +132,24 @@ def create_select_statement_for_union(
             TRIM({analyte})                              AS observation_parameter_name,
             {value}                                AS observation_value,
             CASE {units}
+                WHEN '°C' THEN 'deg C'
+                WHEN '{MICRO_SIGN}S/cm' THEN 'uS/cm'
+                WHEN '{GREEK_MU}S/cm' THEN 'uS/cm'
                 WHEN 'pm' THEN 'per mil'
+                
                 ELSE {units}
             END                                            AS observation_units_symbol,
             CASE {units}
                 WHEN '% diff' THEN 'percent difference'
+                WHEN '{MICRO_SIGN}S/cm' THEN 'microsiemens per centimeter'
+                WHEN '{GREEK_MU}S/cm' THEN 'microsiemens per centimeter'
+                WHEN '°C' THEN 'degrees Celsius'
                 WHEN 'deg C' THEN 'degrees Celsius'
                 WHEN 'dimensionless' THEN 'dimensionless'
                 WHEN 'epm' THEN 'equivalents per milliliter'
                 WHEN 'mg/L' THEN 'milligrams per liter'
+                WHEN 'mV' THEN 'millivolts'
+                WHEN 'pCi/L' THEN 'picocuries per liter'
                 WHEN 'pm' THEN 'per mil (o/oo) or parts per thousand'
                 WHEN 'pmc' THEN 'percent modern carbon'
                 WHEN 'TU' THEN 'Tritium units'
