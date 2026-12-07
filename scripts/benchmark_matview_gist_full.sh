@@ -214,24 +214,23 @@ elif [ -z "$DUMP" ]; then
   [ "$DUMP_MAJOR" -ge "$SOURCE_MAJOR" ] ||
     die "pg_dump $DUMP_MAJOR is older than the server ($SOURCE_MAJOR); install PostgreSQL $SOURCE_MAJOR client tools"
 
-  # pg_dump locks every table it dumps, so one unreadable table stops it.
-  # Leave out whatever this user cannot SELECT (bookkeeping and scratch
-  # tables; nothing the views read), and api_key always: its key digests
-  # have no business in a local copy.
+  # pg_dump locks and reads every table it dumps, so one unreadable table
+  # stops it. Leave out the tables (and sequences) this user cannot SELECT,
+  # and api_key always: its key digests have no business in a local copy.
+  # Views and materialized views are not checked: pg_dump saves only their
+  # definitions, which need no SELECT, and the restore rebuilds matview rows
+  # from the tables.
   EXCLUDES=(--exclude-table=public.api_key)
   SKIPPED="$(PGPASSWORD="$SOURCE_PGPASSWORD" psql -w -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
     -U "$SOURCE_USER" -d "$SOURCE_DB" -At -c "
     select format('%I.%I', n.nspname, c.relname)
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public' and c.relkind in ('r', 'p', 'm', 'S', 'v')
+    where n.nspname = 'public' and c.relkind in ('r', 'p', 'S')
       and not has_table_privilege(c.oid, 'SELECT')
     order by 1" 2>>"$LOG")" || die "could not check table privileges; see $LOG"
   if [ -n "$SKIPPED" ]; then
     while IFS= read -r rel; do
       EXCLUDES+=("--exclude-table=$rel")
-      case "$rel" in
-      *ogc_*) echo "warning: $SOURCE_USER cannot read $rel; it will be missing from the copy" >&2 ;;
-      esac
     done <<<"$SKIPPED"
     echo "Leaving out $(printf '%s\n' "$SKIPPED" | wc -l | tr -d ' ') relation(s) $SOURCE_USER cannot read (listed in run.log)." >&2
     { echo "Not dumped (no SELECT for $SOURCE_USER):"; printf '%s\n' "$SKIPPED"; } >>"$LOG"
