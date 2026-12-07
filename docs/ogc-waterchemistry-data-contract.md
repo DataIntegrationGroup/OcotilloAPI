@@ -120,9 +120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -170,9 +170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -220,9 +220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -270,9 +270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -320,9 +320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -370,9 +370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -420,9 +420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -470,9 +470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -520,9 +520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -570,9 +570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -620,9 +620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -670,9 +670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -720,9 +720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -770,9 +770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -820,9 +820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -870,9 +870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -920,9 +920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -970,9 +970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1020,9 +1020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1070,9 +1070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1120,9 +1120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1170,9 +1170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1220,9 +1220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1270,9 +1270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1320,9 +1320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1370,9 +1370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1420,9 +1420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1470,9 +1470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1520,9 +1520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1570,9 +1570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1620,9 +1620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1670,9 +1670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1720,9 +1720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1770,9 +1770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1820,9 +1820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1870,9 +1870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1920,9 +1920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -1970,9 +1970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2020,9 +2020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2070,9 +2070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2120,9 +2120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2170,9 +2170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2220,9 +2220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2270,9 +2270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2320,9 +2320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2370,9 +2370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2420,9 +2420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2470,9 +2470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2520,9 +2520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2570,9 +2570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2620,9 +2620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2670,9 +2670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2720,9 +2720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2770,9 +2770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2820,9 +2820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2870,9 +2870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2920,9 +2920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -2970,9 +2970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3020,9 +3020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3070,9 +3070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3120,9 +3120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3170,9 +3170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3220,9 +3220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3270,9 +3270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3320,9 +3320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3370,9 +3370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3420,9 +3420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3470,9 +3470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3520,9 +3520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3570,9 +3570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3620,9 +3620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3670,9 +3670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3720,9 +3720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3770,9 +3770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3820,9 +3820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3870,9 +3870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3920,9 +3920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -3970,9 +3970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4020,9 +4020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4070,9 +4070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4120,9 +4120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4170,9 +4170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4220,9 +4220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4270,9 +4270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4320,9 +4320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4370,9 +4370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4420,9 +4420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4470,9 +4470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4520,9 +4520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4570,9 +4570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4620,9 +4620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4670,9 +4670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4720,9 +4720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4770,9 +4770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4820,9 +4820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4870,9 +4870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4920,9 +4920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -4970,9 +4970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5020,9 +5020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5070,9 +5070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5120,9 +5120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5170,9 +5170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5220,9 +5220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5270,9 +5270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5320,9 +5320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5370,9 +5370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5420,9 +5420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5470,9 +5470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5520,9 +5520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5570,9 +5570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5620,9 +5620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5670,9 +5670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5720,9 +5720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5770,9 +5770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit.",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit."
                         }
                     },
                     {
@@ -5960,7 +5960,8 @@ Responses:
 - **DECIDED**: Keep `ogc_water_chemistry` as the name and don't change `ogc_manual_waterlevels`.
   - **Original question**: Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
 - Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
-- Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
+- **DECIDED**: Use `Non-detect, below the reporting limit.`
+  - **Original question**: Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
 - What does the `M` "Symbol" mean? Also in `NMA_MinorandTraceChemistry`.
 - Is the data coming from `NMA_MajorChemistry` and `NMA_MinorandTraceChemistry` only? Or are we also going to include radionucliides and field parameters? (Should those be separate collections?)
 - **DECIDED**: Use `NMA_Chemistry_SampleInfo.CollectionDate` for the independent axis.
