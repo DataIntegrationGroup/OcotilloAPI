@@ -56,10 +56,6 @@ depends_on: Union[str, Sequence[str], None] = None
 
 PUBLIC_VIEW_NAME: str = "ogc_water_chemistry"
 INTERNAL_VIEW_NAME: str = "ogc_internal_water_chemistry"
-
-# Rebuilt on downgrade. Loaded from its file rather than copied, so the
-# restored views cannot drift from it.
-_PREVIOUS_REVISION = "469c72f7c334_add_name_to_water_chemistry_views.py"
 TABLES: list[dict] = [
     {
         "table_name": "NMA_MajorChemistry",
@@ -96,7 +92,7 @@ def create_select_statement_for_union(
         - NMA_MinorTraceChemistry
     """
     reading_filter = (
-        "csi.PublicRelease IS NOT FALSE AND t.release_status = 'public' AND"
+        "csi.\"PublicRelease\" IS NOT FALSE AND t.release_status = 'public' AND"
         if public_only
         else ""
     )
@@ -107,13 +103,13 @@ def create_select_statement_for_union(
             CONCAT('{table_name}', '-', o.id)              AS id,
 
             -- independent axis
-            csi.CollectionDate                            AS collection_date,
+            csi."CollectionDate"                            AS collection_date,
 
             -- observation
-            o.{analyte_column}                               AS observation_parameter_name,
-            o.{value_column}                                 AS observation_value,
-            o.{units_column}                                 AS observation_units_symbol,
-            CASE o.{units_column}
+            o."{analyte_column}  "                             AS observation_parameter_name,
+            o."{value_column} "                                AS observation_value,
+            o."{units_column} "                                AS observation_units_symbol,
+            CASE o."{units_column} "
                 WHEN 'deg C' THEN 'degrees Celsius'
                 WHEN 'dimensionless' THEN 'dimensionless'
                 WHEN 'epm' THEN 'equivalents per milliliter'
@@ -123,18 +119,16 @@ def create_select_statement_for_union(
                 WHEN 'TU' THEN 'Tritium units'
                 WHEN 'uS/cm' THEN 'microsiemens per centimeter'
                 WHEN 'yrs' THEN 'years'
-                ELSE o.{units_column}
+                ELSE o."{units_column} "
             END                                            AS observation_units_label,
 
             -- observation qualifiers
-            CONCAT(o.{analyte_column}, ' qualifier')                AS observation_qualifier_name,
-            CASE o.{qualifier_column}
+            CONCAT(o."{analyte_column} ", ' qualifier')                AS observation_qualifier_name,
+            CASE o."{qualifier_column} "
                 WHEN '>' THEN 'Greater than'
                 WHEN '<' THEN 'Non-detect. Less than the MDL or MRL.'
-                ELSE o.{qualifier_column}
+                ELSE o."{qualifier_column} "
             END                                            AS observation_qualifier_value,
-
-            
 
             -- station columns
             t.id                                           AS thing_id,
@@ -154,7 +148,7 @@ def create_select_statement_for_union(
                     'code',        t.formation_completion_code,
                     'description', lt.definition)
             END                                            AS geologic_formation,
-            COALESCE(ids.alternate_ids, '[]'::jsonb)       AS alternate_ids,
+            COALESCE(ids.alternate_ids, '[]'::jsonb)       AS alternate_ids
 
             FROM "{table_name}" o
             
@@ -184,7 +178,7 @@ def create_select_statement_for_union(
                 GROUP BY il.thing_id
             ) ids ON ids.thing_id = t.id
 
-            WHERE {reading_filter} (o.sample_value IS NOT NULL OR o.symbol IS NOT NULL)
+            WHERE {reading_filter} (o."{value_column}" IS NOT NULL OR o."{qualifier_column}" IS NOT NULL)
         """
 
     return sql_string
@@ -193,7 +187,6 @@ def create_select_statement_for_union(
 def upgrade() -> None:
     """Upgrade schema by dropping previous materialized views and creating new views (not materialized)."""
     for i, view_name in enumerate([PUBLIC_VIEW_NAME, INTERNAL_VIEW_NAME]):
-        op.execute(sa.text(f"DROP VIEW IF EXISTS {view_name}"))
         op.execute(sa.text(f"DROP MATERIALIZED VIEW IF EXISTS {view_name}"))
 
         if i == 0:
@@ -218,20 +211,6 @@ def upgrade() -> None:
         op.execute(sa.text(f"CREATE VIEW {view_name} AS {full_sql_string}"))
 
 
-def _load_previous_revision():
-    """Import 469c72f7c334, which builds the materialized views this replaces."""
-    path = Path(__file__).with_name(_PREVIOUS_REVISION)
-    if not path.exists():
-        raise RuntimeError(
-            "Cannot restore the water-chemistry materialized views: "
-            f"{_PREVIOUS_REVISION} is missing from alembic/versions."
-        )
-    spec = importlib.util.spec_from_file_location("_chemistry_views_with_name", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def downgrade() -> None:
     """Downgrade schema by dropping the current views and creating legacy materialized views."""
     # Drop the plain views first: 469c72f7c334 only runs DROP MATERIALIZED
@@ -239,4 +218,17 @@ def downgrade() -> None:
     for name in [PUBLIC_VIEW_NAME, INTERNAL_VIEW_NAME]:
         op.execute(sa.text(f"DROP VIEW IF EXISTS {name}"))
 
-    _load_previous_revision().upgrade()
+    # Import 469c72f7c334, which builds the materialized views this replaces.
+    # Rebuilt on downgrade. Loaded from its file rather than copied, so the
+    # restored views cannot drift from it.
+    previous_revision = "469c72f7c334_add_name_to_water_chemistry_views.py"
+    path = Path(__file__).with_name(previous_revision)
+    if not path.exists():
+        raise RuntimeError(
+            "Cannot restore the water-chemistry materialized views: "
+            f"{previous_revision} is missing from alembic/versions."
+        )
+    spec = importlib.util.spec_from_file_location("_chemistry_views_with_name", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
