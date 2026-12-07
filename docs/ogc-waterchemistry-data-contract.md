@@ -5300,12 +5300,6 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 "label": {
                     "en": "Strontium 87:86 ratio"
                 }
-            },
-            "unit": {
-                "symbol": "dimensionless",
-                "label": {
-                    "en": "dimensionless"
-                }
             }
         },
         "Sr87:Sr86 qualifier": {
