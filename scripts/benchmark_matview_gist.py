@@ -20,7 +20,10 @@ Runs the query pygeoapi issues for ``bbox=`` --
 ``ST_Intersects(ST_MakeEnvelope(...), point)`` -- against each point
 materialized view, once without the GiST index and once with it, and reports
 row counts, sizes, the plan used, median/p95 execution time over repeated runs,
-and whether both states returned exactly the same ids.
+and whether both states returned exactly the same ids. It also times one plain
+``REFRESH MATERIALIZED VIEW`` of each view in each state -- the nightly job's
+statement, during which the view is locked against reads -- so the cost the
+index adds to the refresh is measured too.
 
 Both states are measured in **one transaction that is always rolled back**:
 the script drops the migration's indexes (if present), measures, creates them,
@@ -92,6 +95,8 @@ class Result:
     size: str
     without_index: Timing
     with_index: Timing
+    refresh_without_ms: float | None = None
+    refresh_with_ms: float | None = None
 
     @property
     def same_ids(self) -> bool:
@@ -158,7 +163,35 @@ def render_markdown(results: list[Result], runs: int) -> str:
             f"({r.with_index.plan}) | {speedup} | "
             f"{'yes' if r.same_ids else '**NO**'} |"
         )
+    lines += [
+        "",
+        "Plain `REFRESH MATERIALIZED VIEW` (the nightly job's statement; the view",
+        "is locked against reads while it runs), fastest of two runs per state:",
+        "",
+        "| View | Without index | With index | Added |",
+        "|---|---|---|---|",
+    ]
+    seen = set()
+    for r in results:
+        if r.view in seen or r.refresh_without_ms is None:
+            continue
+        seen.add(r.view)
+        lines.append(
+            f"| `{r.view}` | {r.refresh_without_ms:.0f} ms | "
+            f"{r.refresh_with_ms:.0f} ms | "
+            f"{r.refresh_with_ms - r.refresh_without_ms:+.0f} ms |"
+        )
     return "\n".join(lines)
+
+
+def _time_refresh(conn, text, view: str, runs: int = 2) -> float:
+    """Fastest of ``runs`` refreshes, so the first state is not charged for a cold cache."""
+    best = math.inf
+    for _ in range(runs):
+        started = time.perf_counter()
+        conn.execute(text(f'REFRESH MATERIALIZED VIEW "{view}"'))
+        best = min(best, (time.perf_counter() - started) * 1000)
+    return best
 
 
 def _measure(conn, text, view: str, bbox: tuple, runs: int) -> Timing:
@@ -226,6 +259,7 @@ def run(views, runs: int) -> list[Result]:
             for view in present:
                 conn.execute(text(f"DROP INDEX IF EXISTS {index_name(view)}"))
                 conn.execute(text(f'ANALYZE "{view}"'))
+            refresh_without = {v: _time_refresh(conn, text, v) for v in present}
             without = {
                 (view, bbox[0]): _measure(conn, text, view, bbox, runs)
                 for view in present
@@ -240,6 +274,7 @@ def run(views, runs: int) -> list[Result]:
                     )
                 )
                 conn.execute(text(f'ANALYZE "{view}"'))
+            refresh_with = {v: _time_refresh(conn, text, v) for v in present}
             for view in present:
                 for bbox in BBOXES:
                     count, size = stats[view]
@@ -251,6 +286,8 @@ def run(views, runs: int) -> list[Result]:
                             size=size,
                             without_index=without[(view, bbox[0])],
                             with_index=_measure(conn, text, view, bbox, runs),
+                            refresh_without_ms=refresh_without[view],
+                            refresh_with_ms=refresh_with[view],
                         )
                     )
         finally:

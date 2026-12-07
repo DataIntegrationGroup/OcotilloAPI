@@ -69,3 +69,14 @@ def test_markdown_flags_a_parity_failure():
     assert "| `ogc_v` | 1,200 |" in table
     assert "n/a" in table  # zero-ms with-index run: no speedup, no division
     assert "**NO**" in table
+
+
+def test_markdown_reports_refresh_time_once_per_view():
+    results = [
+        bench.Result(
+            "ogc_v", box, 1, "8 kB", _timing(1.0, [1]), _timing(1.0, [1]), 100.0, 130.0
+        )
+        for box in ("small", "county")
+    ]
+    table = bench.render_markdown(results, runs=1)
+    assert table.count("| `ogc_v` | 100 ms | 130 ms | +30 ms |") == 1
