@@ -106,10 +106,13 @@ def create_select_statement_for_union(
             csi."CollectionDate"                            AS collection_date,
 
             -- observation
-            o."{analyte_column}"                             AS observation_parameter_name,
+            o."{analyte_column}"                              AS observation_parameter_name,
             o."{value_column}"                                AS observation_value,
-            o."{units_column}"                                AS observation_units_symbol,
-            CASE o."{units_column} "
+            CASE o."{units_column}"
+                WHEN 'pm' THEN 'per mil'
+                ELSE o."{units_column}"
+            END                                            AS observation_units_symbol,
+            CASE o."{units_column}"
                 WHEN '% diff' THEN 'percent difference'
                 WHEN 'deg C' THEN 'degrees Celsius'
                 WHEN 'dimensionless' THEN 'dimensionless'
@@ -125,11 +128,10 @@ def create_select_statement_for_union(
 
             -- observation qualifiers
             CONCAT(o."{analyte_column}", ' qualifier')                AS observation_qualifier_name,
-            CASE o."{qualifier_column} "
+            CASE o."{qualifier_column}"
                 WHEN '>' THEN 'Greater than the reported value'
                 WHEN '<' THEN 'Non-detect, below the reporting limit'
-                WHEN '' THEN NULL
-                WHEN ' ' THEN NULL
+                WHEN NULLIF(TRIM(o."{qualifier_column}"), '')
                 ELSE o."{qualifier_column}"
             END                                            AS observation_qualifier_value,
 
@@ -182,10 +184,8 @@ def create_select_statement_for_union(
             ) ids ON ids.thing_id = t.id
 
             WHERE {reading_filter} (
-                o."{value_column}" IS NOT NULL OR
-                o."{qualifier_column}" IS NOT NULL OR
-                o."{qualifier_column}" != ''
-                OR o."{qualifier_column}" != ' '
+                o."{value_column}" IS NOT NULL
+                OR NULLIF(TRIM(o."{qualifier_column}"), '') IS NOT NULL
             )
         """
 
