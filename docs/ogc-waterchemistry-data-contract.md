@@ -4352,9 +4352,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "dimensionless",
+                "symbol": "pH",
                 "label": {
-                    "en": "dimensionless"
+                    "en": "pH"
                 }
             }
         },
@@ -4402,9 +4402,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "dimensionless",
+                "symbol": "pH",
                 "label": {
-                    "en": "dimensionless"
+                    "en": "pH"
                 }
             }
         },
