@@ -239,4 +239,4 @@ def downgrade() -> None:
     spec = importlib.util.spec_from_file_location("_chemistry_views_with_name", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    module.upgrade()
