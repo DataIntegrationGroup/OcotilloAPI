@@ -5960,7 +5960,7 @@ Responses:
 - **DECIDED**: Keep `ogc_water_chemistry` as the name and don't change `ogc_manual_waterlevels`.
   - **Original question**: Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
 - **DECIDED**: Use the following qualifier categories: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`.
-- Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
+  - **Original question**: Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
 - **DECIDED**: Use `Non-detect, below the reporting limit`.
   - **Original question**: Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
 - What does the `M` "Symbol" mean? Also in `NMA_MinorandTraceChemistry`.
