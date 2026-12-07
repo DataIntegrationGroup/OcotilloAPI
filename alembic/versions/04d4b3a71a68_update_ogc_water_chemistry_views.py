@@ -6,17 +6,17 @@ Backs the ``water_chemistry`` OGC API - EDR collection
 reading, with:
 
 * station columns: ``id``, ``thing_id``, ``name``, ``thing_type``,
-  ``longitude``, ``latitude``, ``release_status``;
+  ``longitude``, ``latitude``;
 * the independent axis: ``collection_date``;
 * parameter columns, named by the collection's ``parameter_columns`` config:
-  - ``observation_parameter_name/value/unit`` (the observed parameter name, value, and its unit)
-  - ``qualifier_parameter_name/value`` (the observed analyte's qualifier and its value);
+  - ``observation_parameter_name/value/unit symbol/label`` (the observed parameter name, value, and its unit)
+  - ``observation_qualifier_name/value`` (the observed analyte's qualifier and its value);
 * station properties, repeated on each of the well's readings so /locations
   needs one query: ``ground_surface_elevation`` (+ units, vertical datum),
   ``well_depth`` (+ units), and the jsonb ``geologic_formation`` and
   ``alternate_ids``.
 
-A reading with a null level is still published when it has a reason (R5).
+A reading with a null value is still published when it has a reason.
 
 Each well's current location comes from a ``DISTINCT ON (thing_id)``
 subquery over ``location_thing_association``, not a ``JOIN LATERAL``. The
@@ -38,7 +38,7 @@ views are removed due to name conflicts.
 
 Revision ID: 04d4b3a71a68
 Revises: 469c72f7c334
-Create Date: 2026-12-07 09:03:04.697433\
+Create Date: 2026-12-07 09:03:04.697433
 """
 
 import importlib.util
