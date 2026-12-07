@@ -46,6 +46,7 @@ The sites will be returned as a FeatureCollection of [GeoJSONs](https://geojson.
                 "vertical_datum": "NAVD88",
                 "well_depth": well_depth,
                 "well_depth_units": "ft",
+                "site_type": site_type,
                 "geologic_formation": {
                     "code": code,
                     "description": description
@@ -74,6 +75,7 @@ where, for the following, `id` is at `features[].id` and all other fields are un
 | `vertical_datum` | `str` | Always `"NAVD88"` |
 | `well_depth` | `float` or `null` | Depth of the well, in feet |
 | `well_depth_units` | `str` | Always `"ft"` |
+| `site_type` | `str` | The site type where the samples were collected |
 | `geologic_formation` | `dict` | The geologic formation completion code and description |
 | `alternate_ids` | `list` | Alternate ids for the well. Each element is an object with `id`, `relation`, and `organization` |
 
