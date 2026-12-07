@@ -5969,5 +5969,7 @@ Responses:
   - **Original question**: Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
 - **DECIDED**: Name the unit `per mil`
   - **Original question**: Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
-- Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
-- Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
+- **DECIDED**: The view should exclude `null` values without an associatead qualifier.
+  - **Original question**: Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
+- **DECIDED**: Publish the value in the DB, assuming it's less than the reporting limit.
+  - **Original question**: Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
