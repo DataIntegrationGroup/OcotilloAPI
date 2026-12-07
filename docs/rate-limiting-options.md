@@ -22,21 +22,25 @@ called out rather than designed.
 - **The expensive path:** anonymous `GET /ogcapi/collections/*/items`. pygeoapi
   is mounted as a raw Starlette app (`core/pygeoapi.py`), not as FastAPI
   routes. That matters below.
-- **Already done:**
-  - BDMS-1608 caps a page at 1,000 features and returns 400 above that, so one
-    request can no longer ask for 10,000.
-  - App Engine scaling settings from the July outage
-    (`docs/app-engine-request-starvation.md`).
-  - BDMS-1608 bounds the cost of one request. Nothing yet bounds how many
-    requests one client sends. That is the gap a rate limiter fills.
+- **In progress:**
+  - BDMS-1608 (OcotilloAPI#1076, not yet merged) caps a public page at 1,000
+    features and returns 400 above that. Until it ships, `max_items` is still
+    10,000 and one request can still ask for 10,000. This recommendation
+    assumes the cap is in place first.
+  - The cap bounds the cost of one request. Nothing bounds how many requests
+    one client sends. That is the gap a rate limiter fills.
+- **Already done:** App Engine scaling settings from the July outage
+  (`docs/app-engine-request-starvation.md`).
 - **Legitimate burst to allow for:** an OcotilloUI map load. `useThingLayers`
   defines 24 OGC layers. Each active layer pages through `useOGCLayer` at 1,000
   features per request, up to 20 pages.
   - One browser, or one office behind a shared NAT address, can send a few
     hundred requests within seconds.
-  - The UI retries a 429 four times with exponential backoff, about 7 seconds
-    in total (`src/utils/httpRetry.ts`). It does not read `Retry-After`. A limit
-    tighter than a map load therefore fails layers for real users.
+  - The map makes up to four attempts per page (`retries: 4` counts the first),
+    so a 429 is retried three times, with backoff totalling about 3.2-4.5
+    seconds (`src/utils/httpRetry.ts`, `useOGCLayer`). It does not read
+    `Retry-After`. A limit tighter than a map load therefore fails layers for
+    real users.
 
 ## Options
 
@@ -49,7 +53,9 @@ before a request reaches App Engine.
 - **Pros:**
   - Rejected requests never start an instance, hold a gunicorn worker, or touch
     Cloud SQL.
-  - One global counter, not one per process.
+  - One counter shared by every instance, not one per process. Thresholds are
+    approximate and enforced per region, not exact and global, which is fine
+    for one regional App Engine backend.
   - Bans can escalate automatically (`rate_based_ban`), and the same policy
     later carries the IP deny list BDMS-1611 needs.
 - **Cons:**
@@ -124,7 +130,7 @@ be known and fairly stable.
 | | Cloud Armor | In-process limiter | Shared-counter limiter | App Engine firewall |
 |---|---|---|---|---|
 | Stops load before the app | **yes** | no (cheap 429) | no (cheap 429) | **yes** |
-| Global, exact limit | **yes** | no (up to 80x) | **yes** | n/a |
+| Limit shared across instances | **yes** (approximate, per region) | no (up to 80x) | **yes** (exact) | n/a |
 | Handles distributed bots | partly (per IP) | no | partly (per IP) | no |
 | New infrastructure | LB + policy | **none** | Memorystore + VPC connector | **none** |
 | Effort | Medium-large, needs a cutover | **Small** | Medium | Small, per IP |
