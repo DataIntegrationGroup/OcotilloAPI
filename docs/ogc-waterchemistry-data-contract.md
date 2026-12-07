@@ -1402,7 +1402,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "µS/cm",
+                "symbol": "uS/cm",
                 "label": {
                     "en": "microsiemens per centimeter"
                 }
