@@ -46,6 +46,7 @@ The sites will be returned as a FeatureCollection of [GeoJSONs](https://geojson.
                 "vertical_datum": "NAVD88",
                 "well_depth": well_depth,
                 "well_depth_units": "ft",
+                "site_type": site_type,
                 "geologic_formation": {
                     "code": code,
                     "description": description
@@ -74,6 +75,7 @@ where, for the following, `id` is at `features[].id` and all other fields are un
 | `vertical_datum` | `str` | Always `"NAVD88"` |
 | `well_depth` | `float` or `null` | Depth of the well, in feet |
 | `well_depth_units` | `str` | Always `"ft"` |
+| `site_type` | `str` | The site type where the samples were collected |
 | `geologic_formation` | `dict` | The geologic formation completion code and description |
 | `alternate_ids` | `list` | Alternate ids for the well. Each element is an object with `id`, `relation`, and `organization` |
 
@@ -118,21 +120,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -168,21 +170,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -218,21 +220,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -268,21 +270,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -318,21 +320,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -368,21 +370,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -418,21 +420,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -468,21 +470,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -518,21 +520,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -568,21 +570,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -618,21 +620,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -668,21 +670,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -718,21 +720,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -768,21 +770,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -818,21 +820,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -868,21 +870,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -918,21 +920,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -968,21 +970,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1000,7 +1002,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "pm",
+                "symbol": "per mil",
                 "label": {
                     "en": "per mil (o/oo) or parts per thousand"
                 }
@@ -1018,21 +1020,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1068,21 +1070,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1118,21 +1120,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1168,21 +1170,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1218,21 +1220,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1268,21 +1270,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1318,21 +1320,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1368,21 +1370,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1418,21 +1420,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1468,21 +1470,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1518,21 +1520,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1568,21 +1570,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1618,21 +1620,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1668,21 +1670,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1718,21 +1720,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1768,21 +1770,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1818,21 +1820,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1868,21 +1870,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1918,21 +1920,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -1968,21 +1970,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2018,21 +2020,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2068,21 +2070,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2100,7 +2102,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "pm",
+                "symbol": "per mil",
                 "label": {
                     "en": "per mil (o/oo) or parts per thousand"
                 }
@@ -2118,21 +2120,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2150,7 +2152,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "pm",
+                "symbol": "per mil",
                 "label": {
                     "en": "per mil (o/oo) or parts per thousand"
                 }
@@ -2168,21 +2170,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2200,7 +2202,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "pm",
+                "symbol": "per mil",
                 "label": {
                     "en": "per mil (o/oo) or parts per thousand"
                 }
@@ -2218,21 +2220,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2268,21 +2270,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2318,21 +2320,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2368,21 +2370,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2418,21 +2420,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2468,21 +2470,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2500,7 +2502,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "pm",
+                "symbol": "per mil",
                 "label": {
                     "en": "per mil (o/oo) or parts per thousand"
                 }
@@ -2518,21 +2520,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2568,21 +2570,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2618,21 +2620,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2668,21 +2670,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2718,21 +2720,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2768,21 +2770,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2818,21 +2820,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2868,21 +2870,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2918,21 +2920,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -2968,21 +2970,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3018,21 +3020,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3068,21 +3070,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3118,21 +3120,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3168,21 +3170,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3218,21 +3220,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3268,21 +3270,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3318,21 +3320,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3368,21 +3370,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3418,21 +3420,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3468,21 +3470,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3518,21 +3520,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3568,21 +3570,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3618,21 +3620,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3668,21 +3670,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3718,21 +3720,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3768,21 +3770,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3818,21 +3820,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3868,21 +3870,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3900,7 +3902,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "pm",
+                "symbol": "per mil",
                 "label": {
                     "en": "per mil (o/oo) or parts per thousand"
                 }
@@ -3918,21 +3920,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -3968,21 +3970,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4018,21 +4020,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4068,21 +4070,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4118,21 +4120,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4168,21 +4170,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4218,21 +4220,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4268,21 +4270,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4318,21 +4320,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4368,21 +4370,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4418,21 +4420,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4468,21 +4470,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4518,21 +4520,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4568,21 +4570,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4618,21 +4620,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4668,21 +4670,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4718,21 +4720,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4768,21 +4770,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4818,21 +4820,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4868,21 +4870,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4918,21 +4920,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -4968,21 +4970,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5018,21 +5020,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5068,21 +5070,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5118,21 +5120,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5168,21 +5170,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5218,21 +5220,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5268,21 +5270,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5318,21 +5320,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5368,21 +5370,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5418,21 +5420,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5468,21 +5470,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5518,21 +5520,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5568,21 +5570,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5618,21 +5620,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5668,21 +5670,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5718,21 +5720,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5768,21 +5770,21 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect. Less than the MDL or MRL.",
+                        "id": "Non-detect, below the reporting limit",
                         "label": {
-                            "en": "Non-detect. Less than the MDL or MRL."
+                            "en": "Non-detect, below the reporting limit"
                         }
                     },
                     {
-                        "id": "Greater than",
+                        "id": "Greater than the reported value",
                         "label": {
-                            "en": "Greater than"
+                            "en": "Greater than the reported value"
                         }
                     },
                     {
-                        "id": "No analysis done for this parameter at this day/time",
+                        "id": "Not analyzed in this sample",
                         "label": {
-                            "en": "No analysis done for this parameter at this day/time"
+                            "en": "Not analyzed in this sample"
                         }
                     }
                 ]
@@ -5941,7 +5943,7 @@ Responses:
   - Update `ogc_manual_waterlevels` and `ogc_internal_manual_waterlevels` views
   - Update `ogc_waterchemistry` and `ogc_internal_waterchemistry` views
   - Update the tests
-- If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `No analysis done for this parameter at this day/time`.
+- If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `Not analyzed in this sample`.
   - Update the lexicon to have this qualifier message because the categories are 
 
 ## Lexicon
@@ -5949,16 +5951,26 @@ Responses:
 
 # Outstanding questions
 
-- Is the qualifier `No analysis done for this parameter at this day/time` sufficient and descriptive enough?
-- Because the qualifiers are categorical, the "no analysis done at this day/time" message should remain vague enough to apply to each parameter. Since the message will be in each parameter's qualifier series, it should be easily applied to that specific parameter. Should, however, it say `No analysis done at this day/time` since the qualifier itself is a parameter? Or would that be confusing?
-- Since we are naming the qualifier here `parameter qualifier` should we update the manual waterlevels view to rename `groundwater level reason` to `groundwater level below ground surface qualifier`?
-- Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
+- **DECIDED**: Use `Not analyzed in this sample`.
+  - **Original question**: Is the qualifier `No analysis done for this parameter at this day/time` sufficient and descriptive enough?
+- **DECIDED**: Use `Not analyzed in this sample`.
+  - **Original question**: Because the qualifiers are categorical, the "no analysis done at this day/time" message should remain vague enough to apply to each parameter. Since the message will be in each parameter's qualifier series, it should be easily applied to that specific parameter. Should, however, it say `No analysis done at this day/time` since the qualifier itself is a parameter? Or would that be confusing?
+- **DECIDED**: Keep using `groundwater level reason`.
+  - **Original question**: Since we are naming the qualifier here `parameter qualifier` should we update the manual waterlevels view to rename `groundwater level reason` to `groundwater level below ground surface qualifier`?
+- **DECIDED**: Keep `ogc_water_chemistry` as the name and don't change `ogc_manual_waterlevels`.
+  - **Original question**: Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
+- **DECIDED**: Use the following qualifier categories: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`.
 - Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
-- Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
+- **DECIDED**: Use `Non-detect, below the reporting limit`.
+  - **Original question**: Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
 - What does the `M` "Symbol" mean? Also in `NMA_MinorandTraceChemistry`.
-- Is the data coming from `NMA_MajorChemistry` and `NMA_MinorandTraceChemistry` only? Or are we also going to include radionucliides and field parameters? (Should those be separate collections?)
+- **DECIDED**: Include data from `NMA_Radionuclides` and `NMA_FieldParameters`.
+  - **Original question**: Is the data coming from `NMA_MajorChemistry` and `NMA_MinorandTraceChemistry` only? Or are we also going to include radionucliides and field parameters? (Should those be separate collections?)
 - **DECIDED**: Use `NMA_Chemistry_SampleInfo.CollectionDate` for the independent axis.
   - **Original question**: Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
-- Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
-- Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
-- Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
+- **DECIDED**: Name the unit `per mil`
+  - **Original question**: Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
+- **DECIDED**: The view should exclude `null` values without an associatead qualifier.
+  - **Original question**: Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
+- **DECIDED**: Publish the value in the DB, assuming it's less than the reporting limit.
+  - **Original question**: Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
