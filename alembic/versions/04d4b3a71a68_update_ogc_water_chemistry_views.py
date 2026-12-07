@@ -110,6 +110,7 @@ def create_select_statement_for_union(
             o."{value_column} "                                AS observation_value,
             o."{units_column} "                                AS observation_units_symbol,
             CASE o."{units_column} "
+                WHEN '% diff' THEN 'percent difference'
                 WHEN 'deg C' THEN 'degrees Celsius'
                 WHEN 'dimensionless' THEN 'dimensionless'
                 WHEN 'epm' THEN 'equivalents per milliliter'
@@ -127,6 +128,8 @@ def create_select_statement_for_union(
             CASE o."{qualifier_column} "
                 WHEN '>' THEN 'Greater than'
                 WHEN '<' THEN 'Non-detect. Less than the MDL or MRL.'
+                WHEN '' THEN NULL
+                WHEN ' ' THEN NULL
                 ELSE o."{qualifier_column} "
             END                                            AS observation_qualifier_value,
 
@@ -178,7 +181,12 @@ def create_select_statement_for_union(
                 GROUP BY il.thing_id
             ) ids ON ids.thing_id = t.id
 
-            WHERE {reading_filter} (o."{value_column}" IS NOT NULL OR o."{qualifier_column}" IS NOT NULL)
+            WHERE {reading_filter} (
+                o."{value_column}" IS NOT NULL OR
+                o."{qualifier_column}" IS NOT NULL OR
+                o."{qualifier_column}" != ''
+                OR o."{qualifier_column}" != ' '
+            )
         """
 
     return sql_string
