@@ -1390,6 +1390,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "CF": {
+            "type": "Parameter",
+            "description": {
+                "en": "Conductivity, field"
+            },
+            "observedProperty": {
+                "id": "CF",
+                "label": {
+                    "en": "Conductivity, field"
+                }
+            },
+            "unit": {
+                "symbol": "µS/cm",
+                "label": {
+                    "en": "microsiemens per centimeter"
+                }
+            }
+        },
+        "CF qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "CF qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "CFC11": {
             "type": "Parameter",
             "description": {
@@ -2240,6 +2290,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "DO": {
+            "type": "Parameter",
+            "description": {
+                "en": "Dissolved Oxygen, field"
+            },
+            "observedProperty": {
+                "id": "DO",
+                "label": {
+                    "en": "Dissolved Oxygen, field"
+                }
+            },
+            "unit": {
+                "symbol": "mg/L",
+                "label": {
+                    "en": "milligrams per liter"
+                }
+            }
+        },
+        "DO qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "DO qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "DOC": {
             "type": "Parameter",
             "description": {
@@ -2465,6 +2565,106 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             },
             "observedProperty": {
                 "id": "Fe(total) qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "GA": {
+            "type": "Parameter",
+            "description": {
+                "en": "Gross Alpha"
+            },
+            "observedProperty": {
+                "id": "GA",
+                "label": {
+                    "en": "Gross Alpha"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "GA qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "GA qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "GB": {
+            "type": "Parameter",
+            "description": {
+                "en": "Gross Beta"
+            },
+            "observedProperty": {
+                "id": "GB",
+                "label": {
+                    "en": "Gross Beta"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "GB qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "GB qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
                 },
@@ -3990,6 +4190,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "ORP": {
+            "type": "Parameter",
+            "description": {
+                "en": "Oxidation-Reduction Potential"
+            },
+            "observedProperty": {
+                "id": "ORP",
+                "label": {
+                    "en": "Oxidation-Reduction Potential"
+                }
+            },
+            "unit": {
+                "symbol": "mV",
+                "label": {
+                    "en": "millivolts"
+                }
+            }
+        },
+        "ORP qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "ORP qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "Pb": {
             "type": "Parameter",
             "description": {
@@ -4090,6 +4340,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "pHf": {
+            "type": "Parameter",
+            "description": {
+                "en": "pH, field"
+            },
+            "observedProperty": {
+                "id": "pHf",
+                "label": {
+                    "en": "pH, field"
+                }
+            },
+            "unit": {
+                "symbol": "dimensionless",
+                "label": {
+                    "en": "dimensionless"
+                }
+            }
+        },
+        "pHf qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "pHf qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "pHL": {
             "type": "Parameter",
             "description": {
@@ -4165,6 +4465,156 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             },
             "observedProperty": {
                 "id": "PO4 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "Ra226": {
+            "type": "Parameter",
+            "description": {
+                "en": "Radium 226"
+            },
+            "observedProperty": {
+                "id": "Ra226",
+                "label": {
+                    "en": "Radium 226"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "Ra226 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "Ra226 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "Ra228": {
+            "type": "Parameter",
+            "description": {
+                "en": "Radium 228"
+            },
+            "observedProperty": {
+                "id": "Ra228",
+                "label": {
+                    "en": "Radium 228"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "Ra228 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "Ra228 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "Rn": {
+            "type": "Parameter",
+            "description": {
+                "en": "Radon"
+            },
+            "observedProperty": {
+                "id": "Rn",
+                "label": {
+                    "en": "Radon"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "Rn qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "Rn qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
                 },
@@ -4890,6 +5340,106 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "Sr90": {
+            "type": "Parameter",
+            "description": {
+                "en": "Strontium 90"
+            },
+            "observedProperty": {
+                "id": "Sr90",
+                "label": {
+                    "en": "Strontium 90"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "Sr90 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "Sr90 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "T": {
+            "type": "Parameter",
+            "description": {
+                "en": "Temperature, field"
+            },
+            "observedProperty": {
+                "id": "T",
+                "label": {
+                    "en": "Temperature, field"
+                }
+            },
+            "unit": {
+                "symbol": "°C",
+                "label": {
+                    "en": "degrees Celsius"
+                }
+            }
+        },
+        "T qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "T qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "TAn": {
             "type": "Parameter",
             "description": {
@@ -5590,6 +6140,306 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "U233": {
+            "type": "Parameter",
+            "description": {
+                "en": "Uranium 233"
+            },
+            "observedProperty": {
+                "id": "U233",
+                "label": {
+                    "en": "Uranium 233"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "U233 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "U233 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "U233-234": {
+            "type": "Parameter",
+            "description": {
+                "en": "Uranium 233-234"
+            },
+            "observedProperty": {
+                "id": "U233-234",
+                "label": {
+                    "en": "Uranium 233-234"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "U233-234 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "U233-234 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "U235": {
+            "type": "Parameter",
+            "description": {
+                "en": "Uranium 235"
+            },
+            "observedProperty": {
+                "id": "U235",
+                "label": {
+                    "en": "Uranium 235"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "U235 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "U235 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "U235-236": {
+            "type": "Parameter",
+            "description": {
+                "en": "Uranium 235-236"
+            },
+            "observedProperty": {
+                "id": "U235-236",
+                "label": {
+                    "en": "Uranium 235-236"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "U235-236 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "U235-236 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "U238": {
+            "type": "Parameter",
+            "description": {
+                "en": "Uranium 238"
+            },
+            "observedProperty": {
+                "id": "U238",
+                "label": {
+                    "en": "Uranium 238"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "U238 qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "U238 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "Uc": {
+            "type": "Parameter",
+            "description": {
+                "en": "Uranium (combined)"
+            },
+            "observedProperty": {
+                "id": "Uc",
+                "label": {
+                    "en": "Uranium (combined)"
+                }
+            },
+            "unit": {
+                "symbol": "pCi/L",
+                "label": {
+                    "en": "picocuries per liter"
+                }
+            }
+        },
+        "Uc qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "Uc qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "V": {
             "type": "Parameter",
             "description": {
@@ -5929,11 +6779,12 @@ Responses:
 - `400`: invalid parameter, e.g. missing `coords` or `bbox`, malformed WKT.
 - `413`: request too large (planned; see [Integration with WeaverAPI](#integration-with-weaverapi)).
 
-## ogc_waterchemistry view
+## ogc_water_chemistry view
 
 - Add `unit_symbol_column` and `unit_label_column` so that the symbols and labels for each `observedProperty` can differ. See [EDR Formation/Construction](#edr-formationconstruction) for more details.
 - Each row will account for an observation at the same day/time. That means that each row will have the observation's value and its associated qualifier.
 - Coerce `Symbol` field to the qualifier categories in the view.
+- `NMA_FieldParameters` has the parameter `Q`, which is flow. That will be removed from this collection.
 
 ## EDR Formation/Construction
 
