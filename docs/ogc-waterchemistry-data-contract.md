@@ -4354,7 +4354,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "pH",
                 "label": {
-                    "en": "pH"
+                    "en": "pH units"
                 }
             }
         },
@@ -4404,7 +4404,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "pH",
                 "label": {
-                    "en": "pH"
+                    "en": "pH units"
                 }
             }
         },
