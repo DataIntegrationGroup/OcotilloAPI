@@ -62,6 +62,7 @@ API_PORT=8765
 PROXY_PORT=6543
 CONTAINER="ocotillo-bench-db"
 POSTGIS_TAG="" # default: <source major>-3.5
+POSTGIS_IMAGE="" # default: postgis/postgis, or imresamu/postgis on arm64
 
 usage() {
   sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'
@@ -74,7 +75,9 @@ Options:
   --concurrency N     concurrent clients in the load phase (default 8)
   --workers N         API worker processes (default 4; production runs 8)
   --jobs N            pg_restore parallel jobs (default 4)
-  --postgis-tag TAG   postgis/postgis image tag (default <source major>-3.5)
+  --postgis-tag TAG   image tag (default <source major>-3.5)
+  --postgis-image IMG image repository (default postgis/postgis; imresamu/postgis
+                      on arm64, since postgis/postgis publishes amd64 only)
   --keep              leave the container running and keep the dump afterwards
 EOF
 }
@@ -95,6 +98,7 @@ while [ $# -gt 0 ]; do
   --workers) WORKERS="$2"; shift 2 ;;
   --jobs) JOBS="$2"; shift 2 ;;
   --postgis-tag) POSTGIS_TAG="$2"; shift 2 ;;
+  --postgis-image) POSTGIS_IMAGE="$2"; shift 2 ;;
   --keep) KEEP=1; shift ;;
   -h | --help) usage; exit 0 ;;
   *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -221,11 +225,21 @@ if [ "$PLAIN" -eq 0 ] && [ -n "$SOURCE_MAJOR" ] && [ "$RESTORE_MAJOR" -lt "$SOUR
   die "pg_restore $RESTORE_MAJOR is older than the dump's server ($SOURCE_MAJOR)"
 fi
 
-log "Starting postgis/postgis:$POSTGIS_TAG as $CONTAINER on 127.0.0.1:$BENCH_PORT"
+if [ -z "$POSTGIS_IMAGE" ]; then
+  # postgis/postgis has no arm64 build, and running amd64 under emulation on
+  # Apple Silicon would slow every timing. imresamu/postgis is the same image,
+  # built for both, by the postgis/docker-postgis maintainer.
+  case "$(uname -m)" in
+  arm64 | aarch64) POSTGIS_IMAGE=imresamu/postgis ;;
+  *) POSTGIS_IMAGE=postgis/postgis ;;
+  esac
+fi
+log "Starting $POSTGIS_IMAGE:$POSTGIS_TAG as $CONTAINER on 127.0.0.1:$BENCH_PORT"
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$CONTAINER" --shm-size=1g \
   -e POSTGRES_USER=bench -e POSTGRES_PASSWORD=bench -e POSTGRES_DB=ocotillo_bench \
-  -p "127.0.0.1:$BENCH_PORT:5432" "postgis/postgis:$POSTGIS_TAG" >>"$LOG"
+  -p "127.0.0.1:$BENCH_PORT:5432" "$POSTGIS_IMAGE:$POSTGIS_TAG" >>"$LOG" ||
+  die "could not start $POSTGIS_IMAGE:$POSTGIS_TAG; pick another with --postgis-image / --postgis-tag"
 
 export PGHOST=127.0.0.1 PGPORT=$BENCH_PORT PGUSER=bench PGPASSWORD=bench PGDATABASE=ocotillo_bench
 for _ in $(seq 60); do
@@ -389,7 +403,7 @@ set -e
 {
   echo "## BDMS-1612 measurements"
   echo
-  echo "- Clone of \`${SOURCE_DB:-${BACKUP:-$(basename "$DUMP")}}\`, alembic revision \`$REVISION\`, restored into postgis/postgis:$POSTGIS_TAG on $(uname -s) $(uname -m), $STAMP."
+  echo "- Clone of \`${SOURCE_DB:-${BACKUP:-$(basename "$DUMP")}}\`, alembic revision \`$REVISION\`, restored into $POSTGIS_IMAGE:$POSTGIS_TAG on $(uname -s) $(uname -m), $STAMP."
   echo "- API: gunicorn, $WORKERS uvicorn workers (production runs 8)."
   echo "- Restore errors: $ERRORS (see restore-errors.log)."
   echo
