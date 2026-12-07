@@ -3,6 +3,7 @@ import logging
 import os
 import re
 import sys
+import tempfile
 import textwrap
 from importlib.util import find_spec
 from pathlib import Path
@@ -599,6 +600,31 @@ def _pygeoapi_db_settings() -> tuple[str, str, str, str, str]:
     return host, port, dbname, user, "${PYGEOAPI_POSTGRES_PASSWORD}"
 
 
+def _write_atomic(path: Path, text: str, mode: int) -> None:
+    """Replace ``path`` with ``text`` in one step.
+
+    Every gunicorn worker writes the same runtime files at startup, and reads
+    them back. ``write_text`` truncates first, so a worker that read between
+    another's truncate and write got an empty config, failed to boot, and
+    gunicorn then shut every worker down. Writing a temporary file beside the
+    target and renaming it over the target means a reader sees the old file or
+    the new one, never a partial one. The temporary file is created 0600, so
+    the config is never readable by others even briefly.
+    """
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 def _write_config(
     path: Path,
     *,
@@ -657,8 +683,7 @@ def _write_config(
     #   * Do not commit it to version control.
     #   * Do not expose it in logs, error messages, or diagnostics.
     #   * Ensure filesystem permissions restrict access appropriately.
-    path.write_text(config, encoding="utf-8")
-    path.chmod(0o600)
+    _write_atomic(path, config, 0o600)
 
 
 def _assert_server_settings_match(
@@ -796,9 +821,7 @@ def _generate_openapi(config_path: Path, openapi_path: Path) -> None:
     # will skip invalid collections and still emit a standards-compliant spec.
     oas = get_oas(settings, fail_on_invalid_collection=False)
     _document_locations_parameter_name(oas)
-    openapi_path.write_text(
-        yaml.safe_dump(oas, default_flow_style=False), encoding="utf-8"
-    )
+    _write_atomic(openapi_path, yaml.safe_dump(oas, default_flow_style=False), 0o644)
 
 
 def _load_pygeoapi_app(instance: str, config_path: Path, openapi_path: Path):
