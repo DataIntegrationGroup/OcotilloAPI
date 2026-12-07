@@ -5909,7 +5909,7 @@ Parameter behaviour:
 
 - `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the reading timestamps.
 - `parameter-name`: comma-separated. `<analyte>` and `<analyte> qualifier` are separate parameters, so naming only one omits the other's range.
-  - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`. The qualifier is meant to be read alongside the level.
+  - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`.
 - `bbox` is a comma-separated list of the following values: `minx`, `miny`, `maxx`, `maxy`. They are defined via longitude and latitude in WGS84 (EPSG:4326).
 - `coords`: WKT using longitude latitude pairs in WGS84 (EPSG:4326). Use `POINT` or `MULTIPOINT` for `/position`, or `POLYGON` or `MULTIPOLYGON` for `/area`.
 - `f`: `json` (default for clients) or `html`.
@@ -5957,7 +5957,8 @@ Responses:
 - Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
 - What does the `M` "Symbol" mean? Also in `NMA_MinorandTraceChemistry`.
 - Is the data coming from `NMA_MajorChemistry` and `NMA_MinorandTraceChemistry` only? Or are we also going to include radionucliides and field parameters? (Should those be separate collections?)
-- Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
+- **DECIDED**: Use `NMA_Chemistry_SampleInfo.CollectionDate` for the independent axis.
+  - **Original question**: Is the datetime axis from `NMA_ChemistrySampleInfo.CollectionDate`? Or is it the analysis date? If the former then the `datetime` axis will just become a `date` axis (I assume).
 - Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
 - Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
 - Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
