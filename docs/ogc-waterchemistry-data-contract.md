@@ -1390,6 +1390,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "CF": {
+            "type": "Parameter",
+            "description": {
+                "en": "Conductivity, field"
+            },
+            "observedProperty": {
+                "id": "CF",
+                "label": {
+                    "en": "Conductivity, field"
+                }
+            },
+            "unit": {
+                "symbol": "µS/cm",
+                "label": {
+                    "en": "microsiemens per centimeter"
+                }
+            }
+        },
+        "CF qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "CF qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "CFC11": {
             "type": "Parameter",
             "description": {
@@ -2215,6 +2265,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             },
             "observedProperty": {
                 "id": "d34S-SO4 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "DO": {
+            "type": "Parameter",
+            "description": {
+                "en": "Dissolved Oxygen, field"
+            },
+            "observedProperty": {
+                "id": "DO",
+                "label": {
+                    "en": "Dissolved Oxygen, field"
+                }
+            },
+            "unit": {
+                "symbol": "mg/L",
+                "label": {
+                    "en": "milligrams per liter"
+                }
+            }
+        },
+        "DO qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "DO qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
                 },
@@ -4090,6 +4190,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "ORP": {
+            "type": "Parameter",
+            "description": {
+                "en": "Oxidation-Reduction Potential"
+            },
+            "observedProperty": {
+                "id": "ORP",
+                "label": {
+                    "en": "Oxidation-Reduction Potential"
+                }
+            },
+            "unit": {
+                "symbol": "mV",
+                "label": {
+                    "en": "millivolts"
+                }
+            }
+        },
+        "ORP qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "ORP qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "Pb": {
             "type": "Parameter",
             "description": {
@@ -4165,6 +4315,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             },
             "observedProperty": {
                 "id": "Pb(total) qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "pHf": {
+            "type": "Parameter",
+            "description": {
+                "en": "pH, field"
+            },
+            "observedProperty": {
+                "id": "pHf",
+                "label": {
+                    "en": "pH, field"
+                }
+            },
+            "unit": {
+                "symbol": "dimensionless",
+                "label": {
+                    "en": "dimensionless"
+                }
+            }
+        },
+        "pHf qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "pHf qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
                 },
@@ -5165,6 +5365,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             },
             "observedProperty": {
                 "id": "Sr90 qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
+        "T": {
+            "type": "Parameter",
+            "description": {
+                "en": "Temperature, field"
+            },
+            "observedProperty": {
+                "id": "T",
+                "label": {
+                    "en": "Temperature, field"
+                }
+            },
+            "unit": {
+                "symbol": "°C",
+                "label": {
+                    "en": "degrees Celsius"
+                }
+            }
+        },
+        "T qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "T qualifier",
                 "label": {
                     "en": "Qualifier for the observation"
                 },
@@ -6529,11 +6779,12 @@ Responses:
 - `400`: invalid parameter, e.g. missing `coords` or `bbox`, malformed WKT.
 - `413`: request too large (planned; see [Integration with WeaverAPI](#integration-with-weaverapi)).
 
-## ogc_waterchemistry view
+## ogc_water_chemistry view
 
 - Add `unit_symbol_column` and `unit_label_column` so that the symbols and labels for each `observedProperty` can differ. See [EDR Formation/Construction](#edr-formationconstruction) for more details.
 - Each row will account for an observation at the same day/time. That means that each row will have the observation's value and its associated qualifier.
 - Coerce `Symbol` field to the qualifier categories in the view.
+- `NMA_FieldParameters` has the parameter `Q`, which is flow. That will be removed from this collection.
 
 ## EDR Formation/Construction
 
