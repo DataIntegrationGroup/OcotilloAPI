@@ -1,0 +1,230 @@
+"""create ogc_water_chemistry and its internal mirror
+
+Backs the ``water_chemistry`` OGC API - EDR collection
+(``docs/ogc-waterchemistry-data-contract.md``), served by
+``core.edr_provider.StationEDRProvider``. One row per water chemistry analysis
+reading, with:
+
+* station columns: ``id``, ``thing_id``, ``name``, ``thing_type``,
+  ``longitude``, ``latitude``, ``release_status``;
+* the independent axis: ``collection_date``;
+* parameter columns, named by the collection's ``parameter_columns`` config:
+  - ``observation_parameter_name/value/unit`` (the observed parameter name, value, and its unit)
+  - ``qualifier_parameter_name/value`` (the observed analyte's qualifier and its value);
+* station properties, repeated on each of the well's readings so /locations
+  needs one query: ``ground_surface_elevation`` (+ units, vertical datum),
+  ``well_depth`` (+ units), and the jsonb ``geologic_formation`` and
+  ``alternate_ids``.
+
+A reading with a null level is still published when it has a reason (R5).
+
+Each well's current location comes from a ``DISTINCT ON (thing_id)``
+subquery over ``location_thing_association``, not a ``JOIN LATERAL``. The
+subquery never refers to the outer query, so each time the view is queried
+Postgres evaluates it once, keeps the one-row-per-well result in memory
+(typically as a hash table), and joins every reading against it. The result
+acts like a temporary table that lasts until the query finishes; nothing is
+stored between queries. A ``LATERAL`` subquery depends on ``t.id``, so it
+reruns for every reading unless Memoize caches it. Do not add ``LIMIT 1`` to
+the subquery: the limit applies to the whole result, not to each well, so
+only one well would survive the inner join.
+
+``ogc_water_chemistry`` publishes only public readings of public wells,
+and only public alternate ids. ``ogc_internal_water_chemistry`` is the
+same query without those release filters, for the internal pygeoapi mount.
+
+The older ``ogc_water_chemistry`` / ``ogc_internal_water_chemistry`` materialized
+views are removed due to name conflicts.
+
+Revision ID: 04d4b3a71a68
+Revises: 469c72f7c334
+Create Date: 2026-12-07 09:03:04.697433\
+"""
+
+import importlib.util
+from pathlib import Path
+from typing import Sequence, Union
+
+from alembic import op
+import sqlalchemy as sa
+
+# revision identifiers, used by Alembic.
+revision: str = "04d4b3a71a68"
+down_revision: Union[str, Sequence[str], None] = "469c72f7c334"
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+PUBLIC_VIEW_NAME: str = "ogc_water_chemistry"
+INTERNAL_VIEW_NAME: str = "ogc_internal_water_chemistry"
+
+# Rebuilt on downgrade. Loaded from its file rather than copied, so the
+# restored views cannot drift from it.
+_PREVIOUS_REVISION = "469c72f7c334_add_name_to_water_chemistry_views.py"
+TABLES: list[dict] = [
+    {
+        "table_name": "NMA_MajorChemistry",
+        "analyte_column": "Analyte",
+        "value_column": "SampleValue",
+        "units_column": "Units",
+        "qualifier_column": "Symbol",
+    },
+    {
+        "table_name": "NMA_MinorTraceChemistry",
+        "analyte_column": "analyte",
+        "value_column": "sample_value",
+        "units_column": "units",
+        "qualifier_column": "symbol",
+    },
+]
+
+
+def create_select_statement_for_union(
+    table_name: str,
+    analyte_column: str,
+    value_column: str,
+    units_column: str,
+    qualifier_column: str,
+    public_only: bool,
+) -> str:
+    """
+    Create a SQL string for each table used to create the water chemistry union
+    for the backing view. This is necessary because each table has essentially
+    the same structure, though the data are found in different tables
+
+    Optional table_names:
+        - NMA_MajorChemistry
+        - NMA_MinorTraceChemistry
+    """
+    reading_filter = (
+        "csi.PublicRelease IS NOT FALSE AND t.release_status = 'public' AND"
+        if public_only
+        else ""
+    )
+    alternate_id_filter = "WHERE il.release_status = 'public'" if public_only else ""
+
+    sql_string = f"""
+        SELECT
+            CONCAT('{table_name}', '-', o.id)              AS id,
+
+            -- independent axis
+            csi.CollectionDate                            AS collection_date,
+
+            -- observation
+            o.{analyte_column}                                      AS observation_parameter_name,
+            o.{value_column}                                 AS observation_value,
+            o.{units_column}                                        AS observation_units,
+
+            -- observation qualifiers
+            CONCAT(o.{analyte_column}, ' qualifier')                AS observation_qualifier_name,
+            CASE o.{qualifier_column}
+                WHEN '>' THEN 'Greater than'
+                WHEN '<' THEN 'Non-detect. Less than the MDL or MRL.'
+                ELSE o.{qualifier_column}
+            END                                            AS observation_qualifier_value,
+
+            
+
+            -- station columns
+            t.id                                           AS thing_id,
+            t.name                                         AS name,
+            t.thing_type                                   AS thing_type,
+            ST_X(l.point)                                  AS longitude,
+            ST_Y(l.point)                                  AS latitude,
+
+            -- station properties, repeated on each of the well's readings
+            l.elevation                                    AS ground_surface_elevation,
+            'm'                                            AS ground_surface_elevation_units,
+            'NAVD88'                                       AS vertical_datum,
+            t.well_depth                                   AS well_depth,
+            'ft'                                           AS well_depth_units,
+            CASE WHEN t.formation_completion_code IS NOT NULL THEN
+                jsonb_build_object(
+                    'code',        t.formation_completion_code,
+                    'description', lt.definition)
+            END                                            AS geologic_formation,
+            COALESCE(ids.alternate_ids, '[]'::jsonb)       AS alternate_ids,
+
+            FROM "{table_name}" o
+            
+            JOIN "NMA_Chemistry_SampleInfo" csi ON csi.id = o.chemistry_sample_info_id
+            JOIN thing t ON t.id = csi.thing_id
+
+            -- select the most recent location for the well
+            JOIN (
+                SELECT DISTINCT ON (thing_id) thing_id, location_id
+                FROM location_thing_association
+                WHERE effective_end IS NULL
+                ORDER BY thing_id, effective_start DESC, location_id DESC
+            ) lta ON lta.thing_id = t.id
+            JOIN location l ON l.id = lta.location_id
+            LEFT JOIN lexicon_term lt ON lt.term = t.formation_completion_code
+            LEFT JOIN (
+                -- aggregated once per well, not once per reading
+                SELECT il.thing_id,
+                        jsonb_agg(
+                            jsonb_build_object(
+                                'id',           il.alternate_id,
+                                'relation',     il.relation,
+                                'organization', il.alternate_organization)
+                            ORDER BY il.id) AS alternate_ids
+                FROM thing_id_link il
+                {alternate_id_filter}
+                GROUP BY il.thing_id
+            ) ids ON ids.thing_id = t.id
+
+            WHERE {reading_filter} (o.sample_value IS NOT NULL OR o.symbol IS NOT NULL)
+        """
+
+    return sql_string
+
+
+def upgrade() -> None:
+    """Upgrade schema by dropping previous materialized views and creating new views (not materialized)."""
+    for i, view_name in enumerate([PUBLIC_VIEW_NAME, INTERNAL_VIEW_NAME]):
+        op.execute(sa.text(f"DROP VIEW IF EXISTS {view_name}"))
+        op.execute(sa.text(f"DROP MATERIALIZED VIEW IF EXISTS {view_name}"))
+
+        if i == 0:
+            public_only = True
+        else:
+            public_only = False
+
+        sql_strings = []
+
+        for table in TABLES:
+            sql_string_for_table = create_select_statement_for_union(
+                table_name=table["table_name"],
+                analyte_column=table["analyte_column"],
+                value_column=table["value_column"],
+                units_column=table["units_column"],
+                qualifier_column=table["qualifier_column"],
+                public_only=public_only,
+            )
+            sql_strings.append(sql_string_for_table)
+
+        full_sql_string = " UNION ALL ".join(sql_strings)
+        op.execute(sa.text(f"CREATE VIEW {view_name} AS {full_sql_string}"))
+
+
+def _load_previous_revision():
+    """Import 469c72f7c334, which builds the materialized views this replaces."""
+    path = Path(__file__).with_name(_PREVIOUS_REVISION)
+    if not path.exists():
+        raise RuntimeError(
+            "Cannot restore the water-chemistry materialized views: "
+            f"{_PREVIOUS_REVISION} is missing from alembic/versions."
+        )
+    spec = importlib.util.spec_from_file_location("_chemistry_views_with_name", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def downgrade() -> None:
+    """Downgrade schema by dropping the current views and creating legacy materialized views."""
+    # Drop the plain views first: 469c72f7c334 only runs DROP MATERIALIZED
+    # VIEW IF EXISTS, which errors when a plain view holds the name.
+    for name in [PUBLIC_VIEW_NAME, INTERNAL_VIEW_NAME]:
+        op.execute(sa.text(f"DROP VIEW IF EXISTS {name}"))
+
+    _load_previous_revision().upgrade()
