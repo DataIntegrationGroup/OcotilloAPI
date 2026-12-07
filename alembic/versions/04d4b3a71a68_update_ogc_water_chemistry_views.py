@@ -106,7 +106,7 @@ def create_select_statement_for_union(
             csi."CollectionDate"                            AS collection_date,
 
             -- observation
-            o."{analyte_column}"                              AS observation_parameter_name,
+            TRIM(o."{analyte_column}")                              AS observation_parameter_name,
             o."{value_column}"                                AS observation_value,
             CASE o."{units_column}"
                 WHEN 'pm' THEN 'per mil'
@@ -127,12 +127,11 @@ def create_select_statement_for_union(
             END                                            AS observation_units_label,
 
             -- observation qualifiers
-            CONCAT(o."{analyte_column}", ' qualifier')                AS observation_qualifier_name,
-            CASE o."{qualifier_column}"
+            CONCAT(TRIM(o."{analyte_column}"), ' qualifier')                AS observation_qualifier_name,
+            CASE NULLIF(TRIM(o."{qualifier_column}"), '')
                 WHEN '>' THEN 'Greater than the reported value'
                 WHEN '<' THEN 'Non-detect, below the reporting limit'
-                WHEN NULLIF(TRIM(o."{qualifier_column}"), '')
-                ELSE o."{qualifier_column}"
+                ELSE NULLIF(TRIM(o."{qualifier_column}"), '')
             END                                            AS observation_qualifier_value,
 
             -- station columns
@@ -184,8 +183,11 @@ def create_select_statement_for_union(
             ) ids ON ids.thing_id = t.id
 
             WHERE {reading_filter} (
-                o."{value_column}" IS NOT NULL
-                OR NULLIF(TRIM(o."{qualifier_column}"), '') IS NOT NULL
+                csi."CollectionDate" IS NOT NULL
+                AND (
+                    o."{value_column}" IS NOT NULL
+                    OR NULLIF(TRIM(o."{qualifier_column}"), '') IS NOT NULL
+                )
             )
         """
 
@@ -194,13 +196,11 @@ def create_select_statement_for_union(
 
 def upgrade() -> None:
     """Upgrade schema by dropping previous materialized views and creating new views (not materialized)."""
-    for i, view_name in enumerate([PUBLIC_VIEW_NAME, INTERNAL_VIEW_NAME]):
+    for view_name, public_only in [
+        (PUBLIC_VIEW_NAME, True),
+        (INTERNAL_VIEW_NAME, False),
+    ]:
         op.execute(sa.text(f"DROP MATERIALIZED VIEW IF EXISTS {view_name}"))
-
-        if i == 0:
-            public_only = True
-        else:
-            public_only = False
 
         sql_strings = []
 
