@@ -6763,7 +6763,7 @@ Parameter behaviour:
 Not supported:
 
 - `/radius`, `/trajectory`, `/corridor` and `/items` return `400 Unsupported query type`.
-- `/instances` returns an empty list. Manual readings have no transducer deployments.
+- `/instances` returns an empty list
 - `z` and `crs` are accepted, and so is `limit` on `/locations`, but they are ignored. There is no pagination.
 
 Responses:
