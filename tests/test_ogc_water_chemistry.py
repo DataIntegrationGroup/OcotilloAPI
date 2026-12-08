@@ -217,6 +217,7 @@ def test_ogc_water_chemistry_public_view(water_well_thing, legacy_readings):
     assert row["vertical_datum"] == "NAVD88"
     assert row["well_depth"] == water_well_thing.well_depth
     assert row["well_depth_units"] == "ft"
+    assert row["thing_type"] == water_well_thing.thing_type
 
 
 def test_public_view_excludes_non_public_thing(water_well_thing, legacy_readings):
