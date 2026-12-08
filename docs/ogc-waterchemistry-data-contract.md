@@ -6794,6 +6794,10 @@ Responses:
 ## Lexicon
 - Add the qualifier categories to the lexicon.
 
+## EDR Collections Rules/Docs
+
+See [docs/edr-collections.md](edr-collections.md) for EDR and provider rules, such as how the provider handles parameters with more than one unit.
+
 # How to use API
 
 The following steps will be taken to integrate this collection with WeaverAPI. These steps can be used by other consumers, too. If other consumers need the information live they may want to follow other strategies than retrieving time series data one-well-at-a-time. That is, however, up to the different consumers:
