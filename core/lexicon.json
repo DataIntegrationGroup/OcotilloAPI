@@ -8725,8 +8725,8 @@
       "categories": [
         "edr_water_chemistry_qualifiers"
       ],
-      "term": "Not analyzed in this sample",
-      "definition": "Not analyzed in this sample"
+      "term": "Not analyzed on this date",
+      "definition": "Not analyzed on this date"
     }
   ]
 }

@@ -132,9 +132,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -182,9 +182,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -232,9 +232,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -282,9 +282,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -332,9 +332,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -382,9 +382,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -432,9 +432,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -482,9 +482,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -532,9 +532,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -582,9 +582,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -632,9 +632,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -682,9 +682,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -732,9 +732,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -782,9 +782,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -832,9 +832,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -882,9 +882,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -932,9 +932,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -982,9 +982,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1032,9 +1032,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1082,9 +1082,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1132,9 +1132,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1182,9 +1182,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1232,9 +1232,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1282,9 +1282,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1332,9 +1332,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1382,9 +1382,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1432,9 +1432,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1482,9 +1482,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1532,9 +1532,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1582,9 +1582,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1632,9 +1632,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1682,9 +1682,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1732,9 +1732,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1782,9 +1782,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1832,9 +1832,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1882,9 +1882,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1932,9 +1932,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -1982,9 +1982,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2032,9 +2032,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2082,9 +2082,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2132,9 +2132,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2182,9 +2182,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2232,9 +2232,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2282,9 +2282,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2332,9 +2332,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2382,9 +2382,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2432,9 +2432,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2482,9 +2482,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2532,9 +2532,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2582,9 +2582,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2632,9 +2632,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2682,9 +2682,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2732,9 +2732,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2782,9 +2782,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2832,9 +2832,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2882,9 +2882,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2932,9 +2932,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -2982,9 +2982,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3032,9 +3032,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3082,9 +3082,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3132,9 +3132,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3182,9 +3182,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3232,9 +3232,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3282,9 +3282,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3332,9 +3332,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3382,9 +3382,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3432,9 +3432,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3482,9 +3482,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3532,9 +3532,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3582,9 +3582,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3632,9 +3632,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3682,9 +3682,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3732,9 +3732,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3782,9 +3782,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3832,9 +3832,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3882,9 +3882,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3932,9 +3932,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -3982,9 +3982,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4032,9 +4032,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4082,9 +4082,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4132,9 +4132,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4182,9 +4182,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4232,9 +4232,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4282,9 +4282,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4332,9 +4332,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4382,9 +4382,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4432,9 +4432,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4482,9 +4482,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4532,9 +4532,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4582,9 +4582,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4632,9 +4632,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4682,9 +4682,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4732,9 +4732,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4782,9 +4782,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4832,9 +4832,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4882,9 +4882,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4932,9 +4932,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -4982,9 +4982,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5032,9 +5032,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5082,9 +5082,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5132,9 +5132,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5182,9 +5182,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5232,9 +5232,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5282,9 +5282,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5332,9 +5332,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5376,9 +5376,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5426,9 +5426,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5476,9 +5476,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5526,9 +5526,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5576,9 +5576,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5626,9 +5626,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5676,9 +5676,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5726,9 +5726,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5776,9 +5776,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5826,9 +5826,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5876,9 +5876,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5926,9 +5926,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -5976,9 +5976,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6026,9 +6026,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6076,9 +6076,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6126,9 +6126,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6176,9 +6176,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6226,9 +6226,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6276,9 +6276,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6326,9 +6326,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6376,9 +6376,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6426,9 +6426,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6476,9 +6476,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6526,9 +6526,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6576,9 +6576,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6626,9 +6626,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6676,9 +6676,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                         }
                     },
                     {
-                        "id": "Not analyzed in this sample",
+                        "id": "Not analyzed on this date",
                         "label": {
-                            "en": "Not analyzed in this sample"
+                            "en": "Not analyzed on this date"
                         }
                     }
                 ]
@@ -6806,6 +6806,7 @@ Parameter behaviour:
 - `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the reading timestamps.
 - `parameter-name`: comma-separated. `<analyte>` and `<analyte> qualifier` are separate parameters, so naming only one omits the other's range.
   - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`.
+  - The `t` axis holds only the dates on which at least one requested analyte was analyzed. With one analyte requested, dates it was not analyzed on are left out entirely. With several requested, a date that has a reading for any of them appears, and each requested analyte without a reading on that date gets a `null` value with the qualifier `Not analyzed on this date` (see [Not analyzed on this date](#not-analyzed-on-this-date)).
 - `bbox` is a comma-separated list of the following values: `minx`, `miny`, `maxx`, `maxy`. They are defined via longitude and latitude in WGS84 (EPSG:4326).
 - `coords`: WKT using longitude latitude pairs in WGS84 (EPSG:4326). Use `POINT` or `MULTIPOINT` for `/position`, or `POLYGON` or `MULTIPOLYGON` for `/area`.
 - `f`: `json` (default for clients) or `html`.
@@ -6838,8 +6839,17 @@ Responses:
   - Update `ogc_manual_waterlevels` and `ogc_internal_manual_waterlevels` views
   - Update `ogc_water_chemistry` and `ogc_internal_water_chemistry` views
   - Update the tests
-- If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `Not analyzed in this sample`.
-- Update the lexicon to have all qualifier messages: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`
+- If an analyte is not reported on a date because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that date will be `Not analyzed on this date`. See [Not analyzed on this date](#not-analyzed-on-this-date).
+- Update the lexicon to have all qualifier messages: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed on this date`
+
+### Not analyzed on this date
+
+`Not analyzed on this date` is filled in by the EDR provider; it is never stored. It is decided per date at a well, not per sample:
+
+- The `t` axis has one entry per collection date at the well. Samples from the same well collected on the same date share that entry.
+- An analyte is "not analyzed" on a date only when *no* sample from that well on that date has a reading for it. If two samples share a date and only one of them was analyzed for Ca, Ca has its value on that date, not `Not analyzed on this date`.
+- If more than one sample from the same well and date reports the same analyte, one reading is published (the provider keeps the first by id and logs the rest).
+- The qualifier fills gaps only between the analytes in the response. A date appears on the `t` axis only if at least one *requested* analyte was analyzed on it, so `?parameter-name=Mg,Mg qualifier` returns only the dates Mg was analyzed on, with no `Not analyzed on this date` entries. Requesting several analytes, or none (all of them), is what brings the filled-in entries into the response.
 
 ## Lexicon
 - Add the qualifier categories to the lexicon.
@@ -6862,15 +6872,19 @@ If a `413` error is encountered then WeaverAPI will need to add query parameters
 
 # Outstanding questions
 
-- **DECIDED**: Use `Not analyzed in this sample`.
+- **DECIDED**: Use `Not analyzed on this date`. (Was `Not analyzed in this sample` until "not analyzed" was decided per date, below.)
   - **Original question**: Is the qualifier `No analysis done for this parameter at this day/time` sufficient and descriptive enough?
-- **DECIDED**: Use `Not analyzed in this sample`.
+- **DECIDED**: "Not analyzed" is decided per date at a well, not per sample. Samples collected on the same date share one `t` entry.
+  - **Original question**: Two samples from one well can share a collection date. Should `Not analyzed` mean no sample on that date had the analyte, or that a particular sample lacked it? The latter would need one `t` entry per sample, repeating dates.
+- **DECIDED**: With `?parameter-name=`, the `t` axis holds only dates on which a requested analyte was analyzed. `Not analyzed on this date` fills gaps between the requested analytes only.
+  - **Original question**: Rows are filtered before the `t` axis is built, so `?parameter-name=Mg,Mg qualifier` drops the dates Mg was not analyzed on rather than filling them. Should the axis be built from all of the well's samples instead, so filtered and unfiltered responses agree?
+- **DECIDED**: Use `Not analyzed on this date`.
   - **Original question**: Because the qualifiers are categorical, the "no analysis done at this day/time" message should remain vague enough to apply to each parameter. Since the message will be in each parameter's qualifier series, it should be easily applied to that specific parameter. Should, however, it say `No analysis done at this day/time` since the qualifier itself is a parameter? Or would that be confusing?
 - **DECIDED**: Keep using `groundwater level reason`.
   - **Original question**: Since we are naming the qualifier here `parameter qualifier` should we update the manual waterlevels view to rename `groundwater level reason` to `groundwater level below ground surface qualifier`?
 - **DECIDED**: Keep `ogc_water_chemistry` as the name and don't change `ogc_manual_waterlevels`.
   - **Original question**: Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
-- **DECIDED**: Use the following qualifier categories: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`.
+- **DECIDED**: Use the following qualifier categories: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed on this date`.
   - **Original question**: Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
 - **DECIDED**: Use `Non-detect, below the reporting limit`.
   - **Original question**: Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.

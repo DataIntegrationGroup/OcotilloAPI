@@ -11,9 +11,11 @@ For the EDR collection, the rules worth protecting are:
 
 - every analyte is its own parameter, and each has an ``<analyte> qualifier``
   parameter with the contract's categories and no unit;
-- an analyte a sample was not analyzed for is published as a null value with
-  the qualifier "Not analyzed in this sample", while a measured value with no
-  qualifier keeps a null qualifier;
+- an analyte no sample was analyzed for on a date is published as a null
+  value with the qualifier "Not analyzed on this date", while a measured
+  value with no qualifier keeps a null qualifier. This is decided per date,
+  not per sample, and fills gaps only between the analytes in the response:
+  a date with no requested analyte is left off the t axis;
 - unit symbols and labels come from the view's symbol and label columns, and
   a parameter without a unit has no ``unit`` member at all;
 - ``?parameter-name=<analyte>`` does not bring its qualifier along.
@@ -70,7 +72,7 @@ VIEWS = (PUBLIC_VIEW, INTERNAL_VIEW)
 NON_DETECT = "Non-detect, below the reporting limit"
 GREATER_THAN = "Greater than the reported value"
 # Filled in by the provider, never stored: the sample has no reading at all.
-NOT_ANALYZED = "Not analyzed in this sample"
+NOT_ANALYZED = "Not analyzed on this date"
 
 MICRO_SIGN = "µ"  # µ  U+00B5 MICRO SIGN
 GREEK_MU = "μ"  # μ  U+03BC GREEK SMALL LETTER MU
@@ -877,7 +879,7 @@ def two_samples(make_sample):
     """Two samples from the test well, a month apart.
 
     The first was analyzed for Ca, Mg and As (As a non-detect); the second
-    for Ca alone, so Mg and As were not analyzed in it. Ca's readings carry no
+    for Ca alone, so Mg and As were not analyzed on its date. Ca's readings carry no
     qualifier.
     """
     first = make_sample(collection_date=FIRST_DATE)
@@ -1146,11 +1148,12 @@ def test_values_and_qualifiers_line_up(
 
 
 @pytest.mark.parametrize("mount", MOUNTS)
-def test_analyte_missing_from_sample_is_not_analyzed(
+def test_analyte_missing_on_a_date_is_not_analyzed(
     ogc_client, mount, water_well_thing, two_samples
 ):
-    """The second sample has no Mg or As reading at all: each is published
-    as a null value whose qualifier says it was not analyzed."""
+    """No sample on the second date has a Mg or As reading: each is
+    published there as a null value whose qualifier says it was not
+    analyzed on that date."""
     ranges = _only_coverage(
         _coverage_collection(ogc_client, mount, water_well_thing.id),
         water_well_thing.id,
@@ -1160,6 +1163,77 @@ def test_analyte_missing_from_sample_is_not_analyzed(
     assert ranges["Mg qualifier"]["values"] == [None, NOT_ANALYZED]
     assert ranges["As"]["values"] == [0.001, None]
     assert ranges["As qualifier"]["values"] == [NON_DETECT, NOT_ANALYZED]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_not_analyzed_is_decided_per_date_not_per_sample(
+    ogc_client, mount, water_well_thing, make_sample
+):
+    """Two samples collected on the same date share one t entry. One was
+    analyzed for Ca and the other for Mg, so on that date both analytes
+    have a value and neither is "Not analyzed on this date" -- even though
+    each sample lacks the other's analyte."""
+    ca_sample = make_sample(collection_date=FIRST_DATE)
+    mg_sample = make_sample(collection_date=FIRST_DATE)
+    with session_ctx() as session:
+        _insert_reading(session, "NMA_MajorChemistry", ca_sample, "Ca", 52.1, "mg/L")
+        _insert_reading(session, "NMA_MajorChemistry", mg_sample, "Mg", 10.3, "mg/L")
+
+    coverage = _only_coverage(
+        _coverage_collection(ogc_client, mount, water_well_thing.id),
+        water_well_thing.id,
+    )
+    ranges = coverage["ranges"]
+
+    assert _t_values(coverage) == [FIRST_DATE]
+    assert ranges["Ca"]["values"] == [52.1]
+    assert ranges["Ca qualifier"]["values"] == [None]
+    assert ranges["Mg"]["values"] == [10.3]
+    assert ranges["Mg qualifier"]["values"] == [None]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_single_requested_analyte_leaves_out_dates_it_was_not_analyzed(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """Requesting Mg alone returns only the date Mg was analyzed on. The
+    second date, which has no Mg, is left off the t axis rather than filled
+    with "Not analyzed on this date"."""
+    data = _coverage_collection(
+        ogc_client,
+        mount,
+        water_well_thing.id,
+        **{"parameter-name": "Mg,Mg qualifier"},
+    )
+    coverage = _only_coverage(data, water_well_thing.id)
+
+    assert _t_values(coverage) == [FIRST_DATE]
+    assert coverage["ranges"]["Mg"]["values"] == [10.3]
+    assert coverage["ranges"]["Mg qualifier"]["values"] == [None]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_several_requested_analytes_fill_each_others_gaps(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """Requesting Ca and Mg keeps the second date, because Ca was analyzed
+    on it, and fills Mg's gap there with "Not analyzed on this date". As,
+    which was not requested, has no range and fills nothing."""
+    data = _coverage_collection(
+        ogc_client,
+        mount,
+        water_well_thing.id,
+        **{"parameter-name": "Ca,Ca qualifier,Mg,Mg qualifier"},
+    )
+    coverage = _only_coverage(data, water_well_thing.id)
+    ranges = coverage["ranges"]
+
+    assert _t_values(coverage) == [FIRST_DATE, SECOND_DATE]
+    assert set(ranges) == {"Ca", "Ca qualifier", "Mg", "Mg qualifier"}
+    assert ranges["Ca"]["values"] == [52.1, 48.0]
+    assert ranges["Ca qualifier"]["values"] == [None, None]
+    assert ranges["Mg"]["values"] == [10.3, None]
+    assert ranges["Mg qualifier"]["values"] == [None, NOT_ANALYZED]
 
 
 @pytest.mark.parametrize("mount", MOUNTS)
