@@ -1,8 +1,24 @@
-"""The ogc_water_chemistry backing views (alembic 04d4b3a71a68).
+"""The water_chemistry OGC API - EDR collection and its backing views.
 
-These tests hold the views to docs/ogc-waterchemistry-data-contract.md. They
-read the views directly; the EDR endpoints are tested separately. The rules
-worth protecting are:
+These tests hold the collection to docs/ogc-waterchemistry-data-contract.md.
+The EDR tests drive /ogcapi and /ogcapi-internal through the TestClient and
+compare the parameters they publish with the contract's own ``parameters``
+block, which is the source of truth for labels, descriptions, units and
+qualifier categories. The view tests read ogc_water_chemistry and
+ogc_internal_water_chemistry (alembic 04d4b3a71a68) directly.
+
+For the EDR collection, the rules worth protecting are:
+
+- every analyte is its own parameter, and each has an ``<analyte> qualifier``
+  parameter with the contract's categories and no unit;
+- an analyte a sample was not analyzed for is published as a null value with
+  the qualifier "Not analyzed in this sample", while a measured value with no
+  qualifier keeps a null qualifier;
+- unit symbols and labels come from the view's symbol and label columns, and
+  a parameter without a unit has no ``unit`` member at all;
+- ``?parameter-name=<analyte>`` does not bring its qualifier along.
+
+For the views, the rules worth protecting are:
 
 - only readings of public wells (thing.release_status = 'public'), with
   public alternate ids, are published in ogc_water_chemistry -- a sample's
@@ -16,16 +32,35 @@ worth protecting are:
 - legacy symbols and unit spellings are mapped to the contract's wording.
 """
 
+import json
 from datetime import datetime
+from functools import cache
+from importlib.util import find_spec
+from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from alembic import command
 
+from core.dependencies import (
+    admin_function,
+    amp_admin_function,
+    amp_editor_function,
+    amp_viewer_function,
+    editor_function,
+    viewer_function,
+)
 from db import Location, LocationThingAssociation, ThingIdLink
 from db.engine import engine, session_ctx
+from tests import override_authentication
 from tests.conftest import _alembic_config
+
+pytestmark = pytest.mark.skipif(
+    find_spec("pygeoapi") is None,
+    reason="pygeoapi is not installed in this environment",
+)
 
 PUBLIC_VIEW = "ogc_water_chemistry"
 INTERNAL_VIEW = "ogc_internal_water_chemistry"
@@ -34,6 +69,8 @@ VIEWS = (PUBLIC_VIEW, INTERNAL_VIEW)
 # The view's spellings, matching the contract's qualifier categories.
 NON_DETECT = "Non-detect, below the reporting limit"
 GREATER_THAN = "Greater than the reported value"
+# Filled in by the provider, never stored: the sample has no reading at all.
+NOT_ANALYZED = "Not analyzed in this sample"
 
 MICRO_SIGN = "µ"  # µ  U+00B5 MICRO SIGN
 GREEK_MU = "μ"  # μ  U+03BC GREEK SMALL LETTER MU
@@ -747,6 +784,569 @@ def test_geologic_formation_null_when_no_code(water_well_thing, legacy_readings)
 
     row = _row(INTERNAL_VIEW, legacy_readings["NMA_MajorChemistry"])
     assert row["geologic_formation"] is None
+
+
+# =========================================================================
+# EDR COLLECTION: /ogcapi and /ogcapi-internal collections/water_chemistry
+# =========================================================================
+CONTRACT = (
+    Path(__file__).resolve().parents[1] / "docs" / "ogc-waterchemistry-data-contract.md"
+)
+MOUNTS = ("/ogcapi", "/ogcapi-internal")
+COLLECTION = "collections/water_chemistry"
+QUALIFIER_CATEGORIES = {NON_DETECT, GREATER_THAN, NOT_ANALYZED}
+
+FIRST_DATE = datetime(2024, 5, 1)
+SECOND_DATE = datetime(2024, 6, 1)
+
+
+@cache
+def _contract_parameters() -> dict[str, dict]:
+    """The contract's CoverageJSON ``parameters`` block, parsed.
+
+    The block sits between the ``"parameters": {`` and ``"coverages": [``
+    lines of the Time series example, and is valid JSON on its own -- unlike
+    the coverages that follow it, which use placeholders. Reading it here
+    keeps the contract, not a copy in this file, as what responses must match.
+    """
+    lines = CONTRACT.read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line.strip() == '"parameters": {')
+    end = next(i for i, line in enumerate(lines) if line.strip() == '"coverages": [')
+    block = "{" + "\n".join(lines[start:end]).rstrip().rstrip(",") + "}"
+    return json.loads(block)["parameters"]
+
+
+def _normalized(parameter: dict) -> dict:
+    """``parameter`` with its categories sorted by id.
+
+    CoverageJSON does not order categories, and the lexicon (which the
+    provider reads them from) has no position column, so only the set is
+    compared.
+    """
+    parameter = json.loads(json.dumps(parameter))
+    categories = parameter.get("observedProperty", {}).get("categories")
+    if categories is not None:
+        categories.sort(key=lambda c: c["id"])
+    return parameter
+
+
+def _coverage_collection(client, mount: str, thing_id: int, **params) -> dict:
+    """The CoverageCollection for one well, asserting it was found."""
+    response = client.get(f"{mount}/{COLLECTION}/locations/{thing_id}", params=params)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["type"] == "CoverageCollection"
+    return data
+
+
+def _only_coverage(data: dict, thing_id: int) -> dict:
+    coverages = data["coverages"]
+    assert [c["id"] for c in coverages] == [str(thing_id)]
+    return coverages[0]
+
+
+def _t_values(coverage: dict) -> list[datetime]:
+    return [
+        datetime.fromisoformat(t) for t in coverage["domain"]["axes"]["t"]["values"]
+    ]
+
+
+@pytest.fixture(scope="module")
+def ogc_client(ogc_app):
+    app = ogc_app
+    for dependency in (
+        admin_function,
+        editor_function,
+        amp_admin_function,
+        amp_editor_function,
+    ):
+        app.dependency_overrides[dependency] = override_authentication(
+            default={"name": "foobar", "sub": "1234567890"}
+        )
+    for dependency in (viewer_function, amp_viewer_function):
+        app.dependency_overrides[dependency] = override_authentication()
+
+    with TestClient(app) as client:
+        yield client
+
+    app.dependency_overrides = {}
+
+
+@pytest.fixture()
+def two_samples(make_sample):
+    """Two samples from the test well, a month apart.
+
+    The first was analyzed for Ca, Mg and As (As a non-detect); the second
+    for Ca alone, so Mg and As were not analyzed in it. Ca's readings carry no
+    qualifier.
+    """
+    first = make_sample(collection_date=FIRST_DATE)
+    second = make_sample(collection_date=SECOND_DATE)
+    with session_ctx() as session:
+        _insert_reading(session, "NMA_MajorChemistry", first, "Ca", 52.1, "mg/L")
+        _insert_reading(session, "NMA_MajorChemistry", first, "Mg", 10.3, "mg/L")
+        _insert_reading(
+            session,
+            "NMA_MinorTraceChemistry",
+            first,
+            "As",
+            0.001,
+            "mg/L",
+            qualifier="<",
+        )
+        _insert_reading(session, "NMA_MajorChemistry", second, "Ca", 48.0, "mg/L")
+    return {"first": first, "second": second}
+
+
+# ------------------------------------------------------------------ shapes
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_water_chemistry_feature_collection_shape(
+    ogc_client, mount, location, water_well_thing, thing_id_link, legacy_readings
+):
+    """/locations lists the well once, with the contract's station properties."""
+    with session_ctx() as session:
+        # The fixture's link is private; only public links reach /ogcapi.
+        session.execute(
+            text("UPDATE thing_id_link SET release_status = 'public' WHERE id = :lid"),
+            {"lid": thing_id_link.id},
+        )
+        session.commit()
+        formation_description = session.execute(
+            text("SELECT definition FROM lexicon_term WHERE term = :code"),
+            {"code": water_well_thing.formation_completion_code},
+        ).scalar_one()
+
+    response = ogc_client.get(f"{mount}/{COLLECTION}/locations")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert data["type"] == "FeatureCollection"
+    # Other wells may carry chemistry; this well appears exactly once.
+    features = [f for f in data["features"] if f["id"] == water_well_thing.id]
+    assert len(features) == 1
+
+    feature = features[0]
+    assert feature["type"] == "Feature"
+    # Feature ids are ints; coverage ids are strings.
+    assert isinstance(feature["id"], int)
+
+    geometry = feature["geometry"]
+    assert geometry["type"] == "Point"
+    latitude, longitude = location.latlon
+    assert geometry["coordinates"] == pytest.approx([longitude, latitude])
+
+    assert feature["properties"] == {
+        "name": water_well_thing.name,
+        "ground_surface_elevation": pytest.approx(location.elevation),
+        "ground_surface_elevation_units": "m",
+        "vertical_datum": "NAVD88",
+        "well_depth": water_well_thing.well_depth,
+        "well_depth_units": "ft",
+        "thing_type": water_well_thing.thing_type,
+        "geologic_formation": {
+            "code": water_well_thing.formation_completion_code,
+            "description": formation_description,
+        },
+        "alternate_ids": [
+            {
+                "id": thing_id_link.alternate_id,
+                "relation": thing_id_link.relation,
+                "organization": thing_id_link.alternate_organization,
+            }
+        ],
+    }
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_water_chemistry_coverage_collection_shape(
+    ogc_client, mount, location, water_well_thing, two_samples
+):
+    """One PointSeries coverage per well, on the samples' collection dates,
+    with every range as long as the t axis."""
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    assert data["domainType"] == "PointSeries"
+
+    coverage = _only_coverage(data, water_well_thing.id)
+    assert coverage["type"] == "Coverage"
+
+    domain = coverage["domain"]
+    assert domain["type"] == "Domain"
+    assert domain["domainType"] == "PointSeries"
+
+    latitude, longitude = location.latlon
+    axes = domain["axes"]
+    assert axes["x"]["values"] == pytest.approx([longitude])
+    assert axes["y"]["values"] == pytest.approx([latitude])
+    assert _t_values(coverage) == [FIRST_DATE, SECOND_DATE]
+
+    assert domain["referencing"] == [
+        {
+            "coordinates": ["x", "y"],
+            "system": {
+                "type": "GeographicCRS",
+                "id": "http://www.opengis.net/def/crs/OGC/1.3/CRS84",
+            },
+        },
+        {
+            "coordinates": ["t"],
+            "system": {"type": "TemporalRS", "calendar": "Gregorian"},
+        },
+    ]
+
+    ranges = coverage["ranges"]
+    assert sorted(ranges) == sorted(data["parameters"])
+    for name, range_ in ranges.items():
+        assert range_["type"] == "NdArray", name
+        assert range_["axisNames"] == ["t"], name
+        assert range_["shape"] == [2], name
+        assert len(range_["values"]) == 2, name
+        expected_type = "string" if name.endswith(" qualifier") else "float"
+        assert range_["dataType"] == expected_type, name
+
+
+# -------------------------------------------------------------- parameters
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_each_analyte_is_its_own_parameter(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """Ca, Mg and As each get a parameter and a range, alongside their
+    qualifiers, and nothing else does."""
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    expected = {"Ca", "Ca qualifier", "Mg", "Mg qualifier", "As", "As qualifier"}
+
+    assert set(data["parameters"]) == expected
+    assert set(_only_coverage(data, water_well_thing.id)["ranges"]) == expected
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_each_analyte_has_a_qualifier_named_after_it(
+    ogc_client, mount, water_well_thing, legacy_readings
+):
+    """Every analyte from all four tables has an ``<analyte> qualifier``
+    parameter: categorical, keyed by its own name, and without a unit.
+
+    NMA_FieldParameters has no qualifier column, yet pHf still gets one --
+    every reading carries a qualifier, even when it is null.
+    """
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    parameters = data["parameters"]
+    ranges = _only_coverage(data, water_well_thing.id)["ranges"]
+
+    analytes = {name for name in parameters if not name.endswith(" qualifier")}
+    assert analytes == {"Ca", "As", "GA", "pHf"}
+
+    for analyte in analytes:
+        name = f"{analyte} qualifier"
+        assert name in parameters, f"{analyte} has no qualifier parameter"
+        assert name in ranges, f"{analyte} has no qualifier range"
+
+        qualifier = parameters[name]
+        assert qualifier["type"] == "Parameter"
+        assert qualifier["observedProperty"]["id"] == name
+        assert "unit" not in qualifier, f"{name} is categorical; it has no unit"
+        assert {c["id"] for c in qualifier["observedProperty"]["categories"]} == (
+            QUALIFIER_CATEGORIES
+        )
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_qualifier_categories_have_id_and_label(
+    ogc_client, mount, water_well_thing, legacy_readings
+):
+    """Each category is ``{"id": ..., "label": {"en": ...}}``, the label
+    repeating the id, as in the contract."""
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    categories = data["parameters"]["Ca qualifier"]["observedProperty"]["categories"]
+
+    assert sorted(categories, key=lambda c: c["id"]) == sorted(
+        ({"id": c, "label": {"en": c}} for c in QUALIFIER_CATEGORIES),
+        key=lambda c: c["id"],
+    )
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+@pytest.mark.parametrize("table", LEGACY_TABLES)
+def test_parameters_match_contract(
+    ogc_client, mount, table, water_well_thing, legacy_readings
+):
+    """Each published parameter -- analyte and qualifier, from every legacy
+    table -- is exactly the contract's: description, observedProperty label,
+    and unit symbol and label."""
+    analyte = _row(INTERNAL_VIEW, legacy_readings[table])["observation_parameter_name"]
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    contract = _contract_parameters()
+
+    for name in (analyte, f"{analyte} qualifier"):
+        assert name in contract, f"{name!r} is not a contract parameter"
+        assert _normalized(data["parameters"][name]) == _normalized(contract[name])
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_unit_symbol_and_label_differ(
+    ogc_client, mount, water_well_thing, legacy_readings
+):
+    """The unit's label is spelled out; it is not the symbol repeated."""
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    parameters = data["parameters"]
+
+    assert parameters["Ca"]["unit"] == {
+        "symbol": "mg/L",
+        "label": {"en": "milligrams per liter"},
+    }
+    assert parameters["GA"]["unit"] == {
+        "symbol": "pCi/L",
+        "label": {"en": "picocuries per liter"},
+    }
+    assert parameters["pHf"]["unit"] == {
+        "symbol": "pH",
+        "label": {"en": "pH units"},
+    }
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_unitless_parameter_has_no_unit_member(
+    ogc_client, mount, water_well_thing, chemistry_sample
+):
+    """A ratio has no unit. CoverageJSON lets ``unit`` be left out but never
+    allows ``"symbol": null``, so the member must be absent."""
+    with session_ctx() as session:
+        _insert_reading(
+            session,
+            "NMA_MinorTraceChemistry",
+            chemistry_sample,
+            "Sr87:Sr86",
+            0.7091,
+            None,
+        )
+
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    ratio = data["parameters"]["Sr87:Sr86"]
+
+    assert "unit" not in ratio
+    assert _normalized(ratio) == _normalized(_contract_parameters()["Sr87:Sr86"])
+
+
+# ------------------------------------------------------- values and gaps
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_values_and_qualifiers_line_up(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """A value and its qualifier share an index on the t axis; a measured
+    value without a qualifier keeps a null qualifier, not "Not analyzed"."""
+    coverage = _only_coverage(
+        _coverage_collection(ogc_client, mount, water_well_thing.id),
+        water_well_thing.id,
+    )
+    ranges = coverage["ranges"]
+
+    assert ranges["Ca"]["values"] == [52.1, 48.0]
+    assert ranges["Ca qualifier"]["values"] == [None, None]
+    assert ranges["As"]["values"][0] == 0.001
+    assert ranges["As qualifier"]["values"][0] == NON_DETECT
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_analyte_missing_from_sample_is_not_analyzed(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """The second sample has no Mg or As reading at all: each is published
+    as a null value whose qualifier says it was not analyzed."""
+    ranges = _only_coverage(
+        _coverage_collection(ogc_client, mount, water_well_thing.id),
+        water_well_thing.id,
+    )["ranges"]
+
+    assert ranges["Mg"]["values"] == [10.3, None]
+    assert ranges["Mg qualifier"]["values"] == [None, NOT_ANALYZED]
+    assert ranges["As"]["values"] == [0.001, None]
+    assert ranges["As qualifier"]["values"] == [NON_DETECT, NOT_ANALYZED]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_every_null_value_has_a_qualifier(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """The contract's rule, checked across the whole response: wherever a
+    value is null, its qualifier is not."""
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    ranges = _only_coverage(data, water_well_thing.id)["ranges"]
+
+    for name, range_ in ranges.items():
+        if name.endswith(" qualifier"):
+            continue
+        qualifiers = ranges[f"{name} qualifier"]["values"]
+        for i, value in enumerate(range_["values"]):
+            if value is None:
+                assert qualifiers[i] is not None, f"{name}[{i}] is null, unqualified"
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_null_value_published_with_its_qualifier(
+    ogc_client, mount, water_well_thing, chemistry_sample
+):
+    """A reading recorded with a qualifier but no value is published as
+    null, with the qualifier mapped to its contract wording."""
+    with session_ctx() as session:
+        _insert_reading(
+            session,
+            "NMA_MinorTraceChemistry",
+            chemistry_sample,
+            "As",
+            None,
+            "mg/L",
+            qualifier=">",
+        )
+
+    ranges = _only_coverage(
+        _coverage_collection(ogc_client, mount, water_well_thing.id),
+        water_well_thing.id,
+    )["ranges"]
+
+    assert ranges["As"]["values"] == [None]
+    assert ranges["As qualifier"]["values"] == [GREATER_THAN]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_reading_in_a_minority_unit_is_skipped(
+    ogc_client, mount, water_well_thing, make_sample
+):
+    """R13: Ca is published in its most common unit. The one sample that
+    reported it in ug/L is left out -- value and qualifier both -- rather
+    than published under mg/L."""
+    dates = [datetime(2024, month, 1) for month in (1, 2, 3, 4)]
+    with session_ctx() as session:
+        for date in dates[:3]:
+            _insert_reading(
+                session, "NMA_MajorChemistry", make_sample(date), "Ca", 50.0, "mg/L"
+            )
+        _insert_reading(
+            session, "NMA_MajorChemistry", make_sample(dates[3]), "Ca", 50000.0, "ug/L"
+        )
+
+    data = _coverage_collection(ogc_client, mount, water_well_thing.id)
+    coverage = _only_coverage(data, water_well_thing.id)
+
+    assert data["parameters"]["Ca"]["unit"]["symbol"] == "mg/L"
+    assert _t_values(coverage) == dates[:3]
+    assert coverage["ranges"]["Ca"]["values"] == [50.0, 50.0, 50.0]
+
+
+# --------------------------------------------------------- query parameters
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_parameter_name_returns_only_requested_ranges(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """``?parameter-name=Ca`` does not bring ``Ca qualifier`` along; naming
+    both returns both, and nothing for Mg or As."""
+    only_ca = _coverage_collection(
+        ogc_client, mount, water_well_thing.id, **{"parameter-name": "Ca"}
+    )
+    assert set(only_ca["parameters"]) == {"Ca"}
+    assert set(_only_coverage(only_ca, water_well_thing.id)["ranges"]) == {"Ca"}
+
+    with_qualifier = _coverage_collection(
+        ogc_client, mount, water_well_thing.id, **{"parameter-name": "Ca,Ca qualifier"}
+    )
+    assert set(with_qualifier["parameters"]) == {"Ca", "Ca qualifier"}
+    assert set(_only_coverage(with_qualifier, water_well_thing.id)["ranges"]) == {
+        "Ca",
+        "Ca qualifier",
+    }
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_datetime_filters_by_collection_date(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """``datetime`` filters on the sample's collection date (the t axis)."""
+    data = _coverage_collection(
+        ogc_client, mount, water_well_thing.id, datetime="2024-05-15/.."
+    )
+    coverage = _only_coverage(data, water_well_thing.id)
+
+    assert _t_values(coverage) == [SECOND_DATE]
+    assert coverage["ranges"]["Ca"]["values"] == [48.0]
+
+
+# ---------------------------------------------------------------- release
+def test_public_mount_hides_non_public_well(
+    ogc_client, water_well_thing, legacy_readings
+):
+    """A well that is not public is missing from /ogcapi -- from /locations,
+    and its coverage query finds nothing -- but /ogcapi-internal serves it."""
+    with session_ctx() as session:
+        session.execute(
+            text("UPDATE thing SET release_status = 'private' WHERE id = :tid"),
+            {"tid": water_well_thing.id},
+        )
+        session.commit()
+
+    public_ids = {
+        f["id"]
+        for f in ogc_client.get(f"/ogcapi/{COLLECTION}/locations").json()["features"]
+    }
+    assert water_well_thing.id not in public_ids
+
+    public = ogc_client.get(f"/ogcapi/{COLLECTION}/locations/{water_well_thing.id}")
+    assert public.status_code == 204
+
+    internal = _coverage_collection(ogc_client, "/ogcapi-internal", water_well_thing.id)
+    assert _only_coverage(internal, water_well_thing.id)
+
+
+# ------------------------------------------------------ collection metadata
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_collection_lists_parameters(ogc_client, mount, legacy_readings):
+    """The collection page lists each analyte with its unit symbol, and each
+    qualifier with its categories and no unit."""
+    response = ogc_client.get(f"{mount}/{COLLECTION}")
+
+    assert response.status_code == 200
+    parameter_names = response.json()["parameter_names"]
+
+    calcium = parameter_names["Ca"]
+    assert calcium["unit"]["symbol"]["value"] == "mg/L"
+    assert "categories" not in calcium["observedProperty"]
+
+    qualifier = parameter_names["Ca qualifier"]
+    assert "unit" not in qualifier
+    assert {c["id"] for c in qualifier["observedProperty"]["categories"]} == (
+        QUALIFIER_CATEGORIES
+    )
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_schema_lists_qualifier_values(ogc_client, mount, legacy_readings):
+    """/schema lists a qualifier's allowed values as a JSON Schema enum."""
+    response = ogc_client.get(f"{mount}/{COLLECTION}/schema")
+
+    assert response.status_code == 200
+    properties = response.json()["properties"]
+    assert set(properties["Ca qualifier"]["enum"]) == QUALIFIER_CATEGORIES
+    assert "enum" not in properties["Ca"]
+    assert properties["Ca"]["type"] == "number"
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_instances_is_empty_list(ogc_client, mount, legacy_readings):
+    response = ogc_client.get(f"{mount}/{COLLECTION}/instances")
+    assert response.status_code == 200
+    assert response.json()["instances"] == []
+
+
+def test_contract_names_a_qualifier_for_every_analyte():
+    """Guards the contract the tests above compare against: each analyte
+    has an ``<analyte> qualifier`` entry, and only analytes have units."""
+    parameters = _contract_parameters()
+    analytes = {name for name in parameters if not name.endswith(" qualifier")}
+
+    for analyte in analytes:
+        assert f"{analyte} qualifier" in parameters, analyte
+    for name in parameters.keys() - analytes:
+        assert "unit" not in parameters[name], name
+        assert {
+            c["id"] for c in parameters[name]["observedProperty"]["categories"]
+        } == (QUALIFIER_CATEGORIES)
 
 
 # ---------------------------------------------------------------- migration
