@@ -4090,6 +4090,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "NO3+NO2(N)": {
+            "type": "Parameter",
+            "description": {
+                "en": "Nitrate and Nitrite (as N)"
+            },
+            "observedProperty": {
+                "id": "NO3(N)",
+                "label": {
+                    "en": "Nitrate and Nitrite (as N)"
+                }
+            },
+            "unit": {
+                "symbol": "mg/L",
+                "label": {
+                    "en": "milligrams per liter"
+                }
+            }
+        },
+        "NO3+NO2(N) qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "NO3+NO2(N) qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "O18r": {
             "type": "Parameter",
             "description": {
