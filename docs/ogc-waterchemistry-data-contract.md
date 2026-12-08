@@ -19,7 +19,7 @@ The purpose of this document is to determine and record the shape of the `/water
 The data served by the `/water_chemistry` OGC EDR endpoints will consist of
 
 - Well information and water chemistry observations.
-- Public data for `/ogcapi/collections/water_chemistry/` endpoints. This is determined for an observation from the legacy NMA tables as `PublicRelease IS NOT FALSE` since there are many samples in `NMA_Chemistry_SampleInfo` where `PublicRelease` is `NULL`.
+- Public data for `/ogcapi/collections/water_chemistry/` endpoints. This is determined for an observation via the `thing` where it was measured; the observation is public is `thing.release_status == "public"` else it is private.
 - Both real and `null` values. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier.
 
 ### Shape
@@ -46,7 +46,7 @@ The sites will be returned as a FeatureCollection of [GeoJSONs](https://geojson.
                 "vertical_datum": "NAVD88",
                 "well_depth": well_depth,
                 "well_depth_units": "ft",
-                "site_type": site_type,
+                "thing_type": thing_type,
                 "geologic_formation": {
                     "code": code,
                     "description": description
@@ -75,7 +75,7 @@ where, for the following, `id` is at `features[].id` and all other fields are un
 | `vertical_datum` | `str` | Always `"NAVD88"` |
 | `well_depth` | `float` or `null` | Depth of the well, in feet |
 | `well_depth_units` | `str` | Always `"ft"` |
-| `site_type` | `str` | The site type where the samples were collected |
+| `thing_type` | `str` | The site type where the samples were collected |
 | `geologic_formation` | `dict` | The geologic formation completion code and description |
 | `alternate_ids` | `list` | Alternate ids for the well. Each element is an object with `id`, `relation`, and `organization` |
 
@@ -4090,6 +4090,56 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 ]
             }
         },
+        "NO3+NO2(N)": {
+            "type": "Parameter",
+            "description": {
+                "en": "Nitrate and Nitrite (as N)"
+            },
+            "observedProperty": {
+                "id": "NO3(N)",
+                "label": {
+                    "en": "Nitrate and Nitrite (as N)"
+                }
+            },
+            "unit": {
+                "symbol": "mg/L",
+                "label": {
+                    "en": "milligrams per liter"
+                }
+            }
+        },
+        "NO3+NO2(N) qualifier": {
+            "type": "Parameter",
+            "description": {
+                "en": "Qualifier for the observation"
+            },
+            "observedProperty": {
+                "id": "NO3+NO2(N) qualifier",
+                "label": {
+                    "en": "Qualifier for the observation"
+                },
+                "categories": [
+                    {
+                        "id": "Non-detect, below the reporting limit",
+                        "label": {
+                            "en": "Non-detect, below the reporting limit"
+                        }
+                    },
+                    {
+                        "id": "Greater than the reported value",
+                        "label": {
+                            "en": "Greater than the reported value"
+                        }
+                    },
+                    {
+                        "id": "Not analyzed in this sample",
+                        "label": {
+                            "en": "Not analyzed in this sample"
+                        }
+                    }
+                ]
+            }
+        },
         "O18r": {
             "type": "Parameter",
             "description": {
@@ -6763,7 +6813,7 @@ Parameter behaviour:
 Not supported:
 
 - `/radius`, `/trajectory`, `/corridor` and `/items` return `400 Unsupported query type`.
-- `/instances` returns an empty list. Manual readings have no transducer deployments.
+- `/instances` returns an empty list
 - `z` and `crs` are accepted, and so is `limit` on `/locations`, but they are ignored. There is no pagination.
 
 Responses:
@@ -6771,7 +6821,7 @@ Responses:
 - `200`: data found.
 - `204 No Content`: the coverage queries (`/locations/{locId}`, `/position`, `/area`, `/cube`) matched no readings.
 - `400`: invalid parameter, e.g. missing `coords` or `bbox`, malformed WKT.
-- `413`: request too large (planned; see [Integration with WeaverAPI](#integration-with-weaverapi)).
+- `413`: request too large (planned; see [How to use API](#how-to-use-api)).
 
 ## ogc_water_chemistry view
 
@@ -6786,13 +6836,29 @@ Responses:
   - Update the dictionaries
   - Update the StationEDRProvider
   - Update `ogc_manual_waterlevels` and `ogc_internal_manual_waterlevels` views
-  - Update `ogc_waterchemistry` and `ogc_internal_waterchemistry` views
+  - Update `ogc_water_chemistry` and `ogc_internal_water_chemistry` views
   - Update the tests
 - If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `Not analyzed in this sample`.
-  - Update the lexicon to have this qualifier message because the categories are 
+- Update the lexicon to have all qualifier messages: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`
 
 ## Lexicon
 - Add the qualifier categories to the lexicon.
+
+## EDR Collections Rules/Docs
+
+See [docs/edr-collections.md](edr-collections.md) for EDR and provider rules, such as how the provider handles parameters with more than one unit.
+
+# How to use API
+
+The following steps will be taken to integrate this collection with WeaverAPI. These steps can be used by other consumers, too. If other consumers need the information live they may want to follow other strategies than retrieving time series data one-well-at-a-time. That is, however, up to the different consumers:
+
+1. Query `/locations` to get a FeatureCollection of all locations that report manual groundwater levels
+2. Query `/locations/{locId}`, one at a time, to get the associated manual groundwater levels as a CoverageCollection.
+    - To conform with other FeatureCollections the `id` for every feature is an `int`, but to conform with [CoverageJSON standards](https://schemas.opengis.net/covjson/1.0/coveragejson.json) `locId` will need to be passed as a `str`. 
+    - WeaverAPI is not concerned about timing it works on a schedule during off-hours (i.e. at night). The queries, data collection, and harmonization are no longer done live via the CLI.
+
+If a `413` error is encountered then WeaverAPI will need to add query parameters to either step 1 or 2 to decrease the amount of data being returned. In either step we can use the `datetime` query parameter to get fewer records at once; in this case we need to make sure that we *always* get data from the beginning of records up to the present day. Instead of a `datetime` query parameter for step 1, though, WeaverAPI can tile New Mexico to retrieve all of the locations using the `bbox` query parameter.
+
 
 # Outstanding questions
 
