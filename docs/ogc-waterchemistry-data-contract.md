@@ -111,12 +111,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "3H qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each 3H observation"
             },
             "observedProperty": {
                 "id": "3H qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each 3H observation"
                 },
                 "categories": [
                     {
@@ -161,12 +161,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "3H:3He Age qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each 3H:3He Age observation"
             },
             "observedProperty": {
                 "id": "3H:3He Age qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each 3H:3He Age observation"
                 },
                 "categories": [
                     {
@@ -211,12 +211,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ag qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ag observation"
             },
             "observedProperty": {
                 "id": "Ag qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ag observation"
                 },
                 "categories": [
                     {
@@ -261,12 +261,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ag(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ag(total) observation"
             },
             "observedProperty": {
                 "id": "Ag(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ag(total) observation"
                 },
                 "categories": [
                     {
@@ -311,12 +311,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Al qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Al observation"
             },
             "observedProperty": {
                 "id": "Al qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Al observation"
                 },
                 "categories": [
                     {
@@ -361,12 +361,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Al(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Al(total) observation"
             },
             "observedProperty": {
                 "id": "Al(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Al(total) observation"
                 },
                 "categories": [
                     {
@@ -411,12 +411,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "ALK qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each ALK observation"
             },
             "observedProperty": {
                 "id": "ALK qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each ALK observation"
                 },
                 "categories": [
                     {
@@ -461,12 +461,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "As qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each As observation"
             },
             "observedProperty": {
                 "id": "As qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each As observation"
                 },
                 "categories": [
                     {
@@ -511,12 +511,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "As(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each As(total) observation"
             },
             "observedProperty": {
                 "id": "As(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each As(total) observation"
                 },
                 "categories": [
                     {
@@ -561,12 +561,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "AsIII qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each AsIII observation"
             },
             "observedProperty": {
                 "id": "AsIII qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each AsIII observation"
                 },
                 "categories": [
                     {
@@ -611,12 +611,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "AsV qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each AsV observation"
             },
             "observedProperty": {
                 "id": "AsV qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each AsV observation"
                 },
                 "categories": [
                     {
@@ -661,12 +661,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "B qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each B observation"
             },
             "observedProperty": {
                 "id": "B qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each B observation"
                 },
                 "categories": [
                     {
@@ -711,12 +711,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "B(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each B(total) observation"
             },
             "observedProperty": {
                 "id": "B(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each B(total) observation"
                 },
                 "categories": [
                     {
@@ -761,12 +761,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ba qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ba observation"
             },
             "observedProperty": {
                 "id": "Ba qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ba observation"
                 },
                 "categories": [
                     {
@@ -811,12 +811,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ba(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ba(total) observation"
             },
             "observedProperty": {
                 "id": "Ba(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ba(total) observation"
                 },
                 "categories": [
                     {
@@ -861,12 +861,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Be qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Be observation"
             },
             "observedProperty": {
                 "id": "Be qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Be observation"
                 },
                 "categories": [
                     {
@@ -911,12 +911,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Be(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Be(total) observation"
             },
             "observedProperty": {
                 "id": "Be(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Be(total) observation"
                 },
                 "categories": [
                     {
@@ -961,12 +961,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Br qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Br observation"
             },
             "observedProperty": {
                 "id": "Br qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Br observation"
                 },
                 "categories": [
                     {
@@ -1011,12 +1011,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "C13r qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each C13r observation"
             },
             "observedProperty": {
                 "id": "C13r qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each C13r observation"
                 },
                 "categories": [
                     {
@@ -1061,12 +1061,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "C14 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each C14 observation"
             },
             "observedProperty": {
                 "id": "C14 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each C14 observation"
                 },
                 "categories": [
                     {
@@ -1111,12 +1111,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "C14_corrected qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each C14_corrected observation"
             },
             "observedProperty": {
                 "id": "C14_corrected qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each C14_corrected observation"
                 },
                 "categories": [
                     {
@@ -1161,12 +1161,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "C14_years qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each C14_years observation"
             },
             "observedProperty": {
                 "id": "C14_years qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each C14_years observation"
                 },
                 "categories": [
                     {
@@ -1211,12 +1211,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ca qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ca observation"
             },
             "observedProperty": {
                 "id": "Ca qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ca observation"
                 },
                 "categories": [
                     {
@@ -1261,12 +1261,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ca(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ca(total) observation"
             },
             "observedProperty": {
                 "id": "Ca(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ca(total) observation"
                 },
                 "categories": [
                     {
@@ -1311,12 +1311,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cd qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cd observation"
             },
             "observedProperty": {
                 "id": "Cd qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cd observation"
                 },
                 "categories": [
                     {
@@ -1361,12 +1361,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cd(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cd(total) observation"
             },
             "observedProperty": {
                 "id": "Cd(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cd(total) observation"
                 },
                 "categories": [
                     {
@@ -1411,12 +1411,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CF qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CF observation"
             },
             "observedProperty": {
                 "id": "CF qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CF observation"
                 },
                 "categories": [
                     {
@@ -1461,12 +1461,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CFC11 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CFC11 observation"
             },
             "observedProperty": {
                 "id": "CFC11 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CFC11 observation"
                 },
                 "categories": [
                     {
@@ -1511,12 +1511,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CFC113 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CFC113 observation"
             },
             "observedProperty": {
                 "id": "CFC113 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CFC113 observation"
                 },
                 "categories": [
                     {
@@ -1561,12 +1561,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CFC113_12 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CFC113_12 observation"
             },
             "observedProperty": {
                 "id": "CFC113_12 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CFC113_12 observation"
                 },
                 "categories": [
                     {
@@ -1611,12 +1611,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CFC12 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CFC12 observation"
             },
             "observedProperty": {
                 "id": "CFC12 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CFC12 observation"
                 },
                 "categories": [
                     {
@@ -1661,12 +1661,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cl qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cl observation"
             },
             "observedProperty": {
                 "id": "Cl qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cl observation"
                 },
                 "categories": [
                     {
@@ -1711,12 +1711,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CN6 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CN6 observation"
             },
             "observedProperty": {
                 "id": "CN6 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CN6 observation"
                 },
                 "categories": [
                     {
@@ -1761,12 +1761,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Co qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Co observation"
             },
             "observedProperty": {
                 "id": "Co qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Co observation"
                 },
                 "categories": [
                     {
@@ -1811,12 +1811,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Co(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Co(total) observation"
             },
             "observedProperty": {
                 "id": "Co(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Co(total) observation"
                 },
                 "categories": [
                     {
@@ -1861,12 +1861,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CO3 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CO3 observation"
             },
             "observedProperty": {
                 "id": "CO3 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CO3 observation"
                 },
                 "categories": [
                     {
@@ -1911,12 +1911,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "CONDLAB qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each CONDLAB observation"
             },
             "observedProperty": {
                 "id": "CONDLAB qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each CONDLAB observation"
                 },
                 "categories": [
                     {
@@ -1961,12 +1961,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cr qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cr observation"
             },
             "observedProperty": {
                 "id": "Cr qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cr observation"
                 },
                 "categories": [
                     {
@@ -2011,12 +2011,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cr(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cr(total) observation"
             },
             "observedProperty": {
                 "id": "Cr(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cr(total) observation"
                 },
                 "categories": [
                     {
@@ -2061,12 +2061,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cu qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cu observation"
             },
             "observedProperty": {
                 "id": "Cu qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cu observation"
                 },
                 "categories": [
                     {
@@ -2111,12 +2111,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Cu(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Cu(total) observation"
             },
             "observedProperty": {
                 "id": "Cu(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Cu(total) observation"
                 },
                 "categories": [
                     {
@@ -2161,12 +2161,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "d13C-DIC qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each d13C-DIC observation"
             },
             "observedProperty": {
                 "id": "d13C-DIC qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each d13C-DIC observation"
                 },
                 "categories": [
                     {
@@ -2211,12 +2211,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "d18O-SO4 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each d18O-SO4 observation"
             },
             "observedProperty": {
                 "id": "d18O-SO4 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each d18O-SO4 observation"
                 },
                 "categories": [
                     {
@@ -2261,12 +2261,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "d34S-SO4 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each d34S-SO4 observation"
             },
             "observedProperty": {
                 "id": "d34S-SO4 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each d34S-SO4 observation"
                 },
                 "categories": [
                     {
@@ -2311,12 +2311,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "DO qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each DO observation"
             },
             "observedProperty": {
                 "id": "DO qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each DO observation"
                 },
                 "categories": [
                     {
@@ -2361,12 +2361,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "DOC qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each DOC observation"
             },
             "observedProperty": {
                 "id": "DOC qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each DOC observation"
                 },
                 "categories": [
                     {
@@ -2411,12 +2411,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "ERT qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each ERT observation"
             },
             "observedProperty": {
                 "id": "ERT qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each ERT observation"
                 },
                 "categories": [
                     {
@@ -2461,12 +2461,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "F qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each F observation"
             },
             "observedProperty": {
                 "id": "F qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each F observation"
                 },
                 "categories": [
                     {
@@ -2511,12 +2511,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Fe qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Fe observation"
             },
             "observedProperty": {
                 "id": "Fe qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Fe observation"
                 },
                 "categories": [
                     {
@@ -2561,12 +2561,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Fe(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Fe(total) observation"
             },
             "observedProperty": {
                 "id": "Fe(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Fe(total) observation"
                 },
                 "categories": [
                     {
@@ -2611,12 +2611,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "GA qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each GA observation"
             },
             "observedProperty": {
                 "id": "GA qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each GA observation"
                 },
                 "categories": [
                     {
@@ -2661,12 +2661,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "GB qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each GB observation"
             },
             "observedProperty": {
                 "id": "GB qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each GB observation"
                 },
                 "categories": [
                     {
@@ -2711,12 +2711,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "H2r qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each H2r observation"
             },
             "observedProperty": {
                 "id": "H2r qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each H2r observation"
                 },
                 "categories": [
                     {
@@ -2761,12 +2761,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "H2S qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each H2S observation"
             },
             "observedProperty": {
                 "id": "H2S qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each H2S observation"
                 },
                 "categories": [
                     {
@@ -2811,12 +2811,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "HCO3 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each HCO3 observation"
             },
             "observedProperty": {
                 "id": "HCO3 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each HCO3 observation"
                 },
                 "categories": [
                     {
@@ -2861,12 +2861,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Hg qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Hg observation"
             },
             "observedProperty": {
                 "id": "Hg qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Hg observation"
                 },
                 "categories": [
                     {
@@ -2911,12 +2911,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Hg(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Hg(total) observation"
             },
             "observedProperty": {
                 "id": "Hg(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Hg(total) observation"
                 },
                 "categories": [
                     {
@@ -2961,12 +2961,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "HRD qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each HRD observation"
             },
             "observedProperty": {
                 "id": "HRD qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each HRD observation"
                 },
                 "categories": [
                     {
@@ -3011,12 +3011,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "IONBAL qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each IONBAL observation"
             },
             "observedProperty": {
                 "id": "IONBAL qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each IONBAL observation"
                 },
                 "categories": [
                     {
@@ -3061,12 +3061,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "K qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each K observation"
             },
             "observedProperty": {
                 "id": "K qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each K observation"
                 },
                 "categories": [
                     {
@@ -3111,12 +3111,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "K(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each K(total) observation"
             },
             "observedProperty": {
                 "id": "K(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each K(total) observation"
                 },
                 "categories": [
                     {
@@ -3161,12 +3161,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Li qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Li observation"
             },
             "observedProperty": {
                 "id": "Li qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Li observation"
                 },
                 "categories": [
                     {
@@ -3211,12 +3211,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Li(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Li(total) observation"
             },
             "observedProperty": {
                 "id": "Li(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Li(total) observation"
                 },
                 "categories": [
                     {
@@ -3261,12 +3261,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Mg qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Mg observation"
             },
             "observedProperty": {
                 "id": "Mg qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Mg observation"
                 },
                 "categories": [
                     {
@@ -3311,12 +3311,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Mg(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Mg(total) observation"
             },
             "observedProperty": {
                 "id": "Mg(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Mg(total) observation"
                 },
                 "categories": [
                     {
@@ -3361,12 +3361,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Mn qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Mn observation"
             },
             "observedProperty": {
                 "id": "Mn qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Mn observation"
                 },
                 "categories": [
                     {
@@ -3411,12 +3411,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Mn(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Mn(total) observation"
             },
             "observedProperty": {
                 "id": "Mn(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Mn(total) observation"
                 },
                 "categories": [
                     {
@@ -3461,12 +3461,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Mo qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Mo observation"
             },
             "observedProperty": {
                 "id": "Mo qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Mo observation"
                 },
                 "categories": [
                     {
@@ -3511,12 +3511,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Mo(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Mo(total) observation"
             },
             "observedProperty": {
                 "id": "Mo(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Mo(total) observation"
                 },
                 "categories": [
                     {
@@ -3561,12 +3561,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Na qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Na observation"
             },
             "observedProperty": {
                 "id": "Na qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Na observation"
                 },
                 "categories": [
                     {
@@ -3611,12 +3611,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Na(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Na(total) observation"
             },
             "observedProperty": {
                 "id": "Na(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Na(total) observation"
                 },
                 "categories": [
                     {
@@ -3661,12 +3661,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Na+K qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Na+K observation"
             },
             "observedProperty": {
                 "id": "Na+K qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Na+K observation"
                 },
                 "categories": [
                     {
@@ -3711,12 +3711,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NH3 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NH3 observation"
             },
             "observedProperty": {
                 "id": "NH3 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NH3 observation"
                 },
                 "categories": [
                     {
@@ -3761,12 +3761,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NH4 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NH4 observation"
             },
             "observedProperty": {
                 "id": "NH4 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NH4 observation"
                 },
                 "categories": [
                     {
@@ -3811,12 +3811,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ni qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ni observation"
             },
             "observedProperty": {
                 "id": "Ni qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ni observation"
                 },
                 "categories": [
                     {
@@ -3861,12 +3861,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ni(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ni(total) observation"
             },
             "observedProperty": {
                 "id": "Ni(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ni(total) observation"
                 },
                 "categories": [
                     {
@@ -3911,12 +3911,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NO2 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NO2 observation"
             },
             "observedProperty": {
                 "id": "NO2 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NO2 observation"
                 },
                 "categories": [
                     {
@@ -3961,12 +3961,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NO2(N) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NO2(N) observation"
             },
             "observedProperty": {
                 "id": "NO2(N) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NO2(N) observation"
                 },
                 "categories": [
                     {
@@ -4011,12 +4011,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NO3 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NO3 observation"
             },
             "observedProperty": {
                 "id": "NO3 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NO3 observation"
                 },
                 "categories": [
                     {
@@ -4061,12 +4061,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NO3(N) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NO3(N) observation"
             },
             "observedProperty": {
                 "id": "NO3(N) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NO3(N) observation"
                 },
                 "categories": [
                     {
@@ -4111,12 +4111,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "NO3+NO2(N) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each NO3+NO2(N) observation"
             },
             "observedProperty": {
                 "id": "NO3+NO2(N) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each NO3+NO2(N) observation"
                 },
                 "categories": [
                     {
@@ -4161,12 +4161,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "O18r qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each O18r observation"
             },
             "observedProperty": {
                 "id": "O18r qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each O18r observation"
                 },
                 "categories": [
                     {
@@ -4211,12 +4211,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "OH qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each OH observation"
             },
             "observedProperty": {
                 "id": "OH qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each OH observation"
                 },
                 "categories": [
                     {
@@ -4261,12 +4261,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "ORP qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each ORP observation"
             },
             "observedProperty": {
                 "id": "ORP qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each ORP observation"
                 },
                 "categories": [
                     {
@@ -4311,12 +4311,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Pb qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Pb observation"
             },
             "observedProperty": {
                 "id": "Pb qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Pb observation"
                 },
                 "categories": [
                     {
@@ -4361,12 +4361,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Pb(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Pb(total) observation"
             },
             "observedProperty": {
                 "id": "Pb(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Pb(total) observation"
                 },
                 "categories": [
                     {
@@ -4411,12 +4411,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "pHf qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each pHf observation"
             },
             "observedProperty": {
                 "id": "pHf qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each pHf observation"
                 },
                 "categories": [
                     {
@@ -4461,12 +4461,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "pHL qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each pHL observation"
             },
             "observedProperty": {
                 "id": "pHL qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each pHL observation"
                 },
                 "categories": [
                     {
@@ -4511,12 +4511,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "PO4 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each PO4 observation"
             },
             "observedProperty": {
                 "id": "PO4 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each PO4 observation"
                 },
                 "categories": [
                     {
@@ -4561,12 +4561,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ra226 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ra226 observation"
             },
             "observedProperty": {
                 "id": "Ra226 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ra226 observation"
                 },
                 "categories": [
                     {
@@ -4611,12 +4611,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ra228 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ra228 observation"
             },
             "observedProperty": {
                 "id": "Ra228 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ra228 observation"
                 },
                 "categories": [
                     {
@@ -4661,12 +4661,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Rn qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Rn observation"
             },
             "observedProperty": {
                 "id": "Rn qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Rn observation"
                 },
                 "categories": [
                     {
@@ -4711,12 +4711,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sb qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sb observation"
             },
             "observedProperty": {
                 "id": "Sb qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sb observation"
                 },
                 "categories": [
                     {
@@ -4761,12 +4761,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sb(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sb(total) observation"
             },
             "observedProperty": {
                 "id": "Sb(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sb(total) observation"
                 },
                 "categories": [
                     {
@@ -4811,12 +4811,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Se qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Se observation"
             },
             "observedProperty": {
                 "id": "Se qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Se observation"
                 },
                 "categories": [
                     {
@@ -4861,12 +4861,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Se(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Se(total) observation"
             },
             "observedProperty": {
                 "id": "Se(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Se(total) observation"
                 },
                 "categories": [
                     {
@@ -4911,12 +4911,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sf6 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sf6 observation"
             },
             "observedProperty": {
                 "id": "Sf6 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sf6 observation"
                 },
                 "categories": [
                     {
@@ -4961,12 +4961,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Si qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Si observation"
             },
             "observedProperty": {
                 "id": "Si qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Si observation"
                 },
                 "categories": [
                     {
@@ -5011,12 +5011,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Si(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Si(total) observation"
             },
             "observedProperty": {
                 "id": "Si(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Si(total) observation"
                 },
                 "categories": [
                     {
@@ -5061,12 +5061,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "SiO2 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each SiO2 observation"
             },
             "observedProperty": {
                 "id": "SiO2 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each SiO2 observation"
                 },
                 "categories": [
                     {
@@ -5111,12 +5111,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sn qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sn observation"
             },
             "observedProperty": {
                 "id": "Sn qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sn observation"
                 },
                 "categories": [
                     {
@@ -5161,12 +5161,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sn(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sn(total) observation"
             },
             "observedProperty": {
                 "id": "Sn(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sn(total) observation"
                 },
                 "categories": [
                     {
@@ -5211,12 +5211,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "SO4 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each SO4 observation"
             },
             "observedProperty": {
                 "id": "SO4 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each SO4 observation"
                 },
                 "categories": [
                     {
@@ -5261,12 +5261,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sr qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sr observation"
             },
             "observedProperty": {
                 "id": "Sr qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sr observation"
                 },
                 "categories": [
                     {
@@ -5311,12 +5311,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sr(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sr(total) observation"
             },
             "observedProperty": {
                 "id": "Sr(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sr(total) observation"
                 },
                 "categories": [
                     {
@@ -5355,12 +5355,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sr87:Sr86 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sr87:Sr86 observation"
             },
             "observedProperty": {
                 "id": "Sr87:Sr86 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sr87:Sr86 observation"
                 },
                 "categories": [
                     {
@@ -5405,12 +5405,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Sr90 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Sr90 observation"
             },
             "observedProperty": {
                 "id": "Sr90 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Sr90 observation"
                 },
                 "categories": [
                     {
@@ -5455,12 +5455,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "T qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each T observation"
             },
             "observedProperty": {
                 "id": "T qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each T observation"
                 },
                 "categories": [
                     {
@@ -5505,12 +5505,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "TAn qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each TAn observation"
             },
             "observedProperty": {
                 "id": "TAn qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each TAn observation"
                 },
                 "categories": [
                     {
@@ -5555,12 +5555,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "TCat qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each TCat observation"
             },
             "observedProperty": {
                 "id": "TCat qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each TCat observation"
                 },
                 "categories": [
                     {
@@ -5605,12 +5605,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "TDS qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each TDS observation"
             },
             "observedProperty": {
                 "id": "TDS qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each TDS observation"
                 },
                 "categories": [
                     {
@@ -5655,12 +5655,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Th qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Th observation"
             },
             "observedProperty": {
                 "id": "Th qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Th observation"
                 },
                 "categories": [
                     {
@@ -5705,12 +5705,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Th(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Th(total) observation"
             },
             "observedProperty": {
                 "id": "Th(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Th(total) observation"
                 },
                 "categories": [
                     {
@@ -5755,12 +5755,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ti qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ti observation"
             },
             "observedProperty": {
                 "id": "Ti qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ti observation"
                 },
                 "categories": [
                     {
@@ -5805,12 +5805,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Ti(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Ti(total) observation"
             },
             "observedProperty": {
                 "id": "Ti(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Ti(total) observation"
                 },
                 "categories": [
                     {
@@ -5855,12 +5855,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "TKN qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each TKN observation"
             },
             "observedProperty": {
                 "id": "TKN qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each TKN observation"
                 },
                 "categories": [
                     {
@@ -5905,12 +5905,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Tl qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Tl observation"
             },
             "observedProperty": {
                 "id": "Tl qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Tl observation"
                 },
                 "categories": [
                     {
@@ -5955,12 +5955,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Tl(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Tl(total) observation"
             },
             "observedProperty": {
                 "id": "Tl(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Tl(total) observation"
                 },
                 "categories": [
                     {
@@ -6005,12 +6005,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "TN qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each TN observation"
             },
             "observedProperty": {
                 "id": "TN qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each TN observation"
                 },
                 "categories": [
                     {
@@ -6055,12 +6055,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "TOC qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each TOC observation"
             },
             "observedProperty": {
                 "id": "TOC qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each TOC observation"
                 },
                 "categories": [
                     {
@@ -6105,12 +6105,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U observation"
             },
             "observedProperty": {
                 "id": "U qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U observation"
                 },
                 "categories": [
                     {
@@ -6155,12 +6155,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U(total) observation"
             },
             "observedProperty": {
                 "id": "U(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U(total) observation"
                 },
                 "categories": [
                     {
@@ -6205,12 +6205,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U233 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U233 observation"
             },
             "observedProperty": {
                 "id": "U233 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U233 observation"
                 },
                 "categories": [
                     {
@@ -6255,12 +6255,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U233-234 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U233-234 observation"
             },
             "observedProperty": {
                 "id": "U233-234 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U233-234 observation"
                 },
                 "categories": [
                     {
@@ -6305,12 +6305,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U235 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U235 observation"
             },
             "observedProperty": {
                 "id": "U235 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U235 observation"
                 },
                 "categories": [
                     {
@@ -6355,12 +6355,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U235-236 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U235-236 observation"
             },
             "observedProperty": {
                 "id": "U235-236 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U235-236 observation"
                 },
                 "categories": [
                     {
@@ -6405,12 +6405,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "U238 qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each U238 observation"
             },
             "observedProperty": {
                 "id": "U238 qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each U238 observation"
                 },
                 "categories": [
                     {
@@ -6455,12 +6455,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Uc qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Uc observation"
             },
             "observedProperty": {
                 "id": "Uc qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Uc observation"
                 },
                 "categories": [
                     {
@@ -6505,12 +6505,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "V qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each V observation"
             },
             "observedProperty": {
                 "id": "V qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each V observation"
                 },
                 "categories": [
                     {
@@ -6555,12 +6555,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "V(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each V(total) observation"
             },
             "observedProperty": {
                 "id": "V(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each V(total) observation"
                 },
                 "categories": [
                     {
@@ -6605,12 +6605,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Zn qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Zn observation"
             },
             "observedProperty": {
                 "id": "Zn qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Zn observation"
                 },
                 "categories": [
                     {
@@ -6655,12 +6655,12 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
         "Zn(total) qualifier": {
             "type": "Parameter",
             "description": {
-                "en": "Qualifier for the observation"
+                "en": "Qualifier for each Zn(total) observation"
             },
             "observedProperty": {
                 "id": "Zn(total) qualifier",
                 "label": {
-                    "en": "Qualifier for the observation"
+                    "en": "Qualifier for each Zn(total) observation"
                 },
                 "categories": [
                     {
