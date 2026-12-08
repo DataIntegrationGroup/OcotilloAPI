@@ -118,11 +118,7 @@ def create_select_statement_for_union(
     over the table aliased ``o`` (see TABLES), so a table without a column can
     pass a literal such as ``NULL::text``.
     """
-    reading_filter = (
-        "csi.\"PublicRelease\" IS NOT FALSE AND t.release_status = 'public' AND"
-        if public_only
-        else ""
-    )
+    reading_filter = "t.release_status = 'public' AND" if public_only else ""
     alternate_id_filter = "WHERE il.release_status = 'public'" if public_only else ""
 
     sql_string = f"""

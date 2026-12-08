@@ -4,9 +4,10 @@ These tests hold the views to docs/ogc-waterchemistry-data-contract.md. They
 read the views directly; the EDR endpoints are tested separately. The rules
 worth protecting are:
 
-- only public samples of public wells, with public alternate ids, are
-  published in ogc_water_chemistry; ogc_internal_water_chemistry carries
-  everything;
+- only readings of public wells (thing.release_status = 'public'), with
+  public alternate ids, are published in ogc_water_chemistry -- a sample's
+  legacy PublicRelease flag plays no part; ogc_internal_water_chemistry
+  carries everything;
 - readings come from all four legacy tables -- NMA_MajorChemistry,
   NMA_MinorTraceChemistry, NMA_Radionuclides and NMA_FieldParameters -- with
   ids that stay unique across them;
@@ -127,7 +128,8 @@ def _row(view: str, view_id: str) -> dict | None:
 def make_sample(water_well_thing):
     """Factory for NMA_Chemistry_SampleInfo rows on the test well.
 
-    Defaults to a public sample with a collection date. Deleting the samples
+    Defaults to a sample with a collection date and PublicRelease = TRUE
+    (the views ignore the flag; it is settable to prove that). Deleting the samples
     afterwards cascades to their readings in all four legacy tables.
     """
     sample_ids = []
@@ -166,7 +168,7 @@ def make_sample(water_well_thing):
 
 @pytest.fixture()
 def chemistry_sample(make_sample):
-    """A public sample, collected 2024-05-01, on the public test well."""
+    """A sample, collected 2024-05-01, on the public test well."""
     return make_sample()
 
 
@@ -201,7 +203,7 @@ def legacy_readings(chemistry_sample):
 
 # ------------------------------------------------------------ release gating
 def test_ogc_water_chemistry_public_view(water_well_thing, legacy_readings):
-    """A public sample of a public well is published, with its well attached."""
+    """A reading of a public well is published, with its well attached."""
     row = _row(PUBLIC_VIEW, legacy_readings["NMA_MajorChemistry"])
 
     assert row is not None
@@ -220,12 +222,31 @@ def test_ogc_water_chemistry_public_view(water_well_thing, legacy_readings):
     assert row["thing_type"] == water_well_thing.thing_type
 
 
-def test_public_view_excludes_non_public_thing(water_well_thing, legacy_readings):
-    """A well that is not public publishes nothing; the internal view keeps it."""
+# Every release_status lexicon term but "public". Only the well's status
+# decides what is published; a sample's legacy PublicRelease flag is ignored.
+NON_PUBLIC_STATUSES = [
+    "draft",
+    "provisional",
+    "final",
+    "published",
+    "archived",
+    "private",
+]
+
+
+@pytest.mark.parametrize("status", NON_PUBLIC_STATUSES)
+def test_public_view_excludes_non_public_thing(
+    status, water_well_thing, legacy_readings
+):
+    """A well that is not public publishes nothing; the internal view keeps it.
+
+    "published" and "final" are not "public" either: the view compares the
+    status to 'public' exactly.
+    """
     with session_ctx() as session:
         session.execute(
-            text("UPDATE thing SET release_status = 'draft' WHERE id = :tid"),
-            {"tid": water_well_thing.id},
+            text("UPDATE thing SET release_status = :status WHERE id = :tid"),
+            {"status": status, "tid": water_well_thing.id},
         )
         session.commit()
 
@@ -233,32 +254,24 @@ def test_public_view_excludes_non_public_thing(water_well_thing, legacy_readings
     assert len(_rows(INTERNAL_VIEW, water_well_thing.id)) == len(legacy_readings)
 
 
-def test_public_view_excludes_sample_with_public_release_false(make_sample):
-    """A sample flagged PublicRelease = FALSE stays internal."""
-    sample_id = make_sample(public_release=False)
-    with session_ctx() as session:
-        view_id = _insert_reading(
-            session, "NMA_MajorChemistry", sample_id, "Ca", 52.1, "mg/L"
-        )
+@pytest.mark.parametrize(
+    "public_release", [True, False, None], ids=["true", "false", "null"]
+)
+def test_public_view_ignores_sample_public_release(public_release, make_sample):
+    """A public well publishes every sample, whatever its PublicRelease flag.
 
-    assert _row(PUBLIC_VIEW, view_id) is None
-    assert _row(INTERNAL_VIEW, view_id) is not None
-
-
-def test_public_view_includes_sample_with_null_public_release(make_sample):
-    """A sample with no PublicRelease flag counts as public.
-
-    About 5,200 legacy samples have a NULL flag. The view keeps them public
-    (``IS NOT FALSE``), as the materialized views before it did; this pins
-    that decision so changing it is deliberate.
+    The view used to also require ``PublicRelease IS NOT FALSE``. It now gates
+    on the well's release_status alone, so a sample flagged FALSE on a public
+    well is public; this pins that decision so changing it is deliberate.
     """
-    sample_id = make_sample(public_release=None)
+    sample_id = make_sample(public_release=public_release)
     with session_ctx() as session:
         view_id = _insert_reading(
             session, "NMA_MajorChemistry", sample_id, "Ca", 52.1, "mg/L"
         )
 
     assert _row(PUBLIC_VIEW, view_id) is not None
+    assert _row(INTERNAL_VIEW, view_id) is not None
 
 
 def test_public_view_excludes_non_public_alternate_ids(
