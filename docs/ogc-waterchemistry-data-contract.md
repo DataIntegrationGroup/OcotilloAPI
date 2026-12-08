@@ -6839,7 +6839,7 @@ Responses:
   - Update `ogc_waterchemistry` and `ogc_internal_waterchemistry` views
   - Update the tests
 - If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `Not analyzed in this sample`.
-  - Update the lexicon to have this qualifier message because the categories are 
+- Update the lexicon to have all qualifier messages: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`
 
 ## Lexicon
 - Add the qualifier categories to the lexicon.
