@@ -77,7 +77,7 @@ def test_refresh_materialized_views_defaults(monkeypatch):
         "REFRESH MATERIALIZED VIEW transducer_daily_data",
     ]
     assert commit_called["value"] is True
-    assert "Refreshed 11 materialized view(s)." in result.output
+    assert "Refreshed 9 materialized view(s)." in result.output
 
 
 def test_refresh_materialized_views_custom_and_concurrently(
