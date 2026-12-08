@@ -31,7 +31,7 @@ relations are refreshed by the migration that owns them, not from here.
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, Integer, String
+from sqlalchemy import Date, Float, Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -42,27 +42,31 @@ class ChemistryViewBase(DeclarativeBase):
 class _WaterChemistryResultColumns:
     """Columns shared by the public and internal chemistry views.
 
-    `id` is a text key (``maj-1``, ``min-2``, ``rad-3``, ``fld-4``)
+    `id` is a text key (``NMA_MajorChemistry-1``, ``NMA_MinorTraceChemistry-2``,
+    ``NMA_Radionuclides-3``, ``NMA_FieldParameters-4``)
     rather than an integer: a row's identity is which legacy table it came
     from plus that table's own id, and the four id sequences overlap.
     """
 
     id: Mapped[str] = mapped_column("id", String, primary_key=True)
     thing_id: Mapped[int] = mapped_column("thing_id", Integer)
-    station_name: Mapped[str | None] = mapped_column("station_name", String)
-    thing_type: Mapped[str | None] = mapped_column("thing_type", String)
+    name: Mapped[str | None] = mapped_column("name", String)
+    site_type: Mapped[str | None] = mapped_column("site_type", String)
     sample_id: Mapped[int | None] = mapped_column("sample_id", Integer)
-    parameter_name: Mapped[str] = mapped_column("parameter_name", String)
-    value: Mapped[float | None] = mapped_column("value", Float)
-    unit: Mapped[str | None] = mapped_column("unit", String)
-    # Named `datetime` in the view; exposed under the name the observation
-    # endpoints already use so clients do not need a second field name. It is
-    # the sample's collection date (3f9c1b7d2a64), falling back to the
-    # analysis date only where no collection date was recorded.
-    observation_datetime: Mapped[datetime] = mapped_column("datetime", DateTime)
+    observation_parameter_name: Mapped[str] = mapped_column(
+        "observation_parameter_name", String
+    )
+    observation_value: Mapped[float | None] = mapped_column("observation_value", Float)
+    observation_units_symbol: Mapped[str | None] = mapped_column(
+        "observation_units_symbol", String
+    )
+    observation_units_label: Mapped[str | None] = mapped_column(
+        "observation_units_label", String
+    )
+    collection_date: Mapped[datetime] = mapped_column("collection_date", Date)
     # When the lab ran this result. NULL for field parameters, which were
     # read at the well and have no analysis of their own.
-    analysis_date: Mapped[datetime | None] = mapped_column("analysis_date", DateTime)
+    analysis_date: Mapped[datetime | None] = mapped_column("analysis_date", Date)
     release_status: Mapped[str | None] = mapped_column("release_status", String)
 
 
