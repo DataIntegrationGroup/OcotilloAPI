@@ -508,6 +508,24 @@ def test_ogc_water_chemistry_view_analytes_are_named(analyte, chemistry_sample):
         assert _row(view, view_id) is None
 
 
+@pytest.mark.parametrize("analyte", ["Q", " Q "], ids=["bare", "padded"])
+def test_discharge_field_parameter_is_excluded(analyte, chemistry_sample):
+    """Q (discharge) is not a contract parameter, so the views drop it --
+    padded spellings included -- while the sample's other field parameters
+    still publish."""
+    with session_ctx() as session:
+        q_id = _insert_reading(
+            session, "NMA_FieldParameters", chemistry_sample, analyte, 12.5, "gpm"
+        )
+        ph_id = _insert_reading(
+            session, "NMA_FieldParameters", chemistry_sample, "pHf", 7.2, "SU"
+        )
+
+    for view in VIEWS:
+        assert _row(view, q_id) is None
+        assert _row(view, ph_id) is not None
+
+
 def test_analyte_name_is_trimmed(chemistry_sample):
     """Stray spaces around a legacy analyte would stop it matching its
     contract parameter, and would carry into the qualifier's name."""

@@ -217,6 +217,7 @@ def create_select_statement_for_union(
                     {value} IS NOT NULL
                     OR NULLIF(TRIM({qualifier}), '') IS NOT NULL
                 )
+                AND UPPER(TRIM({analyte})) != 'Q'
             )
         """
 
