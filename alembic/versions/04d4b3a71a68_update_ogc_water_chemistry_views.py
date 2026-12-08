@@ -145,7 +145,6 @@ def create_select_statement_for_union(
                 WHEN '{GREEK_MU}S/cm' THEN 'microsiemens per centimeter'
                 WHEN '°C' THEN 'degrees Celsius'
                 WHEN 'deg C' THEN 'degrees Celsius'
-                WHEN 'dimensionless' THEN 'dimensionless'
                 WHEN 'epm' THEN 'equivalents per milliliter'
                 WHEN 'mg/L' THEN 'milligrams per liter'
                 WHEN 'mV' THEN 'millivolts'
