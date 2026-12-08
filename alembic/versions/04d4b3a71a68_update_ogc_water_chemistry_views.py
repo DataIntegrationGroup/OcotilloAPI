@@ -173,7 +173,7 @@ def create_select_statement_for_union(
             -- station columns
             t.id                                           AS thing_id,
             t.name                                         AS name,
-            t.thing_type                                   AS site_type,
+            t.thing_type                                   AS thing_type,
             ST_X(l.point)                                  AS longitude,
             ST_Y(l.point)                                  AS latitude,
 
@@ -189,10 +189,6 @@ def create_select_statement_for_union(
                     'description', lt.definition)
             END                                            AS geologic_formation,
             COALESCE(ids.alternate_ids, '[]'::jsonb)       AS alternate_ids
-
-            -- backward compatible columns for legacy clients
-            csi.id                                         AS sample_id,
-            t.release_status                               AS release_status
 
             FROM "{table_name}" o
             
