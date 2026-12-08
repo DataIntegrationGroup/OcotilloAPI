@@ -67,6 +67,7 @@ TABLES: list[dict] = [
         "value": 'o."SampleValue"',
         "units": 'o."Units"',
         "qualifier": 'o."Symbol"',
+        "analysis_date": 'o."AnalysisDate"',
     },
     {
         "table_name": "NMA_MinorTraceChemistry",
@@ -74,6 +75,7 @@ TABLES: list[dict] = [
         "value": 'o."sample_value"',
         "units": 'o."units"',
         "qualifier": 'o."symbol"',
+        "analysis_date": 'o."analysis_date"',
     },
     {
         "table_name": "NMA_Radionuclides",
@@ -81,6 +83,7 @@ TABLES: list[dict] = [
         "value": 'o."SampleValue"',
         "units": 'o."Units"',
         "qualifier": 'o."Symbol"',
+        "analysis_date": 'o."AnalysisDate"',
     },
     {
         "table_name": "NMA_FieldParameters",
@@ -89,6 +92,7 @@ TABLES: list[dict] = [
         "units": 'o."Units"',
         # No qualifier column; ::text keeps the UNION ALL column typed.
         "qualifier": "NULL::text",
+        "analysis_date": "NULL::date",
     },
 ]
 
@@ -185,6 +189,10 @@ def create_select_statement_for_union(
                     'description', lt.definition)
             END                                            AS geologic_formation,
             COALESCE(ids.alternate_ids, '[]'::jsonb)       AS alternate_ids
+
+            -- backward compatible columns for legacy clients
+            csi.id                                         AS sample_id,
+            t.release_status                               AS release_status
 
             FROM "{table_name}" o
             
