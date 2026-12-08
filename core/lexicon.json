@@ -8712,21 +8712,21 @@
         "edr_water_chemistry_qualifiers"
       ],
       "term": "Greater than the reported value",
-      "definition": "Indicates that the observed value is greater than the reported value."
+      "definition": "Greater than the reported value"
     },
     {
       "categories": [
         "edr_water_chemistry_qualifiers"
       ],
       "term": "Non-detect, below the reporting limit",
-      "definition": "Indicates that the observed value is below the minimum reporting limit (MRL) and is therefore classified as a non-detect."
+      "definition": "Non-detect, below the reporting limit"
     },
     {
       "categories": [
         "edr_water_chemistry_qualifiers"
       ],
       "term": "Not analyzed in this sample",
-      "definition": "Indicates that no analysis was performed for this parameter for this sanmple (on this day)."
+      "definition": "Not analyzed in this sample"
     }
   ]
 }
