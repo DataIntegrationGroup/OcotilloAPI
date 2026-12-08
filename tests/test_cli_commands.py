@@ -73,8 +73,6 @@ def test_refresh_materialized_views_defaults(monkeypatch):
         "REFRESH MATERIALIZED VIEW ogc_water_well_summary",
         "REFRESH MATERIALIZED VIEW ogc_major_chemistry_results",
         "REFRESH MATERIALIZED VIEW ogc_minor_chemistry_wells",
-        "REFRESH MATERIALIZED VIEW ogc_water_chemistry",
-        "REFRESH MATERIALIZED VIEW ogc_internal_water_chemistry",
         "REFRESH MATERIALIZED VIEW ogc_internal_water_well_field_operations_stats",
         "REFRESH MATERIALIZED VIEW transducer_daily_data",
     ]
