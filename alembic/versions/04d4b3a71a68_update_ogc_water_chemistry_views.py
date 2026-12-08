@@ -217,6 +217,7 @@ def create_select_statement_for_union(
 
             WHERE {reading_filter} (
                 csi."CollectionDate" IS NOT NULL
+                AND NULLIF(TRIM({analyte}), '') IS NOT NULL
                 AND (
                     {value} IS NOT NULL
                     OR NULLIF(TRIM({qualifier}), '') IS NOT NULL
