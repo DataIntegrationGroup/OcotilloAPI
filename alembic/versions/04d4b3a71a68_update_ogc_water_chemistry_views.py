@@ -67,7 +67,6 @@ TABLES: list[dict] = [
         "value": 'o."SampleValue"',
         "units": 'o."Units"',
         "qualifier": 'o."Symbol"',
-        "analysis_date": 'o."AnalysisDate"',
     },
     {
         "table_name": "NMA_MinorTraceChemistry",
@@ -75,7 +74,6 @@ TABLES: list[dict] = [
         "value": 'o."sample_value"',
         "units": 'o."units"',
         "qualifier": 'o."symbol"',
-        "analysis_date": 'o."analysis_date"',
     },
     {
         "table_name": "NMA_Radionuclides",
@@ -83,7 +81,6 @@ TABLES: list[dict] = [
         "value": 'o."SampleValue"',
         "units": 'o."Units"',
         "qualifier": 'o."Symbol"',
-        "analysis_date": 'o."AnalysisDate"',
     },
     {
         "table_name": "NMA_FieldParameters",
@@ -92,7 +89,6 @@ TABLES: list[dict] = [
         "units": 'o."Units"',
         # No qualifier column; ::text keeps the UNION ALL column typed.
         "qualifier": "NULL::text",
-        "analysis_date": "NULL::date",
     },
 ]
 
