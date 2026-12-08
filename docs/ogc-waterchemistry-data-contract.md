@@ -6836,7 +6836,7 @@ Responses:
   - Update the dictionaries
   - Update the StationEDRProvider
   - Update `ogc_manual_waterlevels` and `ogc_internal_manual_waterlevels` views
-  - Update `ogc_waterchemistry` and `ogc_internal_waterchemistry` views
+  - Update `ogc_water_chemistry` and `ogc_internal_water_chemistry` views
   - Update the tests
 - If an analyte is not reported on a day because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that day/time will be `Not analyzed in this sample`.
 - Update the lexicon to have all qualifier messages: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed in this sample`
