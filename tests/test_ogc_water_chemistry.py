@@ -1297,15 +1297,19 @@ def test_public_mount_hides_non_public_well(
 # ------------------------------------------------------ collection metadata
 @pytest.mark.parametrize("mount", MOUNTS)
 def test_collection_lists_parameters(ogc_client, mount, legacy_readings):
-    """The collection page lists each analyte with its unit symbol, and each
-    qualifier with its categories and no unit."""
+    """The collection page lists each analyte with the same unit -- symbol
+    and label -- as its coverages, and each qualifier with its categories and
+    no unit."""
     response = ogc_client.get(f"{mount}/{COLLECTION}")
 
     assert response.status_code == 200
     parameter_names = response.json()["parameter_names"]
 
     calcium = parameter_names["Ca"]
-    assert calcium["unit"]["symbol"]["value"] == "mg/L"
+    assert calcium["unit"] == {
+        "symbol": "mg/L",
+        "label": {"en": "milligrams per liter"},
+    }
     assert "categories" not in calcium["observedProperty"]
 
     qualifier = parameter_names["Ca qualifier"]

@@ -377,7 +377,7 @@ def test_ogc_manual_waterlevels_collection_lists_parameters(
         "groundwater level reason",
     }
     level = parameter_names["groundwater level below ground surface"]
-    assert level["unit"]["symbol"]["value"] == "ft"
+    assert level["unit"]["symbol"] == "ft"
     assert "categories" not in level["observedProperty"]
 
     reason = parameter_names["groundwater level reason"]
