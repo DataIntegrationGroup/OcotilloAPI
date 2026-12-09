@@ -178,6 +178,10 @@ class StationEDRProvider(BaseEDRProvider):
                 self.independent_axis_transformer = date.isoformat
             elif self.independent_axis_type == "datetime":
                 self.independent_axis_transformer = datetime.isoformat
+            else:
+                raise ValueError(
+                    f"Unsupported independent axis type: {self.independent_axis_type}"
+                )
 
             self.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
         else:
