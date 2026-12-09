@@ -321,6 +321,16 @@ class StationEDRProvider(BaseEDRProvider):
                 # sharing a lexicon category share one list.
                 if lexicon_category:
                     categories = fetched[lexicon_category]
+                    if not categories:
+                        # this is to catch cases where a lexicon category has no terms
+                        # often indicating a misconfiguration or missing data in the lexicon.
+                        LOGGER.warning(
+                            "%s: lexicon category %r has no terms; %r is published "
+                            "without categories.",
+                            self.table,
+                            lexicon_category,
+                            parameter_name,
+                        )
                     lexicon_categories[parameter_name] = categories
                     fields[parameter_name]["enum"] = [c["id"] for c in categories]
 
@@ -798,6 +808,13 @@ class StationEDRProvider(BaseEDRProvider):
         if not rows:
             raise ProviderNoDataError("No data found")
 
+        # parameter name -> the ids of its categories, for categorical
+        # parameters; built once per request rather than once per reading
+        category_ids = {
+            name: {c["id"] for c in categories}
+            for name, categories in self._lexicon_categories.items()
+        }
+
         # only keep the selected properties if specified
         selected_properties = set(select_properties) if select_properties else None
 
@@ -912,7 +929,27 @@ class StationEDRProvider(BaseEDRProvider):
                             "shape": [len(independent_axis_raw_values)],
                             "values": [None] * len(independent_axis_raw_values),
                         }
-                    ranges[name]["values"][i] = r[parameter_column_set["value_column"]]
+
+                    # this check is only for categorical parameters with defined categories
+                    # which is why it checks that value is not None and categories is not None
+                    # because the value is a categorical qualifier
+                    value = r[parameter_column_set["value_column"]]
+                    allowed = category_ids.get(name)
+                    if (
+                        allowed is not None
+                        and value is not None
+                        and value not in allowed
+                    ):
+                        LOGGER.warning(
+                            "%s: %r at %s=%s in station %s is %r, not one of its categories.",
+                            self.table,
+                            name,
+                            self.independent_axis_column_name,
+                            axis_value,
+                            thing_id,
+                            value,
+                        )
+                    ranges[name]["values"][i] = value
                     filled.add((name, i))
 
             self._fill_not_reported(ranges, filled, not_reported)

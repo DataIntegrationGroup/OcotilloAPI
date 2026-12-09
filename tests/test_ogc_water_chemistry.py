@@ -35,6 +35,7 @@ For the views, the rules worth protecting are:
 """
 
 import json
+import logging
 from datetime import datetime
 from functools import cache
 from importlib.util import find_spec
@@ -1278,6 +1279,68 @@ def test_null_value_published_with_its_qualifier(
 
     assert ranges["As"]["values"] == [None]
     assert ranges["As qualifier"]["values"] == [GREATER_THAN]
+
+
+def _category_warnings(caplog) -> list[str]:
+    """The provider's warnings about a value outside its categories."""
+    return [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "core.edr_provider"
+        and r.levelno == logging.WARNING
+        and "not one of its categories" in r.getMessage()
+    ]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_qualifier_outside_its_categories_is_logged(
+    ogc_client, mount, water_well_thing, chemistry_sample, caplog
+):
+    """A legacy symbol the view passes through unmapped, such as ``M``, is
+    not a lexicon term. It is still published as recorded, and the provider
+    logs a warning naming the parameter, date, well and value."""
+    with session_ctx() as session:
+        _insert_reading(
+            session,
+            "NMA_MinorTraceChemistry",
+            chemistry_sample,
+            "As",
+            0.001,
+            "mg/L",
+            qualifier="M",
+        )
+
+    with caplog.at_level(logging.WARNING, logger="core.edr_provider"):
+        ranges = _only_coverage(
+            _coverage_collection(ogc_client, mount, water_well_thing.id),
+            water_well_thing.id,
+        )["ranges"]
+
+    assert ranges["As qualifier"]["values"] == ["M"]
+
+    warnings = _category_warnings(caplog)
+    assert len(warnings) == 1
+    assert "'As qualifier'" in warnings[0]
+    assert f"station {water_well_thing.id}" in warnings[0]
+    assert "is 'M'" in warnings[0]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_known_and_null_qualifiers_are_not_logged(
+    ogc_client, mount, water_well_thing, two_samples, caplog
+):
+    """Contract categories -- including the filled-in "Not analyzed on this
+    date" -- and null qualifiers raise no category warning."""
+    with caplog.at_level(logging.WARNING, logger="core.edr_provider"):
+        ranges = _only_coverage(
+            _coverage_collection(ogc_client, mount, water_well_thing.id),
+            water_well_thing.id,
+        )["ranges"]
+
+    # the response holds a mapped symbol, a fill and nulls
+    assert ranges["As qualifier"]["values"] == [NON_DETECT, NOT_ANALYZED]
+    assert ranges["Ca qualifier"]["values"] == [None, None]
+    assert _category_warnings(caplog) == []
 
 
 @pytest.mark.parametrize("mount", MOUNTS)
