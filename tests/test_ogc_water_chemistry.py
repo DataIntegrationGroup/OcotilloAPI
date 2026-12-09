@@ -1429,7 +1429,6 @@ def test_contract_names_a_qualifier_for_every_analyte():
 
 # ---------------------------------------------------------------- migration
 PREVIOUS_REVISION = "469c72f7c334"
-THIS_REVISION = "04d4b3a71a68"
 
 
 def _relkinds() -> dict[str, str]:
@@ -1463,9 +1462,11 @@ def test_migration_round_trip(water_well_thing, legacy_readings):
         engine.dispose()
         assert _relkinds() == {PUBLIC_VIEW: "m", INTERNAL_VIEW: "m"}
     finally:
-        # Always come back to this revision: every later test reads the views.
+        # Always come back to head, not just this revision: every later test
+        # reads the views, and downgrading past 469c72f7c334 also undid later
+        # revisions (a7ee91cd499a rebuilds the manual water-level views).
         engine.dispose()
-        command.upgrade(cfg, THIS_REVISION)
+        command.upgrade(cfg, "head")
         engine.dispose()
 
     assert _relkinds() == {PUBLIC_VIEW: "v", INTERNAL_VIEW: "v"}

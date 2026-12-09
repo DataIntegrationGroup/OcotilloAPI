@@ -20,7 +20,7 @@ TABLE = "test_edr_mixed_units"
 
 @pytest.fixture()
 def mixed_unit_provider():
-    """A long (water_chemistry-shaped) table whose unit column is `unit`.
+    """A long (water_chemistry-shaped) table, with the view's columns.
 
     NO3 has 3 rows with no unit and 2 in mg/L, so its kept unit is None:
       - well 10: one unitless row, one mg/L row
@@ -33,17 +33,24 @@ def mixed_unit_provider():
             text(
                 f"CREATE TABLE {TABLE} AS SELECT * FROM (VALUES "
                 "(1, 10, 'W10', 'water well', -106.0, 34.0, "
-                "  timestamp '2024-01-01', 'NO3', 1.0, NULL::text), "
+                "  timestamp '2024-01-01', 'NO3', 1.0, NULL::text, NULL::text, "
+                "  'NO3 qualifier', NULL::text), "
                 "(2, 10, 'W10', 'water well', -106.0, 34.0, "
-                "  timestamp '2024-01-02', 'NO3', 2.0, 'mg/L'), "
+                "  timestamp '2024-01-02', 'NO3', 2.0, 'mg/L', "
+                "  'milligrams per liter', 'NO3 qualifier', NULL), "
                 "(3, 20, 'W20', 'water well', -107.0, 35.0, "
-                "  timestamp '2024-01-01', 'NO3', 3.0, NULL), "
+                "  timestamp '2024-01-01', 'NO3', 3.0, NULL, NULL, "
+                "  'NO3 qualifier', NULL), "
                 "(4, 20, 'W20', 'water well', -107.0, 35.0, "
-                "  timestamp '2024-01-02', 'NO3', 4.0, NULL), "
+                "  timestamp '2024-01-02', 'NO3', 4.0, NULL, NULL, "
+                "  'NO3 qualifier', NULL), "
                 "(5, 30, 'W30', 'water well', -108.0, 36.0, "
-                "  timestamp '2024-01-01', 'NO3', 5.0, 'mg/L')"
+                "  timestamp '2024-01-01', 'NO3', 5.0, 'mg/L', "
+                "  'milligrams per liter', 'NO3 qualifier', NULL)"
                 ") AS v(id, thing_id, name, thing_type, longitude, latitude, "
-                "datetime, parameter_name, value, unit)"
+                "collection_date, observation_parameter_name, observation_value, "
+                "observation_units_symbol, observation_units_label, "
+                "observation_qualifier_name, observation_qualifier_value)"
             )
         )
         session.commit()
@@ -111,15 +118,16 @@ def mixed_unit_wide_provider():
             text(
                 f"CREATE TABLE {WIDE_TABLE} AS SELECT * FROM (VALUES "
                 "(1, 10, 'W10', 'water well', -106.0, 34.0, timestamp '2024-01-01', "
-                "  'level', 5.0, 'ft', 'reason', 'Site was dry'), "
+                "  'level', 5.0, 'ft', 'feet', 'reason', 'Site was dry'), "
                 "(2, 10, 'W10', 'water well', -106.0, 34.0, timestamp '2024-01-02', "
-                "  'level', 1.5, 'm', 'reason', 'Site was pumped'), "
+                "  'level', 1.5, 'm', 'meters', 'reason', 'Site was pumped'), "
                 "(3, 10, 'W10', 'water well', -106.0, 34.0, timestamp '2024-01-03', "
-                "  'level', 6.0, 'ft', 'reason', NULL), "
+                "  'level', 6.0, 'ft', 'feet', 'reason', NULL), "
                 "(4, 20, 'W20', 'water well', -107.0, 35.0, timestamp '2024-01-01', "
-                "  'level', 2.0, 'm', 'reason', 'Site was pumped')"
+                "  'level', 2.0, 'm', 'meters', 'reason', 'Site was pumped')"
                 ") AS v(id, thing_id, name, thing_type, longitude, latitude, datetime, "
-                "observation_parameter_name, observation_value, observation_unit, "
+                "observation_parameter_name, observation_value, "
+                "observation_unit_symbol, observation_unit_label, "
                 "qualifier_parameter_name, qualifier_value)"
             )
         )

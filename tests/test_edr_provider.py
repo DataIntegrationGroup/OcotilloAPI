@@ -12,7 +12,11 @@ import pytest
 import yaml
 from pygeoapi.provider.base import ProviderNoDataError
 
-from core.edr_provider import StationEDRProvider, categories_from_lexicon
+from core.edr_provider import (
+    NOT_REPORTED,
+    StationEDRProvider,
+    categories_from_lexicon,
+)
 from core.pygeoapi import (
     EDR_COLLECTIONS,
     EDR_PROVIDER_COLLECTION_KEYS,
@@ -106,7 +110,8 @@ def test_one_parameter_set_yields_a_range_per_distinct_name(edr_coverage_provide
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 1),
                 "observation_value": 42.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level below ground surface",
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -118,7 +123,8 @@ def test_one_parameter_set_yields_a_range_per_distinct_name(edr_coverage_provide
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 2),
                 "observation_value": 8000.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level way way way below ground surface",
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -150,7 +156,8 @@ def test_parameter_null_in_coverage_when_not_present(edr_coverage_provider):
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 1),
                 "observation_value": 42.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level below ground surface",
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -162,7 +169,8 @@ def test_parameter_null_in_coverage_when_not_present(edr_coverage_provider):
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 2),
                 "observation_value": 8000.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level way way way below ground surface",
                 "qualifier_value": "test way way way qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -200,7 +208,8 @@ def _reading(when: datetime, level: float, reason: str) -> dict:
         "datetime": when,
         "observation_parameter_name": LEVEL,
         "observation_value": level,
-        "observation_unit": "ft",
+        "observation_unit_symbol": "ft",
+        "observation_unit_label": "feet",
         "qualifier_parameter_name": REASON,
         "qualifier_value": reason,
     }
@@ -366,19 +375,11 @@ def test_long_rows_sharing_an_axis_value_are_not_duplicates(edr_coverage_provide
     its datetime; only a repeat of the same parameter is a duplicate.
     """
     when = datetime(2024, 1, 1)
-
-    def analyte(name, value):
-        return {
-            "thing_id": 1,
-            "longitude": -106.0,
-            "latitude": 34.0,
-            "datetime": when,
-            "parameter_name": name,
-            "value": value,
-            "unit": "mg/L",
-        }
-
-    rows = [analyte("Calcium", 12.0), analyte("Sodium", 30.0), analyte("Calcium", 99.0)]
+    rows = [
+        _analyte(when, "Calcium", 12.0, "mg/L"),
+        _analyte(when, "Sodium", 30.0, "mg/L"),
+        _analyte(when, "Calcium", 99.0, "mg/L"),
+    ]
 
     coverages = edr_coverage_provider("water_chemistry")._coverage_collection(rows)
 
@@ -547,11 +548,28 @@ def test_one_unloadable_edr_collection_does_not_hide_the_others(monkeypatch):
 
 
 def _discovering_provider(edr_coverage_provider, monkeypatch, collection_id, rows):
-    """A provider whose discovery query (get_fields) returns ``rows``."""
+    """A provider whose discovery query (get_fields) returns ``rows`` for its
+    measured parameters, and nothing for its qualifiers."""
     provider = edr_coverage_provider(collection_id)
     provider._fields = {}
-    monkeypatch.setattr(provider, "_fetch", lambda sql, params=None: rows)
+    monkeypatch.setattr(
+        provider,
+        "_fetch",
+        lambda sql, params=None: (
+            rows if "observation_parameter_name AS parameter_name" in sql else []
+        ),
+    )
     return provider
+
+
+def _unit_row(name, symbol, row_count, label=None):
+    """One row of get_fields' discovery query: a (parameter, unit) pair."""
+    return {
+        "parameter_name": name,
+        "unit_symbol": symbol,
+        "unit_label": label,
+        "row_count": row_count,
+    }
 
 
 def test_a_parameter_with_more_than_one_unit_keeps_its_most_common_unit(
@@ -566,9 +584,9 @@ def test_a_parameter_with_more_than_one_unit_keeps_its_most_common_unit(
         monkeypatch,
         "water_chemistry",
         [
-            {"parameter_name": "CF", "unit": "mS/cm", "row_count": 3},
-            {"parameter_name": "CF", "unit": "µS/cm", "row_count": 721},
-            {"parameter_name": "Calcium", "unit": "mg/L", "row_count": 50},
+            _unit_row("CF", "mS/cm", 3, "millisiemens per centimeter"),
+            _unit_row("CF", "µS/cm", 721, "microsiemens per centimeter"),
+            _unit_row("Calcium", "mg/L", 50, "milligrams per liter"),
         ],
     )
 
@@ -579,6 +597,11 @@ def test_a_parameter_with_more_than_one_unit_keeps_its_most_common_unit(
     assert fields["CF"]["x-ogc-unit"] == "µS/cm"
     assert fields["Calcium"]["x-ogc-unit"] == "mg/L"
     assert provider._kept_units == {"CF": "µS/cm"}
+    # the kept unit's label, not the skipped one's
+    assert provider._unit_labels == {
+        "CF": "microsiemens per centimeter",
+        "Calcium": "milligrams per liter",
+    }
     assert any(
         "'CF'" in r.getMessage() and "3 rows in 'mS/cm'" in r.getMessage()
         for r in caplog.records
@@ -590,18 +613,12 @@ def test_a_parameter_with_more_than_one_unit_keeps_its_most_common_unit(
     [
         # a tie goes to the first unit by name, the same on every request
         (
-            [
-                {"parameter_name": "NO2", "unit": "mg/L", "row_count": 5},
-                {"parameter_name": "NO2", "unit": "mg NO2/L", "row_count": 5},
-            ],
+            [_unit_row("NO2", "mg/L", 5), _unit_row("NO2", "mg NO2/L", 5)],
             "mg NO2/L",
         ),
         # a null unit is a unit like any other, and loses a tie
         (
-            [
-                {"parameter_name": "NO3", "unit": None, "row_count": 5},
-                {"parameter_name": "NO3", "unit": "mg/L", "row_count": 5},
-            ],
+            [_unit_row("NO3", None, 5), _unit_row("NO3", "mg/L", 5)],
             "mg/L",
         ),
     ],
@@ -625,12 +642,8 @@ def test_a_parameter_without_a_unit_column_is_published_without_a_unit(
     published as an `x-ogc-unit` of None.
     """
     rows = {
-        "observation_parameter_name": [
-            {"parameter_name": LEVEL, "unit": "ft", "row_count": 2},
-        ],
-        "qualifier_parameter_name": [
-            {"parameter_name": REASON, "unit": None, "row_count": 2},
-        ],
+        "observation_parameter_name": [_unit_row(LEVEL, "ft", 2, "feet")],
+        "qualifier_parameter_name": [_unit_row(REASON, None, 2)],
     }
     provider = edr_coverage_provider("manual_waterlevels")
     provider._fields = {}
@@ -654,17 +667,30 @@ def test_a_parameter_without_a_unit_column_is_published_without_a_unit(
     assert fields[LEVEL]["x-ogc-unit"] == "ft"
     assert "x-ogc-unit" not in fields[REASON]
     assert provider._kept_units == {}
+    assert provider._unit_labels == {LEVEL: "feet"}
 
 
-def _analyte(when, name, value, unit):
+# Unit labels as the ogc_water_chemistry view maps them.
+_UNIT_LABELS = {
+    "mg/L": "milligrams per liter",
+    "µS/cm": "microsiemens per centimeter",
+    "mS/cm": "millisiemens per centimeter",
+}
+
+
+def _analyte(when, name, value, unit, qualifier=None):
+    """One water_chemistry row: an analyte and its qualifier on the same row."""
     return {
         "thing_id": 1,
         "longitude": -106.0,
         "latitude": 34.0,
-        "datetime": when,
-        "parameter_name": name,
-        "value": value,
-        "unit": unit,
+        "collection_date": when,
+        "observation_parameter_name": name,
+        "observation_value": value,
+        "observation_units_symbol": unit,
+        "observation_units_label": _UNIT_LABELS.get(unit),
+        "observation_qualifier_name": f"{name} qualifier",
+        "observation_qualifier_value": qualifier,
     }
 
 
@@ -698,7 +724,8 @@ def test_an_off_unit_observation_takes_its_qualifier_with_it(
     provider = edr_coverage_provider("manual_waterlevels")
     provider._kept_units = {LEVEL: "ft"}
     in_meters = _reading(datetime(2024, 1, 1), 1.5, "Site was pumped")
-    in_meters["observation_unit"] = "m"
+    in_meters["observation_unit_symbol"] = "m"
+    in_meters["observation_unit_label"] = "meters"
 
     coverages = provider._coverage_collection(
         [in_meters, _reading(datetime(2024, 1, 2), 5.0, "Site was dry")]
@@ -736,7 +763,11 @@ def test_the_row_filter_skips_off_unit_rows(edr_coverage_provider):
 
     clauses, params = provider._filters()
 
-    assert clauses == [_KEPT_UNIT_CLAUSE.format(name="parameter_name", unit="unit")]
+    assert clauses == [
+        _KEPT_UNIT_CLAUSE.format(
+            name="observation_parameter_name", unit="observation_units_symbol"
+        )
+    ]
     assert params == [["CF", "NO3"], ["µS/cm", "mg/L"]]
 
 
@@ -750,7 +781,7 @@ def test_the_row_filter_drops_the_whole_row_in_a_wide_view(edr_coverage_provider
 
     assert clauses == [
         _KEPT_UNIT_CLAUSE.format(
-            name="observation_parameter_name", unit="observation_unit"
+            name="observation_parameter_name", unit="observation_unit_symbol"
         ),
         "(observation_parameter_name = ANY(%s) "
         "OR qualifier_parameter_name = ANY(%s))",
@@ -762,3 +793,171 @@ def test_without_parameter_name_or_kept_units_rows_are_not_filtered(
     edr_coverage_provider,
 ):
     assert edr_coverage_provider("water_chemistry")._filters() == ([], [])
+
+
+# ------------------------------------------------------------ unit labels
+
+
+def test_coverage_unit_has_symbol_and_label(edr_coverage_provider):
+    """The unit's symbol and label come from their own view columns."""
+    parameters = edr_coverage_provider("manual_waterlevels")._coverage_collection(
+        [_reading(datetime(2024, 1, 1), 42.0, "Site was dry")]
+    )["parameters"]
+
+    assert parameters[LEVEL]["unit"] == {"symbol": "ft", "label": {"en": "feet"}}
+    assert "unit" not in parameters[REASON]
+
+
+def test_a_null_unit_symbol_leaves_unit_out(edr_coverage_provider):
+    """A unitless ratio has no ``unit`` member: CoverageJSON allows leaving
+    it out but not ``"symbol": null``."""
+    parameters = edr_coverage_provider("water_chemistry")._coverage_collection(
+        [_analyte(datetime(2024, 1, 1), "Sr87:Sr86", 0.7091, None)]
+    )["parameters"]
+
+    assert "unit" not in parameters["Sr87:Sr86"]
+
+
+def test_a_unit_without_a_label_publishes_its_symbol(edr_coverage_provider):
+    row = _analyte(datetime(2024, 1, 1), "Calcium", 12.0, "mg/L")
+    row["observation_units_label"] = None
+
+    parameters = edr_coverage_provider("water_chemistry")._coverage_collection([row])[
+        "parameters"
+    ]
+
+    assert parameters["Calcium"]["unit"] == {"symbol": "mg/L"}
+
+
+def test_collection_page_unit_matches_the_coverage(edr_coverage_provider, monkeypatch):
+    """parameter_names publishes the unit as the coverages do: a plain
+    symbol string and the label, with no UCUM type claimed."""
+    provider = edr_coverage_provider("manual_waterlevels")
+    provider._unit_labels = {LEVEL: "feet"}
+    monkeypatch.setattr(
+        StationEDRProvider,
+        "fields",
+        property(
+            lambda self: {
+                LEVEL: {"type": "number", "x-ogc-unit": "ft"},
+                REASON: {"type": "string"},
+            }
+        ),
+    )
+
+    parameters = provider.get_parameters()
+
+    assert parameters[LEVEL]["unit"] == {"symbol": "ft", "label": {"en": "feet"}}
+    assert "unit" not in parameters[REASON]
+
+
+# ------------------------------------------------- not analyzed on this date
+
+_QUALIFIER_CATEGORIES = [
+    {"id": c, "label": {"en": c}}
+    for c in (
+        "Greater than the reported value",
+        "Non-detect, below the reporting limit",
+        NOT_REPORTED,
+    )
+]
+
+
+def _chemistry_provider(edr_coverage_provider, analytes):
+    """A water_chemistry provider whose qualifiers have the contract's
+    categories, as discovery would leave them."""
+    provider = edr_coverage_provider("water_chemistry")
+    provider._lexicon_categories = {
+        f"{name} qualifier": _QUALIFIER_CATEGORIES for name in analytes
+    }
+    return provider
+
+
+def test_an_analyte_with_no_reading_on_a_date_is_not_reported(edr_coverage_provider):
+    may, june = datetime(2024, 5, 1), datetime(2024, 6, 1)
+    provider = _chemistry_provider(edr_coverage_provider, ["Ca", "Mg"])
+
+    ranges = provider._coverage_collection(
+        [
+            _analyte(may, "Ca", 52.1, "mg/L"),
+            _analyte(may, "Mg", 10.3, "mg/L"),
+            _analyte(june, "Ca", 48.0, "mg/L"),
+        ]
+    )["coverages"][0]["ranges"]
+
+    assert ranges["Mg"]["values"] == [10.3, None]
+    assert ranges["Mg qualifier"]["values"] == [None, NOT_REPORTED]
+    # Ca was read on both dates; its unqualified readings stay null
+    assert ranges["Ca qualifier"]["values"] == [None, None]
+
+
+def test_a_null_reading_keeps_its_own_qualifier(edr_coverage_provider):
+    """A reading stored as null with a qualifier is a reading: its slot is
+    filled, so it is not overwritten with NOT_REPORTED."""
+    provider = _chemistry_provider(edr_coverage_provider, ["As"])
+
+    ranges = provider._coverage_collection(
+        [
+            _analyte(
+                datetime(2024, 5, 1),
+                "As",
+                None,
+                "mg/L",
+                "Non-detect, below the reporting limit",
+            )
+        ]
+    )["coverages"][0]["ranges"]
+
+    assert ranges["As"]["values"] == [None]
+    assert ranges["As qualifier"]["values"] == ["Non-detect, below the reporting limit"]
+
+
+def test_not_reported_is_decided_per_axis_value(edr_coverage_provider):
+    """Rows from two samples on one date share an axis value, so an analyte
+    read in either sample is reported on that date."""
+    when = datetime(2024, 5, 1)
+    provider = _chemistry_provider(edr_coverage_provider, ["Ca", "Mg"])
+
+    ranges = provider._coverage_collection(
+        [_analyte(when, "Ca", 52.1, "mg/L"), _analyte(when, "Mg", 10.3, "mg/L")]
+    )["coverages"][0]["ranges"]
+
+    assert ranges["Ca qualifier"]["values"] == [None]
+    assert ranges["Mg qualifier"]["values"] == [None]
+
+
+def test_unselected_analytes_are_not_filled(edr_coverage_provider):
+    """Only qualifiers in the response are filled: an analyte left out by
+    parameter-name gets no range at all."""
+    may, june = datetime(2024, 5, 1), datetime(2024, 6, 1)
+    provider = _chemistry_provider(edr_coverage_provider, ["Ca", "Mg"])
+
+    ranges = provider._coverage_collection(
+        [
+            _analyte(may, "Ca", 52.1, "mg/L"),
+            _analyte(may, "Mg", 10.3, "mg/L"),
+            _analyte(june, "Ca", 48.0, "mg/L"),
+        ],
+        select_properties=["Ca", "Ca qualifier"],
+    )["coverages"][0]["ranges"]
+
+    assert set(ranges) == {"Ca", "Ca qualifier"}
+
+
+def test_a_qualifier_without_the_category_is_never_filled(edr_coverage_provider):
+    """Water-level reasons do not include NOT_REPORTED, so a reason slot with
+    no reading stays null."""
+    provider = edr_coverage_provider("manual_waterlevels")
+    provider._lexicon_categories = {
+        REASON: [{"id": "Site was dry", "label": {"en": "Site was dry"}}]
+    }
+    other_level = "groundwater level way way way below ground surface"
+    second = _reading(datetime(2024, 1, 2), 8000.0, "Site was dry")
+    second["observation_parameter_name"] = other_level
+
+    ranges = provider._coverage_collection(
+        [_reading(datetime(2024, 1, 1), 42.0, "Site was dry"), second]
+    )["coverages"][0]["ranges"]
+
+    assert ranges[LEVEL]["values"] == [42.0, None]
+    assert NOT_REPORTED not in ranges[REASON]["values"]

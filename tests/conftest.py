@@ -1303,6 +1303,9 @@ def edr_coverage_provider():
         # parameter has categories; tests that need them set it by name, e.g.
         # provider._lexicon_categories = {"groundwater level reason": [...]}.
         provider._lexicon_categories = {}
+        # get_fields fills this with each parameter's published unit label;
+        # only get_parameters reads it.
+        provider._unit_labels = {}
         return provider
 
     return build
