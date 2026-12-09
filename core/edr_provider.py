@@ -45,6 +45,13 @@ per row::
                         terms are its allowed values (published as CoverageJSON
                         categories); None otherwise
 
+A categorical entry (one with a lexicon_category) qualifies the measured
+entry (one without) on the same row: the two parameters named on a row are a
+pair. Where a qualifier's categories include ``NOT_REPORTED``, the provider
+fills that qualifier at each axis value where its pair has no reading at all,
+leaving the paired value null (see ``_fill_not_reported``). Collections whose
+categories lack the term, such as manual_waterlevels, are never filled.
+
 so a view can carry several parameters on one row (wide), many parameters down
 one name column (long), or both. ``ogc_manual_waterlevels``, for example::
 
@@ -106,6 +113,12 @@ TEMPORAL_RS = {
 }
 
 _ENV_RE = re.compile(r"\$\{([^}]+)\}")
+
+# The qualifier published where a parameter has no reading at an axis value,
+# e.g. an analyte no sample was analyzed for on a date. A lexicon term (in
+# edr_water_chemistry_qualifiers); only qualifiers whose categories include it
+# are filled. See the water chemistry contract, "Not analyzed on this date".
+NOT_REPORTED = "Not analyzed on this date"
 
 
 def _expand_env(value):
@@ -719,6 +732,55 @@ class StationEDRProvider(BaseEDRProvider):
             unit["label"] = {"en": label}
         return unit
 
+    def _collect_not_reported_pairs(self, row, not_reported):
+        """Record, from one row, which parameter each fillable qualifier
+        qualifies.
+
+        The categorical entries (lexicon_category set) on a row qualify its
+        measured entry (no lexicon_category). A qualifier is fillable when its
+        categories include NOT_REPORTED. Read from every row, before the
+        duplicate check, so a pair is known even when the row is skipped.
+        """
+        measured = [
+            row[s["name_column"]]
+            for s in self.parameter_columns
+            if not s["lexicon_category"] and row[s["name_column"]] is not None
+        ]
+        if len(measured) != 1:
+            # nothing to qualify, or no way to tell which one is qualified
+            return
+        for parameter_column_set in self.parameter_columns:
+            if not parameter_column_set["lexicon_category"]:
+                continue
+            qualifier_name = row[parameter_column_set["name_column"]]
+            if qualifier_name is None or qualifier_name in not_reported:
+                continue
+            categories = self._lexicon_categories.get(qualifier_name, [])
+            if any(c["id"] == NOT_REPORTED for c in categories):
+                not_reported[qualifier_name] = measured[0]
+
+    @staticmethod
+    def _fill_not_reported(ranges, filled, not_reported):
+        """Fill each qualifier's slots with NOT_REPORTED where neither it nor
+        the parameter it qualifies has a reading.
+
+        Decided per axis value, not per row: two samples sharing a date share
+        one slot, so an analyte read by either is not "not reported".
+        ``filled`` is checked rather than the values, because a reading may
+        itself be null (a null value recorded with a '<' qualifier), and that
+        slot is reported. Only qualifiers in the response are filled, and only
+        on the response's axis, so ``?parameter-name=`` naming one analyte
+        gets no filled slots: its axis holds only that analyte's dates.
+        """
+        for qualifier_name, qualified_name in not_reported.items():
+            qualifier_range = ranges.get(qualifier_name)
+            if qualifier_range is None:
+                continue
+            for i in range(len(qualifier_range["values"])):
+                if (qualifier_name, i) in filled or (qualified_name, i) in filled:
+                    continue
+                qualifier_range["values"][i] = NOT_REPORTED
+
     def _publishes(self, row, parameter_column_set, selected_properties):
         """Whether ``row``'s parameter in ``parameter_column_set`` goes into
         the coverage: the row has one in that column, and the request did not
@@ -807,9 +869,13 @@ class StationEDRProvider(BaseEDRProvider):
 
             # filled is a set of (name, axis index value) tuples indicating which slots have been filled
             filled = set()
+            # qualifier name -> the name of the parameter it qualifies, for
+            # qualifiers that can read NOT_REPORTED
+            not_reported = {}
             for r in station_rows:
                 axis_value = r[self.independent_axis_column_name]
                 i = independent_axis_index[axis_value]
+                self._collect_not_reported_pairs(r, not_reported)
 
                 # this row's (parameter_column_set, name) pairs to publish. A
                 # None name leaves the slot None, keeping every range the same
@@ -848,6 +914,8 @@ class StationEDRProvider(BaseEDRProvider):
                         }
                     ranges[name]["values"][i] = r[parameter_column_set["value_column"]]
                     filled.add((name, i))
+
+            self._fill_not_reported(ranges, filled, not_reported)
 
             # transform the raw independent axis values for the coverage output (e.g., ISO formatted timestamps)
             coverages.append(
