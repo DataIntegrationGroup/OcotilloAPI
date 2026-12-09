@@ -84,7 +84,7 @@ Parameters on the same row share an axis index. Only a time axis
 import logging
 import os
 import re
-from datetime import datetime
+from datetime import datetime, date
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -166,13 +166,19 @@ class StationEDRProvider(BaseEDRProvider):
         self.station_properties = provider_def["station_properties"]
         self.independent_axis = provider_def["independent_axis"]["axis"]
         self.independent_axis_column_name = provider_def["independent_axis"]["column"]
+        self.independent_axis_type = provider_def["independent_axis"]["type"]
 
         # optional - .get defaults to None if not present
         self.instance_field = provider_def.get("instance_field")
 
         if self.independent_axis == "t":
             self.domain_type = "PointSeries"
-            self.independent_axis_transformer = datetime.isoformat
+
+            if self.independent_axis_type == "date":
+                self.independent_axis_transformer = date.isoformat
+            elif self.independent_axis_type == "datetime":
+                self.independent_axis_transformer = datetime.isoformat
+
             self.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
         else:
             # Only "t" (time) is currently supported as the independent axis.

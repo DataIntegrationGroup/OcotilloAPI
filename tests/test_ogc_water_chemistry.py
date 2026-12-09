@@ -36,7 +36,7 @@ For the views, the rules worth protecting are:
 
 import json
 import logging
-from datetime import datetime
+from datetime import date, datetime
 from functools import cache
 from importlib.util import find_spec
 from pathlib import Path
@@ -175,7 +175,7 @@ def make_sample(water_well_thing):
     sample_ids = []
 
     def _make(
-        collection_date: datetime | None = datetime(2024, 5, 1),
+        collection_date: date | None = datetime(2024, 5, 1),
         public_release: bool | None = True,
         thing_id: int | None = None,
     ) -> int:
@@ -249,7 +249,7 @@ def test_ogc_water_chemistry_public_view(water_well_thing, legacy_readings):
     assert row is not None
     assert row["thing_id"] == water_well_thing.id
     assert row["name"] == water_well_thing.name
-    assert row["collection_date"] == datetime(2024, 5, 1)
+    assert row["collection_date"] == date(2024, 5, 1)
     assert row["observation_parameter_name"] == "Ca"
     assert row["observation_value"] == 52.1
     assert row["longitude"] == pytest.approx(-107.949533)
@@ -591,6 +591,24 @@ def test_ogc_water_chemistry_rows_have_collection_date(make_sample):
         assert _row(view, view_id) is None
 
 
+@pytest.mark.parametrize("view", VIEWS)
+def test_collection_date_is_a_date(view, make_sample):
+    """The t axis is per date (see the contract's "Not analyzed on this
+    date"), so the view casts CollectionDate to a date, dropping any time
+    of day it carries. The collection's independent_axis type is "date" to
+    match, so the provider formats it with date.isoformat."""
+    sample_id = make_sample(collection_date=datetime(2024, 5, 1, 9, 30))
+    with session_ctx() as session:
+        view_id = _insert_reading(
+            session, "NMA_MajorChemistry", sample_id, "Ca", 52.1, "mg/L"
+        )
+
+    collected = _row(view, view_id)["collection_date"]
+    # datetime subclasses date, so check the exact type
+    assert type(collected) is date
+    assert collected == date(2024, 5, 1)
+
+
 @pytest.mark.parametrize(
     "units, symbol, label",
     [
@@ -799,8 +817,8 @@ MOUNTS = ("/ogcapi", "/ogcapi-internal")
 COLLECTION = "collections/water_chemistry"
 QUALIFIER_CATEGORIES = {NON_DETECT, GREATER_THAN, NOT_ANALYZED}
 
-FIRST_DATE = datetime(2024, 5, 1)
-SECOND_DATE = datetime(2024, 6, 1)
+FIRST_DATE = date(2024, 5, 1)
+SECOND_DATE = date(2024, 6, 1)
 
 
 @cache
@@ -848,10 +866,11 @@ def _only_coverage(data: dict, thing_id: int) -> dict:
     return coverages[0]
 
 
-def _t_values(coverage: dict) -> list[datetime]:
-    return [
-        datetime.fromisoformat(t) for t in coverage["domain"]["axes"]["t"]["values"]
-    ]
+def _t_values(coverage: dict) -> list[date]:
+    """The t axis as dates. date.fromisoformat rejects a string with a time
+    in it, so this also checks the axis is formatted as plain dates
+    (``2024-05-01``), as the collection's "date" axis type says."""
+    return [date.fromisoformat(t) for t in coverage["domain"]["axes"]["t"]["values"]]
 
 
 @pytest.fixture(scope="module")
@@ -1194,6 +1213,54 @@ def test_not_analyzed_is_decided_per_date_not_per_sample(
 
 
 @pytest.mark.parametrize("mount", MOUNTS)
+def test_samples_at_different_times_on_one_date_share_a_t_entry(
+    ogc_client, mount, water_well_thing, make_sample
+):
+    """CollectionDate keeps a time of day, but the axis is per date: a Ca
+    sample at 09:00 and a Mg sample at 10:00 on the same day share one t
+    entry, the date. Neither analyte is "Not analyzed on this date" at
+    the other's time, because both were analyzed that day."""
+    ca_sample = make_sample(collection_date=datetime(2024, 5, 1, 9, 0))
+    mg_sample = make_sample(collection_date=datetime(2024, 5, 1, 10, 0))
+    with session_ctx() as session:
+        _insert_reading(session, "NMA_MajorChemistry", ca_sample, "Ca", 52.1, "mg/L")
+        _insert_reading(session, "NMA_MajorChemistry", mg_sample, "Mg", 10.3, "mg/L")
+
+    coverage = _only_coverage(
+        _coverage_collection(ogc_client, mount, water_well_thing.id),
+        water_well_thing.id,
+    )
+    ranges = coverage["ranges"]
+
+    assert _t_values(coverage) == [date(2024, 5, 1)]
+    assert ranges["Ca"]["values"] == [52.1]
+    assert ranges["Ca qualifier"]["values"] == [None]
+    assert ranges["Mg"]["values"] == [10.3]
+    assert ranges["Mg qualifier"]["values"] == [None]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_datetime_filter_matches_a_sample_collected_later_that_day(
+    ogc_client, mount, water_well_thing, make_sample
+):
+    """``datetime=2024-05-01`` asks for that date. A sample collected at
+    14:30 that day is on that date's t entry, so the filter finds it."""
+    sample = make_sample(collection_date=datetime(2024, 5, 1, 14, 30))
+    with session_ctx() as session:
+        _insert_reading(session, "NMA_MajorChemistry", sample, "Ca", 52.1, "mg/L")
+
+    coverage = _only_coverage(
+        _coverage_collection(
+            ogc_client, mount, water_well_thing.id, datetime="2024-05-01"
+        ),
+        water_well_thing.id,
+    )
+
+    assert _t_values(coverage) == [date(2024, 5, 1)]
+    assert coverage["ranges"]["Ca"]["values"] == [52.1]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
 def test_single_requested_analyte_leaves_out_dates_it_was_not_analyzed(
     ogc_client, mount, water_well_thing, two_samples
 ):
@@ -1350,11 +1417,11 @@ def test_reading_in_a_minority_unit_is_skipped(
     """R13: Ca is published in its most common unit. The one sample that
     reported it in ug/L is left out -- value and qualifier both -- rather
     than published under mg/L."""
-    dates = [datetime(2024, month, 1) for month in (1, 2, 3, 4)]
+    dates = [date(2024, month, 1) for month in (1, 2, 3, 4)]
     with session_ctx() as session:
-        for date in dates[:3]:
+        for day in dates[:3]:
             _insert_reading(
-                session, "NMA_MajorChemistry", make_sample(date), "Ca", 50.0, "mg/L"
+                session, "NMA_MajorChemistry", make_sample(day), "Ca", 50.0, "mg/L"
             )
         _insert_reading(
             session, "NMA_MajorChemistry", make_sample(dates[3]), "Ca", 50000.0, "ug/L"

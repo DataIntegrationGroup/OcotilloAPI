@@ -33,19 +33,19 @@ def mixed_unit_provider():
             text(
                 f"CREATE TABLE {TABLE} AS SELECT * FROM (VALUES "
                 "(1, 10, 'W10', 'water well', -106.0, 34.0, "
-                "  timestamp '2024-01-01', 'NO3', 1.0, NULL::text, NULL::text, "
+                "  date '2024-01-01', 'NO3', 1.0, NULL::text, NULL::text, "
                 "  'NO3 qualifier', NULL::text), "
                 "(2, 10, 'W10', 'water well', -106.0, 34.0, "
-                "  timestamp '2024-01-02', 'NO3', 2.0, 'mg/L', "
+                "  date '2024-01-02', 'NO3', 2.0, 'mg/L', "
                 "  'milligrams per liter', 'NO3 qualifier', NULL), "
                 "(3, 20, 'W20', 'water well', -107.0, 35.0, "
-                "  timestamp '2024-01-01', 'NO3', 3.0, NULL, NULL, "
+                "  date '2024-01-01', 'NO3', 3.0, NULL, NULL, "
                 "  'NO3 qualifier', NULL), "
                 "(4, 20, 'W20', 'water well', -107.0, 35.0, "
-                "  timestamp '2024-01-02', 'NO3', 4.0, NULL, NULL, "
+                "  date '2024-01-02', 'NO3', 4.0, NULL, NULL, "
                 "  'NO3 qualifier', NULL), "
                 "(5, 30, 'W30', 'water well', -108.0, 36.0, "
-                "  timestamp '2024-01-01', 'NO3', 5.0, 'mg/L', "
+                "  date '2024-01-01', 'NO3', 5.0, 'mg/L', "
                 "  'milligrams per liter', 'NO3 qualifier', NULL)"
                 ") AS v(id, thing_id, name, thing_type, longitude, latitude, "
                 "collection_date, observation_parameter_name, observation_value, "
@@ -98,7 +98,7 @@ def test_coverage_skips_off_unit_rows(mixed_unit_provider):
     the axis at all, rather than appearing as a null."""
     coverage = mixed_unit_provider.locations(location_id=10)["coverages"][0]
 
-    assert coverage["domain"]["axes"]["t"]["values"] == ["2024-01-01T00:00:00"]
+    assert coverage["domain"]["axes"]["t"]["values"] == ["2024-01-01"]
     assert coverage["ranges"]["NO3"]["values"] == [1.0]
 
 

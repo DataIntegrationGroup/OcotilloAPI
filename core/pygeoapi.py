@@ -316,7 +316,7 @@ EDR_COLLECTIONS = [
             "geologic_formation",
             "alternate_ids",
         ],
-        "independent_axis": {"axis": "t", "column": "datetime"},
+        "independent_axis": {"axis": "t", "column": "datetime", "type": "datetime"},
         "instance_field": None,
     },
     {
@@ -369,7 +369,7 @@ EDR_COLLECTIONS = [
             "geologic_formation",
             "alternate_ids",
         ],
-        "independent_axis": {"axis": "t", "column": "collection_date"},
+        "independent_axis": {"axis": "t", "column": "collection_date", "type": "date"},
         "instance_field": None,
     },
 ]
