@@ -1305,6 +1305,43 @@ def test_several_requested_analytes_fill_each_others_gaps(
 
 
 @pytest.mark.parametrize("mount", MOUNTS)
+def test_requested_analyte_absent_from_the_interval_is_omitted(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """Mg was read only on the first date. Requesting Ca and Mg from the
+    second date onward returns Ca alone: Mg has no reading in the interval,
+    so it is omitted -- no range, no parameter -- rather than published as
+    nulls with "Not analyzed on this date"."""
+    data = _coverage_collection(
+        ogc_client,
+        mount,
+        water_well_thing.id,
+        datetime="2024-05-15/..",
+        **{"parameter-name": "Ca,Ca qualifier,Mg,Mg qualifier"},
+    )
+    coverage = _only_coverage(data, water_well_thing.id)
+
+    assert _t_values(coverage) == [SECOND_DATE]
+    assert set(data["parameters"]) == {"Ca", "Ca qualifier"}
+    assert set(coverage["ranges"]) == {"Ca", "Ca qualifier"}
+    assert coverage["ranges"]["Ca"]["values"] == [48.0]
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
+def test_no_requested_analyte_in_the_interval_is_no_content(
+    ogc_client, mount, water_well_thing, two_samples
+):
+    """If none of the requested analytes has a reading in the interval,
+    there is nothing to fill: the coverage query returns 204."""
+    response = ogc_client.get(
+        f"{mount}/{COLLECTION}/locations/{water_well_thing.id}",
+        params={"datetime": "2024-05-15/..", "parameter-name": "Mg,Mg qualifier"},
+    )
+
+    assert response.status_code == 204
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
 def test_every_null_value_has_a_qualifier(
     ogc_client, mount, water_well_thing, two_samples
 ):
