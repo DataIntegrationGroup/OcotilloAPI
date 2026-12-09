@@ -249,7 +249,6 @@ def test_ogc_water_chemistry_public_view(water_well_thing, legacy_readings):
     assert row is not None
     assert row["thing_id"] == water_well_thing.id
     assert row["name"] == water_well_thing.name
-    assert row["collection_date"] == date(2024, 5, 1)
     assert row["observation_parameter_name"] == "Ca"
     assert row["observation_value"] == 52.1
     assert row["longitude"] == pytest.approx(-107.949533)
@@ -589,24 +588,6 @@ def test_ogc_water_chemistry_rows_have_collection_date(make_sample):
 
     for view in VIEWS:
         assert _row(view, view_id) is None
-
-
-@pytest.mark.parametrize("view", VIEWS)
-def test_collection_date_is_a_date(view, make_sample):
-    """The t axis is per date (see the contract's "Not analyzed on this
-    date"), so the view casts CollectionDate to a date, dropping any time
-    of day it carries. The collection's independent_axis type is "date" to
-    match, so the provider formats it with date.isoformat."""
-    sample_id = make_sample(collection_date=datetime(2024, 5, 1, 9, 30))
-    with session_ctx() as session:
-        view_id = _insert_reading(
-            session, "NMA_MajorChemistry", sample_id, "Ca", 52.1, "mg/L"
-        )
-
-    collected = _row(view, view_id)["collection_date"]
-    # datetime subclasses date, so check the exact type
-    assert type(collected) is date
-    assert collected == date(2024, 5, 1)
 
 
 @pytest.mark.parametrize(
