@@ -122,7 +122,7 @@ def create_select_statement_for_union(
             CONCAT('{table_name}', '-', o.id)              AS id,
 
             -- independent axis
-            cast(csi."CollectionDate" AS date)                            AS collection_date,
+            CAST(csi."CollectionDate" AS date)                            AS collection_date,
 
             -- observation
             TRIM({analyte})                              AS observation_parameter_name,
