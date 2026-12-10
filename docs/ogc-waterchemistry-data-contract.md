@@ -3002,7 +3002,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "% diff",
+                "symbol": "%Diff",
                 "label": {
                     "en": "percent difference"
                 }

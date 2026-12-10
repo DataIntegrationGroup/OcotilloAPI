@@ -136,7 +136,7 @@ def create_select_statement_for_union(
                 ELSE {units}
             END                                            AS observation_units_symbol,
             CASE {units}
-                WHEN '% diff' THEN 'percent difference'
+                WHEN '%Diff' THEN 'percent difference'
                 WHEN '{MICRO_SIGN}S/cm' THEN 'microsiemens per centimeter'
                 WHEN '{GREEK_MU}S/cm' THEN 'microsiemens per centimeter'
                 WHEN '°C' THEN 'degrees Celsius'
