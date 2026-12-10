@@ -858,7 +858,7 @@ _QUALIFIER_CATEGORIES = [
     {"id": c, "label": {"en": c}}
     for c in (
         "Greater than the reported value",
-        "Non-detect, below the reporting limit",
+        "Non-detect, below the dection limit",
         NOT_REPORTED,
     )
 ]
@@ -904,13 +904,13 @@ def test_a_null_reading_keeps_its_own_qualifier(edr_coverage_provider):
                 "As",
                 None,
                 "mg/L",
-                "Non-detect, below the reporting limit",
+                "Non-detect, below the detection limit",
             )
         ]
     )["coverages"][0]["ranges"]
 
     assert ranges["As"]["values"] == [None]
-    assert ranges["As qualifier"]["values"] == ["Non-detect, below the reporting limit"]
+    assert ranges["As qualifier"]["values"] == ["Non-detect, below the detection limit"]
 
 
 def test_not_reported_is_decided_per_axis_value(edr_coverage_provider):

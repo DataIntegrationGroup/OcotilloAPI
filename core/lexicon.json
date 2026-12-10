@@ -8718,8 +8718,8 @@
       "categories": [
         "edr_water_chemistry_qualifiers"
       ],
-      "term": "Non-detect, below the reporting limit",
-      "definition": "Non-detect, below the reporting limit"
+      "term": "Non-detect, below the detection limit",
+      "definition": "Non-detect, below the detection limit"
     },
     {
       "categories": [
