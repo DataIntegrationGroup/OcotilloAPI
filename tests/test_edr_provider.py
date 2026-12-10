@@ -1013,3 +1013,78 @@ def test_every_edr_collection_declares_its_axis_type():
             "date",
             "datetime",
         }, collection["id"]
+
+
+# --------------------------------------------------------- unlabelled units
+
+
+def _unlabelled_unit_warnings(caplog) -> list[str]:
+    return [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "core.edr_provider" and "has no label of its own" in r.getMessage()
+    ]
+
+
+def test_an_unlabelled_unit_is_logged_once_naming_its_parameters(
+    edr_coverage_provider, monkeypatch, caplog
+):
+    """A symbol whose label is the symbol itself -- a spelling the view
+    passed through unmapped -- gets one warning listing every parameter
+    using it, not one per parameter."""
+    provider = _discovering_provider(
+        edr_coverage_provider,
+        monkeypatch,
+        "water_chemistry",
+        [
+            _unit_row("Calcium", "ppm", 5, "ppm"),
+            _unit_row("Sodium", "ppm", 3, "ppm"),
+            _unit_row("Magnesium", "mg/L", 9, "milligrams per liter"),
+        ],
+    )
+
+    with caplog.at_level(logging.WARNING, logger="core.edr_provider"):
+        provider.get_fields()
+
+    warnings = _unlabelled_unit_warnings(caplog)
+    assert len(warnings) == 1
+    assert "'ppm'" in warnings[0]
+    assert "'Calcium', 'Sodium'" in warnings[0]
+    assert "Magnesium" not in warnings[0]
+
+
+def test_null_units_are_not_logged_as_unlabelled(
+    edr_coverage_provider, monkeypatch, caplog
+):
+    """A qualifier has no unit columns, so discovery reads its symbol and
+    label as NULL; a unitless ratio has a null symbol too. Neither is an
+    unlabelled unit."""
+    rows = {
+        "observation_parameter_name": [
+            _unit_row("Sr87:Sr86", None, 4),
+            _unit_row("Calcium", "mg/L", 5, "milligrams per liter"),
+        ],
+        "observation_qualifier_name": [
+            _unit_row("Sr87:Sr86 qualifier", None, 4),
+            _unit_row("Calcium qualifier", None, 5),
+        ],
+    }
+    provider = edr_coverage_provider("water_chemistry")
+    provider._fields = {}
+    monkeypatch.setattr(
+        provider,
+        "_fetch",
+        lambda sql, params=None: next(
+            (v for k, v in rows.items() if f"{k} AS parameter_name" in sql), []
+        ),
+    )
+    monkeypatch.setattr(
+        provider,
+        "_create_lexicon_categories",
+        lambda category: [{"id": NOT_REPORTED, "label": {"en": NOT_REPORTED}}],
+    )
+
+    with caplog.at_level(logging.WARNING, logger="core.edr_provider"):
+        provider.get_fields()
+
+    assert _unlabelled_unit_warnings(caplog) == []

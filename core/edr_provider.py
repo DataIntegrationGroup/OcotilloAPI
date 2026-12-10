@@ -272,6 +272,9 @@ class StationEDRProvider(BaseEDRProvider):
         unit_counts = {}
         # parameter name -> {unit symbol: unit label}
         unit_labels = {}
+        # unit symbol -> names of the parameters using it, for symbols whose
+        # label is the symbol itself; logged once per symbol after discovery
+        unlabelled_units = {}
 
         # parameter name -> CoverageJSON categories
         lexicon_categories = {}
@@ -313,6 +316,14 @@ class StationEDRProvider(BaseEDRProvider):
             for row in rows:
                 parameter_name = row["parameter_name"]
                 unit_symbol = row["unit_symbol"]
+
+                # A label equal to its symbol usually means the view had no
+                # mapping for the spelling and passed it through. A null
+                # symbol (a qualifier, or a unitless ratio) has no unit to
+                # label, so it is not checked.
+                if unit_symbol is not None and unit_symbol == row["unit_label"]:
+                    unlabelled_units.setdefault(unit_symbol, set()).add(parameter_name)
+
                 counts = unit_counts.setdefault(parameter_name, {})
                 counts[unit_symbol] = counts.get(unit_symbol, 0) + row["row_count"]
                 # the view maps each symbol to one label; setdefault keeps the
@@ -343,6 +354,17 @@ class StationEDRProvider(BaseEDRProvider):
                         )
                     lexicon_categories[parameter_name] = categories
                     fields[parameter_name]["enum"] = [c["id"] for c in categories]
+
+        # One warning per unlabelled symbol, naming every parameter using it,
+        # rather than one per parameter: discovery runs on every request.
+        for unit_symbol, names in sorted(unlabelled_units.items()):
+            LOGGER.warning(
+                "%s: unit %r has no label of its own, likely a spelling the "
+                "view does not map; used by %s.",
+                self.table,
+                unit_symbol,
+                ", ".join(repr(name) for name in sorted(names)),
+            )
 
         # R13: a parameter is published in one unit. When its rows report more
         # than one, the most common unit is kept and rows in any other unit are
