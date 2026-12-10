@@ -158,7 +158,7 @@ def create_select_statement_for_union(
             CONCAT(TRIM({analyte}), ' qualifier')                AS observation_qualifier_name,
             CASE NULLIF(TRIM({qualifier}), '')
                 WHEN '>' THEN 'Greater than the reported value'
-                WHEN '<' THEN 'Non-detect, below the reporting limit'
+                WHEN '<' THEN 'Non-detect, below the detection limit'
                 ELSE NULLIF(TRIM({qualifier}), '')
             END                                            AS observation_qualifier_value,
 
