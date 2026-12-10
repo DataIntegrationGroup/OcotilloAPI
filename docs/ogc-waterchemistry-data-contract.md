@@ -120,9 +120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -170,9 +170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -220,9 +220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -270,9 +270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -320,9 +320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -370,9 +370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -420,9 +420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -470,9 +470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -520,9 +520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -570,9 +570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -620,9 +620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -670,9 +670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -720,9 +720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -770,9 +770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -820,9 +820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -870,9 +870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -920,9 +920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -970,9 +970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1020,9 +1020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1070,9 +1070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1120,9 +1120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1170,9 +1170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1220,9 +1220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1270,9 +1270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1320,9 +1320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1370,9 +1370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1420,9 +1420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1470,9 +1470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1520,9 +1520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1570,9 +1570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1620,9 +1620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1670,9 +1670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1720,9 +1720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1770,9 +1770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1820,9 +1820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1870,9 +1870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1920,9 +1920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -1970,9 +1970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2020,9 +2020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2070,9 +2070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2120,9 +2120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2170,9 +2170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2220,9 +2220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2270,9 +2270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2320,9 +2320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2370,9 +2370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2420,9 +2420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2470,9 +2470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2520,9 +2520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2570,9 +2570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2620,9 +2620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2670,9 +2670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2720,9 +2720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2770,9 +2770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2820,9 +2820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2870,9 +2870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2920,9 +2920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -2970,9 +2970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3020,9 +3020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3070,9 +3070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3120,9 +3120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3170,9 +3170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3220,9 +3220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3270,9 +3270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3320,9 +3320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3370,9 +3370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3420,9 +3420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3470,9 +3470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3520,9 +3520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3570,9 +3570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3620,9 +3620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3670,9 +3670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3720,9 +3720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3770,9 +3770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3820,9 +3820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3870,9 +3870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3920,9 +3920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -3970,9 +3970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4020,9 +4020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4070,9 +4070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4120,9 +4120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4170,9 +4170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4220,9 +4220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4270,9 +4270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4320,9 +4320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4370,9 +4370,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4420,9 +4420,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4470,9 +4470,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4520,9 +4520,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4570,9 +4570,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4620,9 +4620,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4670,9 +4670,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4720,9 +4720,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4770,9 +4770,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4820,9 +4820,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4870,9 +4870,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4920,9 +4920,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -4970,9 +4970,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5020,9 +5020,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5070,9 +5070,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5120,9 +5120,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5170,9 +5170,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5220,9 +5220,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5270,9 +5270,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5320,9 +5320,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5364,9 +5364,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5414,9 +5414,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5464,9 +5464,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5514,9 +5514,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5564,9 +5564,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5614,9 +5614,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5664,9 +5664,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5714,9 +5714,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5764,9 +5764,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5814,9 +5814,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5864,9 +5864,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5914,9 +5914,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -5964,9 +5964,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6014,9 +6014,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6064,9 +6064,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6114,9 +6114,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6164,9 +6164,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6214,9 +6214,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6264,9 +6264,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6314,9 +6314,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6364,9 +6364,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6414,9 +6414,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6464,9 +6464,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6514,9 +6514,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6564,9 +6564,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6614,9 +6614,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6664,9 +6664,9 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 },
                 "categories": [
                     {
-                        "id": "Non-detect, below the reporting limit",
+                        "id": "Non-detect, below the detection limit",
                         "label": {
-                            "en": "Non-detect, below the reporting limit"
+                            "en": "Non-detect, below the detection limit"
                         }
                     },
                     {
@@ -6840,7 +6840,7 @@ Responses:
   - Update `ogc_water_chemistry` and `ogc_internal_water_chemistry` views
   - Update the tests
 - If an analyte is not reported on a date because no one did an analysis for it, the analyte's observation will be `None` and its associated qualifier for that date will be `Not analyzed on this date`. See [Not analyzed on this date](#not-analyzed-on-this-date).
-- Update the lexicon to have all qualifier messages: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed on this date`
+- Update the lexicon to have all qualifier messages: `Non-detect, below the detection limit`, `Greater than the reported value`, `Not analyzed on this date`
 
 ### Not analyzed on this date
 
@@ -6885,9 +6885,9 @@ If a `413` error is encountered then WeaverAPI will need to add query parameters
   - **Original question**: Since we are naming the qualifier here `parameter qualifier` should we update the manual waterlevels view to rename `groundwater level reason` to `groundwater level below ground surface qualifier`?
 - **DECIDED**: Keep `ogc_water_chemistry` as the name and don't change `ogc_manual_waterlevels`.
   - **Original question**: Should the view be called `ogc_waterchemistry` or `ogc_water_chemistry`? Similarly, should the view for manual water levels be `ogc_manual_waterlevels` or `ogc_manual_water_levels`?
-- **DECIDED**: Use the following qualifier categories: `Non-detect, below the reporting limit`, `Greater than the reported value`, `Not analyzed on this date`.
+- **DECIDED**: Use the following qualifier categories: `Non-detect, below the detection limit`, `Greater than the reported value`, `Not analyzed on this date`.
   - **Original question**: Are the qualifier categories good? What does "greater than" mean? Is that also a Non-detect? It's a "Symbol" in `NMA_MinorandTraceChemistry`.
-- **DECIDED**: Use `Non-detect, below the reporting limit`.
+- **DECIDED**: Use `Non-detect, below the detection limit`.
   - **Original question**: Should `Non-detect. Less than the MDL or MRL.` remain the non-detect qualifier? It's unclear if it's less than MDL or MRL from the existing data, which is why I included both in the qualifier message.
 - What does the `M` "Symbol" mean? Also in `NMA_MinorandTraceChemistry`.
 - **DECIDED**: Include data from `NMA_Radionuclides` and `NMA_FieldParameters`.
@@ -6898,5 +6898,5 @@ If a `413` error is encountered then WeaverAPI will need to add query parameters
   - **Original question**: Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
 - **DECIDED**: The view should exclude `null` values without an associatead qualifier.
   - **Original question**: Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
-- **DECIDED**: Publish the value in the DB, assuming it's less than the reporting limit.
+- **DECIDED**: Publish the value in the DB, assuming it's less than the detection limit.
   - **Original question**: Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?

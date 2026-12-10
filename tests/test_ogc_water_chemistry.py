@@ -70,7 +70,7 @@ INTERNAL_VIEW = "ogc_internal_water_chemistry"
 VIEWS = (PUBLIC_VIEW, INTERNAL_VIEW)
 
 # The view's spellings, matching the contract's qualifier categories.
-NON_DETECT = "Non-detect, below the reporting limit"
+NON_DETECT = "Non-detect, below the detection limit"
 GREATER_THAN = "Greater than the reported value"
 # Filled in by the provider, never stored: the sample has no reading at all.
 NOT_ANALYZED = "Not analyzed on this date"
