@@ -557,6 +557,7 @@ def test_the_tail_of_a_split_reviewed_block_keeps_its_reviewer(published_well):
     head, _, tail = _blocks(thing_id)
     assert head.id == old_id
     assert tail.review_status == "approved"
+    assert tail.review_state == "approved"
     assert (tail.updated_by_id, tail.updated_by_name) == (
         head.updated_by_id,
         head.updated_by_name,

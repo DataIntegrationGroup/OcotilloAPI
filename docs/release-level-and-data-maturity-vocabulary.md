@@ -100,7 +100,7 @@ specifically so the two axes can't be set to contradict each other
 (`services/transducer_helper.py`). That derivation pattern is specific to
 transducer blocks, though — `Observation` has no equivalent block to derive
 from, so it would need `review_state` directly settable under the `update`
-capability instead. See open question 4 for which tables get `review_state`
+capability instead. See open question 5 for which tables get `review_state`
 at all, and why it's a separate mixin
 rather than part of `ReleaseMixin`.
 
@@ -111,30 +111,24 @@ rather than part of `ReleaseMixin`.
 | `draft` | `release_level` | `pending` |
 | `public` | `release_level` | `public` |
 | `private` | `release_level` | `private` |
-| `provisional` | `review_state` | `provisional` |
+| `provisional` | both axes | `release_level='pending'` (`NOT NULL`, same bucket as `draft`) **and** `review_state='provisional'`. Only occurs on `TransducerObservation`/`TransducerObservationBlock` — see open question 6. |
 | `published` | `review_state` | `unknown` |
 | `final` | `review_state` *(proposed)* | `approved` *(proposed)* |
-| `archived` | neither axis | not yet decided — likely a separate field, see open question 3 |
+| `archived` | neither axis | not yet decided — likely a separate field, see open question 4 |
 
 `public`/`private` are a straight rename, no decision needed. `draft`
 becomes `pending` (open question 1) — same underlying behavior, renamed
 value, which is still a real data migration for every existing `draft` row,
-not just a documentation change. `provisional` maps cleanly to
-`review_state`, same word either side, on the three tables that get a
-`review_state` column — and per open question 2's audit, no other table has
-any rows using `provisional`/`published`/`final` at all, so there is nothing
-left to decide for "any other table." `published` becomes `unknown`
+not just a documentation change. `published` becomes `unknown`
 (deliberately not the same word, since the legacy `published` and the old
 `review_state=published` proposal were two unrelated things that happened to
 share a name — `unknown` removes that collision). `final` is a reasonable
 guess on both axes, not a confirmed one, but moot in practice since no rows
-use it; `archived` is genuinely unresolved; `TransducerObservation`/
-`TransducerObservationBlock` rows where `release_status` itself is literally
-`provisional` are their own separate case, see open question 5.
+use it; `archived` is genuinely unresolved.
 
 ## Open questions
 
-**Blockers** — need team sign-off before BDMS-1382 begins:
+**Blockers** — need team sign-off before BDMS-1382/BDMS-1596 begins:
 
 1. **Resolved: `release_level`'s value set is `pending`/`private`/`public`.**
    `private`/`public` are a straight reuse of the live values; `draft` is
@@ -142,34 +136,48 @@ use it; `archived` is genuinely unresolved; `TransducerObservation`/
    visibility one. The ticket's richer
    `internal`/`restricted`/`embargoed` taxonomy was not adopted — no
    precedent for it exists anywhere in the codebase.
+2. **Valid `review_state` transitions are not yet defined.** BDMS-1596's
+   acceptance criteria calls for enforcing valid transitions, but no rule
+   exists yet. Cases needing a decision:
+   - `provisional → approved`: the normal "review completed" flow.
+   - `approved → provisional`: reopening something already approved (e.g.
+     an error is found) — allowed, and if so, does it need a reason?
+   - `unknown → provisional` or `unknown → approved`: a record whose
+     review history couldn't be determined is finally reviewed — which
+     landing state is correct?
+   - `provisional → unknown` or `approved → unknown`: does anything ever
+     move *into* `unknown`, or is it only ever set at ingest for records
+     that arrive with no review history?
+
+   Needs team input before the enforcement logic is built.
 
 **Future** — do not block this draft:
 
-2. **Resolved, via a row-level audit of live data:** `published`/`final`
+3. **Resolved, via a row-level audit of live data:** `published`/`final`
    have zero rows anywhere, and `provisional` as a `release_status` value
    exists only on `TransducerObservation`/`TransducerObservationBlock` —
    every other table has none. Nothing to decide except for those two
-   tables, promoted to their own question — see open question 5.
-3. **`archived` doesn't get a slot in either axis for now.** Nothing today
+   tables, promoted to their own question — see open question 6.
+4. **Resolved: `archived` doesn't get a slot in either axis for now.** Nothing today
    depends on it behaving differently from `pending`/`private`. If a real need
    for a distinct archived/retired state emerges later, it gets its own
    field then — not a value crammed into `release_level`, since an archived
    record can plausibly still be public (e.g. a retired monitoring well's
    historical readings), and squeezing it into a single-valued
    `release_level` would make "public" and "archived" mutually exclusive.
-4. **Resolved:** `review_state` gets its own mixin, not folded into
+5. **Resolved:** `review_state` gets its own mixin, not folded into
    `ReleaseMixin` — not every record has a review state. Starts on
    `Observation`, `TransducerObservation`, and `TransducerObservationBlock`
    only; see Section 3 for how each sets its value.
-5. **Assuming, not yet confirmed: the `TransducerObservation` (76,725
+6. **Resolved: the `TransducerObservation` (76,725
    rows) and `TransducerObservationBlock` (108 rows) rows with
    `release_status='provisional'` become `release_level='pending'`,**
    migrated in the same pass as every other table rather than held back
    separately. Based on the evidence so far (every one of these rows also
    has `data_maturity='provisional'`, never `approved`; `docs/
    hydrograph-correction-publish.md` describes "publishing as provisional"
-   as a deliberate operator choice distinct from `public`) — needs real
-   sign-off from the team.
+   as a deliberate operator choice distinct from `public`) — confirmed by
+   the team.
 
 ## References
 

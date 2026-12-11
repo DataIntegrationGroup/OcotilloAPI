@@ -105,6 +105,16 @@ class ReleaseMixin:
         return lexicon_term(default="pending", nullable=False, server_default="pending")
 
 
+class ReviewStateMixin:
+    """Mixin to add review state to a model."""
+
+    @declared_attr
+    def review_state(self):
+        return lexicon_term(
+            default="provisional", nullable=False, server_default="provisional"
+        )
+
+
 class AuditMixin:
     """Mixin to add standard audit columns to a model."""
 

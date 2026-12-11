@@ -23,7 +23,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import mapped_column, relationship, Mapped
 
-from db.base import Base, AutoBaseMixin, ReleaseMixin, lexicon_term
+from db.base import Base, AutoBaseMixin, ReleaseMixin, ReviewStateMixin, lexicon_term
 
 if TYPE_CHECKING:
     from db.sample import Sample
@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from db.parameter import Parameter
 
 
-class Observation(Base, AutoBaseMixin, ReleaseMixin):
+class Observation(Base, AutoBaseMixin, ReleaseMixin, ReviewStateMixin):
     __versioned__ = {}
 
     # NM_Aquifer fields for audits

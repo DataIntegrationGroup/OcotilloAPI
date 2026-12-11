@@ -267,13 +267,18 @@
     {
       "name": "release_level",
       "description": "Who may see a record: pending (no release decision made), private (explicitly withheld), or public (released)."
+    },
+    {
+      "name": "review_state",
+      "description": "How far a record has been reviewed: provisional (not yet reviewed), approved (reviewed and confirmed), or unknown (review history undocumented)."
     }
   ],
   "terms": [
     {
       "categories": [
         "review_status",
-        "data_maturity"
+        "data_maturity",
+        "review_state"
       ],
       "term": "approved",
       "definition": "approved"
@@ -1789,7 +1794,8 @@
     {
       "categories": [
         "release_status",
-        "data_maturity"
+        "data_maturity",
+        "review_state"
       ],
       "term": "provisional",
       "definition": "provisional version"
@@ -8702,6 +8708,13 @@
       ],
       "term": "pending",
       "definition": "Not yet released to any audience, because no release decision has been made yet."
+    },
+    {
+      "categories": [
+        "review_state"
+      ],
+      "term": "unknown",
+      "definition": "Review state cannot be determined because its review history is undocumented or its source QA/QC cannot be confirmed."
     }
   ]
 }
