@@ -267,6 +267,10 @@
     {
       "name": "release_level",
       "description": "Who may see a record: pending (no release decision made), private (explicitly withheld), or public (released)."
+    },
+    {
+      "name": "edr_water_chemistry_qualifiers",
+      "description": "Qualifiers used in EDR water chemistry collections"
     }
   ],
   "terms": [
@@ -8702,6 +8706,27 @@
       ],
       "term": "pending",
       "definition": "Not yet released to any audience, because no release decision has been made yet."
+    },
+    {
+      "categories": [
+        "edr_water_chemistry_qualifiers"
+      ],
+      "term": "Greater than the reported value",
+      "definition": "Greater than the reported value"
+    },
+    {
+      "categories": [
+        "edr_water_chemistry_qualifiers"
+      ],
+      "term": "Non-detect, below the detection limit",
+      "definition": "Non-detect, below the detection limit"
+    },
+    {
+      "categories": [
+        "edr_water_chemistry_qualifiers"
+      ],
+      "term": "Not analyzed on this date",
+      "definition": "Not analyzed on this date"
     }
   ]
 }
