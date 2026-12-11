@@ -271,13 +271,18 @@
     {
       "name": "edr_water_chemistry_qualifiers",
       "description": "Qualifiers used in EDR water chemistry collections"
+    },
+    {
+      "name": "review_state",
+      "description": "How far a record has been reviewed: provisional (not yet reviewed), approved (reviewed and confirmed), or unknown (review history undocumented)."
     }
   ],
   "terms": [
     {
       "categories": [
         "review_status",
-        "data_maturity"
+        "data_maturity",
+        "review_state"
       ],
       "term": "approved",
       "definition": "approved"
@@ -1793,7 +1798,8 @@
     {
       "categories": [
         "release_status",
-        "data_maturity"
+        "data_maturity",
+        "review_state"
       ],
       "term": "provisional",
       "definition": "provisional version"
@@ -8727,6 +8733,13 @@
       ],
       "term": "Not analyzed on this date",
       "definition": "Not analyzed on this date"
+    },
+    {
+      "categories": [
+        "review_state"
+      ],
+      "term": "unknown",
+      "definition": "Review state cannot be determined because its review history is undocumented or its source QA/QC cannot be confirmed."
     }
   ]
 }
