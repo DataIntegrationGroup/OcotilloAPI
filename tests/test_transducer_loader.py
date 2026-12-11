@@ -165,6 +165,47 @@ def test_a_correction_refreshes_maturity_too(loader_target):
         assert (row.value, row.data_maturity) == (99.0, "approved")
 
 
+def test_review_state_tracks_data_maturity_on_load(loader_target):
+    deployment_id, parameter_id = loader_target
+    with session_ctx() as session:
+        load_observations(
+            session,
+            _records(1),
+            deployment_id,
+            parameter_id,
+            "draft",
+            data_maturity="approved",
+        )
+        row = session.execute(
+            select(
+                TransducerObservation.data_maturity,
+                TransducerObservation.review_state,
+            ).where(TransducerObservation.deployment_id == deployment_id)
+        ).one()
+        assert row.data_maturity == row.review_state == "approved"
+
+
+def test_review_state_tracks_data_maturity_on_correction(loader_target):
+    deployment_id, parameter_id = loader_target
+    with session_ctx() as session:
+        load_observations(session, _records(1), deployment_id, parameter_id, "draft")
+        load_observations(
+            session,
+            _records(1, value=99.0),
+            deployment_id,
+            parameter_id,
+            "draft",
+            data_maturity="approved",
+        )
+        row = session.execute(
+            select(
+                TransducerObservation.data_maturity,
+                TransducerObservation.review_state,
+            ).where(TransducerObservation.deployment_id == deployment_id)
+        ).one()
+        assert row.data_maturity == row.review_state == "approved"
+
+
 def test_maturity_must_be_a_lexicon_term(loader_target):
     # The column is a foreign key onto lexicon_term, so a typo is rejected by
     # the database rather than stored and puzzled over later.

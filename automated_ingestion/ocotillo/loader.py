@@ -135,6 +135,7 @@ def load_observations(
                 "value": record.value,
                 "release_status": release_status,
                 "data_maturity": data_maturity,
+                "review_state": data_maturity,
             }
             for record in deduplicated.values()
         ]
@@ -154,6 +155,7 @@ def load_observations(
             "set_": {
                 "value": statement.excluded.value,
                 "data_maturity": statement.excluded.data_maturity,
+                "review_state": statement.excluded.review_state,
             },
         }
         if not overwrite_approved:
@@ -216,6 +218,7 @@ def ensure_block(
         thing_id=thing_id,
         parameter_id=parameter_id,
         review_status=review_status,
+        review_state="approved" if review_status == "approved" else "provisional",
         start_datetime=start,
         end_datetime=end,
         release_status=release_status,

@@ -232,10 +232,14 @@ def publish_transducer_block(
         session, deployment_id, payload.parameter_id, span_start, span_end
     )
 
+    review_status = _enum_value(payload.review_status)
+    data_maturity = _MATURITY_FOR_REVIEW_STATUS.get(review_status, _DEFAULT_MATURITY)
+
     block = TransducerObservationBlock(
         thing_id=payload.thing_id,
         parameter_id=payload.parameter_id,
-        review_status=_enum_value(payload.review_status),
+        review_status=review_status,
+        review_state=data_maturity,
         release_status=_enum_value(payload.release_status),
         start_datetime=span_start,
         end_datetime=span_end,
@@ -248,8 +252,6 @@ def publish_transducer_block(
     session.add(block)
     session.flush()
 
-    review_status = _enum_value(payload.review_status)
-    data_maturity = _MATURITY_FOR_REVIEW_STATUS.get(review_status, _DEFAULT_MATURITY)
     release_status = _enum_value(payload.release_status)
     created_by_id, created_by_name = _created_by(user)
 
@@ -261,6 +263,7 @@ def publish_transducer_block(
             "value": measurement.value,
             "note": measurement.note,
             "data_maturity": data_maturity,
+            "review_state": data_maturity,
             "release_status": release_status,
             "created_by_id": created_by_id,
             "created_by_name": created_by_name,
@@ -447,6 +450,7 @@ def _block_part(
         thing_id=block.thing_id,
         parameter_id=block.parameter_id,
         review_status=block.review_status,
+        review_state=block.review_state,
         release_status=block.release_status,
         start_datetime=start,
         end_datetime=end,
@@ -870,6 +874,7 @@ def review_transducer_block(
     updated_by_id, updated_by_name = _created_by(user)
 
     block.review_status = review_status
+    block.review_state = data_maturity
     if updated_by_id is not None or updated_by_name is not None:
         block.updated_by_id = updated_by_id
         block.updated_by_name = updated_by_name
@@ -877,7 +882,7 @@ def review_transducer_block(
     updated_observation_count = 0
     deployment_ids = _deployment_ids_for_thing(session, thing_id)
     if deployment_ids:
-        values = {"data_maturity": data_maturity}
+        values = {"data_maturity": data_maturity, "review_state": data_maturity}
         if updated_by_id is not None or updated_by_name is not None:
             values.update(updated_by_id=updated_by_id, updated_by_name=updated_by_name)
         result = session.execute(
