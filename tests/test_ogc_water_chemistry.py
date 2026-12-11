@@ -646,8 +646,8 @@ def test_observation_units_and_labels_correspond(
         )
 
     row = _row(INTERNAL_VIEW, view_id)
-    assert row["observation_units_symbol"] == symbol
-    assert row["observation_units_label"] == label
+    assert row["observation_unit_symbol"] == symbol
+    assert row["observation_unit_label"] == label
 
 
 def test_micro_sign_and_greek_mu_both_normalize(chemistry_sample):
@@ -673,8 +673,8 @@ def test_micro_sign_and_greek_mu_both_normalize(chemistry_sample):
 
     micro_row = _row(INTERNAL_VIEW, micro)
     mu_row = _row(INTERNAL_VIEW, mu)
-    assert micro_row["observation_units_symbol"] == mu_row["observation_units_symbol"]
-    assert micro_row["observation_units_label"] == mu_row["observation_units_label"]
+    assert micro_row["observation_unit_symbol"] == mu_row["observation_unit_symbol"]
+    assert micro_row["observation_unit_label"] == mu_row["observation_unit_label"]
 
 
 # ------------------------------------------------------------- station data

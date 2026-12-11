@@ -134,7 +134,7 @@ def create_select_statement_for_union(
                 WHEN 'pm' THEN 'per mil'
                 
                 ELSE {units}
-            END                                            AS observation_units_symbol,
+            END                                            AS observation_unit_symbol,
             CASE {units}
                 WHEN '%Diff' THEN 'percent difference'
                 WHEN '{MICRO_SIGN}S/cm' THEN 'microsiemens per centimeter'
@@ -152,7 +152,7 @@ def create_select_statement_for_union(
                 WHEN 'uS/cm' THEN 'microsiemens per centimeter'
                 WHEN 'yrs' THEN 'years'
                 ELSE {units}
-            END                                            AS observation_units_label,
+            END                                            AS observation_unit_label,
 
             -- observation qualifiers
             CONCAT(TRIM({analyte}), ' qualifier')                AS observation_qualifier_name,

@@ -3,7 +3,7 @@
 | **Item** | **Value** |
 | --- | --- |
 | Contract Version | 1.0.0 |
-| Status | Accepted |
+| Status | Draft |
 | Provider | OcotilloAPI |
 | Consumers | WeaverAPI, public users |
 | Standards | OGC API - EDR 1.1 (OGC 19-086r6), CoverageJSON (OGC 21-069r2), GeoJSON (RFC 7946) |
@@ -21,6 +21,8 @@ The data served by the `/water_chemistry` OGC EDR endpoints will consist of
 - Well information and water chemistry observations.
 - Public data for `/ogcapi/collections/water_chemistry/` endpoints. This is determined for an observation via the `thing` where it was measured; the observation is public is `thing.release_status == "public"` else it is private.
 - Both real and `null` values. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier.
+- Unmapped categorical qualifiers symbols are published as-is and are not included in the categories. A warning is logged in this situation.
+- Unit symbols with unmapped labels default the label to the symbol. A warning is logged in this situation. 
 
 ### Shape
 
@@ -6803,7 +6805,7 @@ Paths are relative to the base path, `/ogcapi/collections/water_chemistry`. Requ
 
 Parameter behaviour:
 
-- `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the reading timestamps.
+- `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the sample collection date.
 - `parameter-name`: comma-separated. `<analyte>` and `<analyte> qualifier` are separate parameters, so naming only one omits the other's range.
   - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`.
   - The `t` axis holds only the dates on which at least one requested analyte was analyzed. With one analyte requested, dates it was not analyzed on are left out entirely. With several requested, a date that has a reading for any of them appears, and each requested analyte that has readings at the well in the requested interval, but none on that date, gets a `null` value with the qualifier `Not analyzed on this date` (see [Not analyzed on this date](#not-analyzed-on-this-date)). A requested analyte with no reading at the well anywhere in the requested interval is omitted: it has no range, and no entry in `parameters` unless another well in the response has readings for it.
@@ -6863,8 +6865,8 @@ See [docs/edr-collections.md](edr-collections.md) for EDR and provider rules, su
 
 The following steps will be taken to integrate this collection with WeaverAPI. These steps can be used by other consumers, too. If other consumers need the information live they may want to follow other strategies than retrieving time series data one-well-at-a-time. That is, however, up to the different consumers:
 
-1. Query `/locations` to get a FeatureCollection of all locations that report manual groundwater levels
-2. Query `/locations/{locId}`, one at a time, to get the associated manual groundwater levels as a CoverageCollection.
+1. Query `/locations` to get a FeatureCollection of all locations that report all parameters. Use `?parameter-name=<analyte>,<analyte> qualifier` to restrict to a particular analyte and its qualifier.
+2. Query `/locations/{locId}`, one at a time, to get the associated analytes and their qualifiers as a CoverageCollection. Use `?parameter-name=<analyte>,<analyte> qualifier` to restrict to a particular analyte and its qualifier.
     - To conform with other FeatureCollections the `id` for every feature is an `int`, but to conform with [CoverageJSON standards](https://schemas.opengis.net/covjson/1.0/coveragejson.json) `locId` will need to be passed as a `str`. 
     - WeaverAPI is not concerned about timing it works on a schedule during off-hours (i.e. at night). The queries, data collection, and harmonization are no longer done live via the CLI.
 
