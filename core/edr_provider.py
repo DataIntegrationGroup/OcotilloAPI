@@ -58,7 +58,7 @@ one name column (long), or both. ``ogc_manual_waterlevels``, for example::
     observation_parameter_name  'groundwater level below ground surface'
     observation_value           value - COALESCE(measuring_point_height, 0)
     observation_unit_symbol     'ft'
-    observation_unit_label      'ft'
+    observation_unit_label      'feet'
     qualifier_parameter_name    'groundwater level reason'
     qualifier_value             groundwater_level_reason
     (no unit columns)
