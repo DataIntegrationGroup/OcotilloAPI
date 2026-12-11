@@ -3004,7 +3004,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
                 }
             },
             "unit": {
-                "symbol": "% diff",
+                "symbol": "%Diff",
                 "label": {
                     "en": "percent difference"
                 }
@@ -6780,7 +6780,7 @@ where
 | `coverages[].id` | `str` | Relates the coverage back to the feature's (well's) `id` where it is measured. Note that `id` is a `str` for coverages but an `int` for features |
 | `coverages[].domain.axes.x.values` | `list[float]` | Longitude of the well. There is only one item in the list. |
 | `coverages[].domain.axes.y.values` | `list[float]` | Latitude of the well. There is only one item in the list. |
-| `coverages[].domain.axes.t.values` | `list[str]` | ISO 8601 datetime strings for each element in each range |
+| `coverages[].domain.axes.t.values` | `list[str]` | ISO 8601 date strings for each element in each range |
 | `coverages[].ranges["<parameter>"].shape` | `list[int]` | `[n]`, where n is the number of observations in the coverage for a given parameter. Null values are counted. |
 | `coverages[].ranges["<parameter>"].values` | `list[float \| null]` | observations for a given parameter |
 | `coverages[].ranges["<parameter> qualifier"].shape` | `list[int]` | `[n]`, where n is the number of qualifiers in the coverage for a given parameter. Null values are counted. |
