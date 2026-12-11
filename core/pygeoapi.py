@@ -343,8 +343,8 @@ EDR_COLLECTIONS = [
         "parameter_columns": [
             {
                 "name_column": "observation_parameter_name",
-                "unit_symbol_column": "observation_units_symbol",
-                "unit_label_column": "observation_units_label",
+                "unit_symbol_column": "observation_unit_symbol",
+                "unit_label_column": "observation_unit_label",
                 "value_column": "observation_value",
                 "data_type": "float",
                 "lexicon_category": None,

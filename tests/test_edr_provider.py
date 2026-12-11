@@ -690,8 +690,8 @@ def _analyte(when, name, value, unit, qualifier=None):
         "collection_date": when,
         "observation_parameter_name": name,
         "observation_value": value,
-        "observation_units_symbol": unit,
-        "observation_units_label": _UNIT_LABELS.get(unit),
+        "observation_unit_symbol": unit,
+        "observation_unit_label": _UNIT_LABELS.get(unit),
         "observation_qualifier_name": f"{name} qualifier",
         "observation_qualifier_value": qualifier,
     }
@@ -766,7 +766,7 @@ def test_the_row_filter_skips_off_unit_rows(edr_coverage_provider):
 
     assert clauses == [
         _KEPT_UNIT_CLAUSE.format(
-            name="observation_parameter_name", unit="observation_units_symbol"
+            name="observation_parameter_name", unit="observation_unit_symbol"
         )
     ]
     assert params == [["CF", "NO3"], ["µS/cm", "mg/L"]]
@@ -821,7 +821,7 @@ def test_a_null_unit_symbol_leaves_unit_out(edr_coverage_provider):
 
 def test_a_unit_without_a_label_publishes_its_symbol(edr_coverage_provider):
     row = _analyte(date(2024, 1, 1), "Calcium", 12.0, "mg/L")
-    row["observation_units_label"] = None
+    row["observation_unit_label"] = None
 
     parameters = edr_coverage_provider("water_chemistry")._coverage_collection([row])[
         "parameters"

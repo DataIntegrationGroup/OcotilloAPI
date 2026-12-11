@@ -523,8 +523,8 @@ def test_edr_falls_back_for_an_undocumented_analyte(edr_coverage_provider):
                 "collection_date": datetime(2024, 1, 1),
                 "observation_parameter_name": "Some Unmapped Analyte",
                 "observation_value": 1.0,
-                "observation_units_symbol": "mg/L",
-                "observation_units_label": "milligrams per liter",
+                "observation_unit_symbol": "mg/L",
+                "observation_unit_label": "milligrams per liter",
                 "observation_qualifier_name": "Some Unmapped Analyte qualifier",
                 "observation_qualifier_value": None,
             }

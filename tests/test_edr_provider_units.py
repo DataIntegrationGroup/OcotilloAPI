@@ -49,7 +49,7 @@ def mixed_unit_provider():
                 "  'milligrams per liter', 'NO3 qualifier', NULL)"
                 ") AS v(id, thing_id, name, thing_type, longitude, latitude, "
                 "collection_date, observation_parameter_name, observation_value, "
-                "observation_units_symbol, observation_units_label, "
+                "observation_unit_symbol, observation_unit_label, "
                 "observation_qualifier_name, observation_qualifier_value)"
             )
         )
