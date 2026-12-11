@@ -13,6 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ===============================================================================
+from datetime import date, datetime
+
 from geoalchemy2 import WKBElement
 from geoalchemy2.shape import to_shape
 from pydantic import BaseModel, field_validator, model_validator
@@ -28,6 +30,19 @@ class ValidateGroup(BaseModel):
     description: str | None = None
     parent_group_id: int | None = None
     group_type: GroupType | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+
+    @field_validator("start_date", "end_date", mode="before")
+    @classmethod
+    def dates_without_times(cls, value):
+        if (
+            isinstance(value, datetime)
+            or (isinstance(value, str) and len(value) != 10)
+            or (value is not None and not isinstance(value, (str, date)))
+        ):
+            raise ValueError("Dates must be in YYYY-MM-DD format without a time")
+        return value
 
     @field_validator("project_area")
     def validate_area_is_wkt(cls, wkt):
@@ -46,6 +61,12 @@ class CreateGroup(BaseCreateModel, ValidateGroup):
 
     name: str
 
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date")
+        return self
+
 
 # -------- RESPONSE --------
 class GroupResponse(BaseResponseModel):
@@ -59,6 +80,8 @@ class GroupResponse(BaseResponseModel):
     project_area: str | None
     group_type: GroupType | None
     parent_group_id: int | None
+    start_date: date | None
+    end_date: date | None
     well_count: int = 0
 
     @model_validator(mode="before")

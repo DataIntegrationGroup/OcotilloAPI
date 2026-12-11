@@ -84,8 +84,99 @@ def test_add_group():
     assert data["description"] == payload["description"]
     assert data["project_area"] == payload["project_area"]
     assert data["group_type"] is None
+    assert data["start_date"] is None
+    assert data["end_date"] is None
 
     cleanup_post_test(Group, data["id"])
+
+
+def test_project_dates_create_retrieve_update_and_clear():
+    response = client.post(
+        "/group",
+        json={
+            "name": "Project Dates Test",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+        },
+    )
+    assert response.status_code == 201
+    group_id = response.json()["id"]
+    try:
+        assert response.json()["start_date"] == "2024-01-01"
+        assert response.json()["end_date"] == "2024-12-31"
+        detail = client.get(f"/group/{group_id}").json()
+        assert (detail["start_date"], detail["end_date"]) == (
+            "2024-01-01",
+            "2024-12-31",
+        )
+        items = client.get("/group", params={"size": 100}).json()["items"]
+        item = next(item for item in items if item["id"] == group_id)
+        assert (item["start_date"], item["end_date"]) == ("2024-01-01", "2024-12-31")
+
+        for payload in ({"start_date": "2025-01-01"}, {"end_date": "2023-12-31"}):
+            assert client.patch(f"/group/{group_id}", json=payload).status_code == 422
+        unchanged = client.get(f"/group/{group_id}").json()
+        assert (unchanged["start_date"], unchanged["end_date"]) == (
+            "2024-01-01",
+            "2024-12-31",
+        )
+        updated = client.patch(f"/group/{group_id}", json={"start_date": "2024-02-01"})
+        assert updated.status_code == 200
+        assert updated.json()["start_date"] == "2024-02-01"
+        assert updated.json()["end_date"] == "2024-12-31"
+        cleared = client.patch(f"/group/{group_id}", json={"end_date": None})
+        assert cleared.status_code == 200
+        assert cleared.json()["end_date"] is None
+        cleared = client.patch(f"/group/{group_id}", json={"start_date": None})
+        assert cleared.status_code == 200
+        assert cleared.json()["start_date"] is None
+    finally:
+        cleanup_post_test(Group, group_id)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"start_date": "2024-02-01", "end_date": "2024-01-01"},
+        {"start_date": "2024-01-01T00:00:00"},
+        {"end_date": "2024-01-01T00:00:00Z"},
+    ],
+)
+def test_project_dates_reject_invalid_input(payload):
+    assert (
+        client.post("/group", json={"name": "Invalid Dates", **payload}).status_code
+        == 422
+    )
+
+
+def test_existing_group_has_null_project_dates(group):
+    detail = client.get(f"/group/{group.id}").json()
+    assert detail["start_date"] is None
+    assert detail["end_date"] is None
+
+
+def test_project_dates_partial_update_checks_stored_values(monkeypatch):
+    from datetime import date
+    from types import SimpleNamespace
+
+    import api.group as group_api
+    from fastapi import HTTPException
+    from schemas.group import UpdateGroup
+
+    stored = SimpleNamespace(start_date=date(2024, 1, 1), end_date=date(2024, 12, 31))
+    monkeypatch.setattr(group_api, "simple_get_by_id", lambda *args: stored)
+    monkeypatch.setattr(group_api, "model_patcher", lambda *args, **kwargs: args[3])
+    for payload in ({"start_date": "2025-01-01"}, {"end_date": "2023-12-31"}):
+        with pytest.raises(HTTPException) as error:
+            group_api.update_group({}, 1, UpdateGroup(**payload), None)
+        assert error.value.status_code == 422
+    for payload in (
+        {"end_date": None},
+        {"start_date": None},
+        {"start_date": "2024-12-31"},
+    ):
+        result = group_api.update_group({}, 1, UpdateGroup(**payload), None)
+        assert result.model_dump(exclude_unset=True).keys() == payload.keys()
 
 
 def test_add_group_with_group_type():

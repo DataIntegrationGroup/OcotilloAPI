@@ -14,7 +14,7 @@
 # limitations under the License.
 # ===============================================================================
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from starlette.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
 
 from api.pagination import CustomPage
@@ -108,8 +108,23 @@ def update_group(
     Update a group by ID in the database.
     """
     fields = group_data.model_dump(exclude_unset=True)
-    if "name" in fields or "group_type" in fields:
+    if {"name", "group_type", "start_date", "end_date"} & fields.keys():
         group = simple_get_by_id(session, Group, group_id)
+    if "start_date" in fields or "end_date" in fields:
+        start_date = fields.get("start_date", group.start_date)
+        end_date = fields.get("end_date", group.end_date)
+        if start_date and end_date and end_date < start_date:
+            raise HTTPException(
+                status_code=422,
+                detail=[
+                    {
+                        "loc": ["body", "end_date"],
+                        "msg": "end_date must be on or after start_date",
+                        "type": "value_error",
+                    }
+                ],
+            )
+    if "name" in fields or "group_type" in fields:
         assert_group_name_type_available(
             session,
             fields.get("name", group.name),
