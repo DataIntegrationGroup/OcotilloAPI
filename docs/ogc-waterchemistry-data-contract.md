@@ -3,7 +3,7 @@
 | **Item** | **Value** |
 | --- | --- |
 | Contract Version | 1.0.0 |
-| Status | Accepted |
+| Status | Draft |
 | Provider | OcotilloAPI |
 | Consumers | WeaverAPI, public users |
 | Standards | OGC API - EDR 1.1 (OGC 19-086r6), CoverageJSON (OGC 21-069r2), GeoJSON (RFC 7946) |
@@ -6805,7 +6805,7 @@ Paths are relative to the base path, `/ogcapi/collections/water_chemistry`. Requ
 
 Parameter behaviour:
 
-- `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the reading timestamps.
+- `datetime`: an ISO 8601 instant or interval; `..` leaves an end open (e.g. `2020-01-01/..`). Applies to the sample collection date.
 - `parameter-name`: comma-separated. `<analyte>` and `<analyte> qualifier` are separate parameters, so naming only one omits the other's range.
   - Every reading carries the `<analyte> qualifier` parameter, even when no qualifier was recorded. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier. So `parameter-name=<analyte> qualifier` on its own matches every reading: `/locations` lists every well, not only wells with a recorded qualifier, and a well's qualifier range may be entirely `null`.
 - `bbox` is a comma-separated list of the following values: `minx`, `miny`, `maxx`, `maxy`. They are defined via longitude and latitude in WGS84 (EPSG:4326).
