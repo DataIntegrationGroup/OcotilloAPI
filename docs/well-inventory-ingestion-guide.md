@@ -2,22 +2,26 @@
 
 1. Open the `WellInventory_DataEntry` Google sheet: https://docs.google.com/spreadsheets/d/13_g0dSK4iHBAEGYYT5Af3mQbW0S0Sj_WAh0r1PxkMqk/edit?gid=98166971#gid=98166971
 2. Make sure you are on the first tab, `WellInventoryDataEntry_Current`
-3. In the Sheet toolbar, below the file name, click on `Well Inventory Validation`. This runs a baseline validation for the sheet.
+3. In the Sheet toolbar, below the file name, click on `Well Inventory Validation`, then `Validate Well Inventory Sheet`. This runs a baseline validation for the sheet.
 4. After it runs, click the `well_inventory_validation_results` tab to view validation issues.
 5. Attempt to resolve validation issues. If you need AMMP input, I typically leave a comment in the cell containing the well ID and tag whoever entered the data to review and resolve it. Right-click the cell and select Edit History to see who entered the data.
 6. You can still proceed with importing while you wait for AMMP. However, you will want to make sure you remove the rows with issues from your downloaded copy before ingesting (see Steps 7-8)
-7. Select File-->Download-->Comma Separated Values (csv) to download the data. Save it anywhere you can easily access it.
-8. If your .csv has rows with known validation issues, remove/delete them.
-9. Check your database connection. You will import into both staging and production. Connect to staging first.
-10. In CLI or terminal, run `oco well-inventory-csv <file>`, where where `<file>` is the path to your saved .csv
-	1. Example: `oco well-inventory-csv /Users/kelsey/Downloads/WellInventory_forupload_20261120.csv`
-11. It will take a few minutes to run. When the run is completed, you will see a summary of the imports
-	1. ![Import summary: 2 processed, 2 imported, 0 rows with issues](images/well-inventory-ingestion-summary.png)
-12. If you receive validation error messages, take a look at the Resolving Common Issues section. Resolve the errors and re-ingest.
-13. A successful ingestion returns the following message:
-	1. ![Import summary: SUCCESS, 2 processed, 2 imported, 0 rows with issues](images/well-inventory-ingestion-summary-success.png)
-14. Connect to production and re-run the ingestion.
-15. Go back to the data entry spreadsheet and move the ingested records from the `WellInventoryDataEntry_Current` tab into the `Uploaded (all records)` tab.
+7. Now download the sheet. Select File-->Download-->Comma Separated Values (csv) to download the data. Save it anywhere you can easily access it.
+8. If your downloaded .csv has rows with known validation issues, remove/delete them.
+9. Add database credentials to your .env file. You'll be running ingestion commands via the CLI or terminal. Because of this, you'll need to add staging and prod database credentials to your .env file. You can switch between staging and prod by commenting out or uncommenting the appropriate credentials block.
+   1. ![.env file with staging and prod database credentials](images/well-inventory-ingestion-env.png)
+10. Connect to the database(s) via the Google Cloud proxy.
+11. Connect to staging by uncommenting out the staging credential block in .env. Run `oco db-info` to double check your database connection. You will be ingesting into both staging and production, but will start with staging.
+12. In CLI or terminal, run `oco well-inventory-csv <file>`, where where `<file>` is the path to your saved .csv
+    1. Example: `oco well-inventory-csv /Users/kelsey/Downloads/WellInventory_forupload_20261120.csv`
+13. It will take a few minutes to run. When the run is completed, you will see a summary of the imports
+    1. ![Import summary: 2 processed, 2 imported, 0 rows with issues](images/well-inventory-ingestion-summary.png)
+14. If you receive validation error messages, take a look at the Resolving Common Issues section. Resolve the errors and re-ingest.
+15. A successful ingestion returns the following message:
+    1. ![Import summary: SUCCESS, 2 processed, 2 imported, 0 rows with issues](images/well-inventory-ingestion-summary-success.png)
+16. Connect to production and re-run the ingestion.
+17. Go back to the data entry spreadsheet and move the ingested records from the `WellInventoryDataEntry_Current` tab into the `Uploaded (all records)` tab. A good check here is to make sure the number of records moved over matches the number of successfully imported records from the import summary.
+18. Open the Ocotillo website (staging and prod) and check a few of the wells that were ingested to make sure they made it in.
 
 ### Resolving common issues
 
