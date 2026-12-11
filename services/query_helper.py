@@ -970,13 +970,16 @@ def _apply_json_filter_clause(
     if getattr(table, "__name__", None) == "Thing" and field == "groups":
         return _apply_thing_groups_filter(sql, table, operator, value)
 
-    try:
-        column = getattr(table, field)
-    except AttributeError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unknown filter field {field!r} for {table.__name__}",
-        ) from exc
+    if getattr(table, "__name__", None) == "Thing" and field == "site_name":
+        column = _thing_site_name_sort_scalar(table)
+    else:
+        try:
+            column = getattr(table, field)
+        except AttributeError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unknown filter field {field!r} for {table.__name__}",
+            ) from exc
 
     py_t = _python_type(column)
     is_string = py_t is str or isinstance(column.type, (String, Text))
