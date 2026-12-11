@@ -21,6 +21,8 @@ The data served by the `/water_chemistry` OGC EDR endpoints will consist of
 - Well information and water chemistry observations.
 - Public data for `/ogcapi/collections/water_chemistry/` endpoints. This is determined for an observation via the `thing` where it was measured; the observation is public is `thing.release_status == "public"` else it is private.
 - Both real and `null` values. An observation always has an associated qualifier, which may or may not be `null`. If an observation is `null` it must have a non-null qualifier.
+- Unmapped categorical qualifiers symbols are published as-is and are not included in the categories. A warning is logged in this situation.
+- Unit symbols with unmapped labels default the label to the symbol. A warning is logged in this situation. 
 
 ### Shape
 
