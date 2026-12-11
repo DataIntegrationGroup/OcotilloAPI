@@ -1391,7 +1391,7 @@ def _category_warnings(caplog) -> list[str]:
         for r in caplog.records
         if r.name == "core.edr_provider"
         and r.levelno == logging.WARNING
-        and "not one of its categories" in r.getMessage()
+        and "is not a term in lexicon category" in r.getMessage()
     ]
 
 
@@ -1401,7 +1401,8 @@ def test_qualifier_outside_its_categories_is_logged(
 ):
     """A legacy symbol the view passes through unmapped, such as ``M``, is
     not a lexicon term. It is still published as recorded, and the provider
-    logs a warning naming the parameter, date, well and value."""
+    logs one warning naming the view, parameter, value, lexicon category,
+    reading count and well."""
     with session_ctx() as session:
         _insert_reading(
             session,
@@ -1421,11 +1422,12 @@ def test_qualifier_outside_its_categories_is_logged(
 
     assert ranges["As qualifier"]["values"] == ["M"]
 
-    warnings = _category_warnings(caplog)
-    assert len(warnings) == 1
-    assert "'As qualifier'" in warnings[0]
-    assert f"station {water_well_thing.id}" in warnings[0]
-    assert "is 'M'" in warnings[0]
+    view = PUBLIC_VIEW if mount == "/ogcapi" else INTERNAL_VIEW
+    assert _category_warnings(caplog) == [
+        f"{view}: 'As qualifier' value 'M' is not a term in lexicon category "
+        "'edr_water_chemistry_qualifiers'; published as 'M' in 1 "
+        f"reading(s) in this request, at things with ids {water_well_thing.id}."
+    ]
 
 
 @pytest.mark.parametrize("mount", MOUNTS)

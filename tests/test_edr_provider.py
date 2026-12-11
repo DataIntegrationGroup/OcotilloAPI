@@ -964,6 +964,70 @@ def test_a_qualifier_without_the_category_is_never_filled(edr_coverage_provider)
     assert NOT_REPORTED not in ranges[REASON]["values"]
 
 
+def _uncategorized_warnings(caplog) -> list[str]:
+    return [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "core.edr_provider"
+        and r.levelno == logging.WARNING
+        and "is not a term in lexicon category" in r.getMessage()
+    ]
+
+
+def test_an_uncategorized_value_is_logged_once_per_request(
+    edr_coverage_provider, caplog
+):
+    """An unmapped legacy code on many readings logs one warning per
+    (parameter, value) with a reading count, not one per reading."""
+    provider = _chemistry_provider(edr_coverage_provider, ["As", "Pb"])
+    rows = [
+        _analyte(date(2024, 5, 1), "As", 0.001, "mg/L", "M"),
+        _analyte(date(2024, 6, 1), "As", 0.002, "mg/L", "M"),
+        _analyte(date(2024, 7, 1), "As", 0.003, "mg/L", "M"),
+        _analyte(date(2024, 7, 1), "Pb", 0.004, "mg/L", "M"),
+    ]
+    rows[1]["thing_id"] = 2
+
+    with caplog.at_level(logging.WARNING, logger="core.edr_provider"):
+        coverages = provider._coverage_collection(rows)["coverages"]
+
+    # still published as recorded
+    assert [c["ranges"]["As qualifier"]["values"] for c in coverages] == [
+        ["M", "M"],
+        ["M"],
+    ]
+
+    assert _uncategorized_warnings(caplog) == [
+        "ogc_water_chemistry: 'As qualifier' value 'M' is not a term in "
+        "lexicon category 'edr_water_chemistry_qualifiers'; published as "
+        "'M' in 3 reading(s) in this request, at things with ids 1, 2.",
+        "ogc_water_chemistry: 'Pb qualifier' value 'M' is not a term in "
+        "lexicon category 'edr_water_chemistry_qualifiers'; published as "
+        "'M' in 1 reading(s) in this request, at things with ids 1.",
+    ]
+
+
+def test_an_uncategorized_value_names_every_thing(edr_coverage_provider, caplog):
+    """Every thing carrying the value is named, uncapped and in numeric
+    order (10 after 9, not after 1), so the log shows where the data is."""
+    provider = _chemistry_provider(edr_coverage_provider, ["As"])
+    rows = []
+    for thing_id in range(1, 14):
+        row = _analyte(date(2024, 5, 1), "As", 0.001, "mg/L", "M")
+        row["thing_id"] = thing_id
+        rows.append(row)
+
+    with caplog.at_level(logging.WARNING, logger="core.edr_provider"):
+        provider._coverage_collection(rows)
+
+    assert _uncategorized_warnings(caplog) == [
+        "ogc_water_chemistry: 'As qualifier' value 'M' is not a term in "
+        "lexicon category 'edr_water_chemistry_qualifiers'; published as "
+        "'M' in 13 reading(s) in this request, at things with ids "
+        "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13."
+    ]
+
+
 # ------------------------------------------------------ independent axis type
 
 

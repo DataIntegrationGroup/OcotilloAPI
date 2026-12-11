@@ -889,6 +889,13 @@ class StationEDRProvider(BaseEDRProvider):
                     if unit is not None:
                         parameters[name]["unit"] = unit
 
+        # (parameter name, lexicon category, value) -> thing id -> readings,
+        # for categorical values outside their categories. Logged once per
+        # key after the loop: an unmapped legacy code (e.g. 'M') appears on
+        # many readings, and a warning per reading per request would drown
+        # out the rest.
+        uncategorized = {}
+
         # build the coverage for each station, one at a time
         coverages = []
         for thing_id, station_rows in stations.items():
@@ -964,7 +971,9 @@ class StationEDRProvider(BaseEDRProvider):
 
                     # this check is only for categorical parameters with defined categories
                     # which is why it checks that value is not None and categories is not None
-                    # because the value is a categorical qualifier
+                    # because the value is a categorical qualifier. The value is
+                    # still published as recorded; it is only counted for the
+                    # warning logged after the loop.
                     value = r[parameter_column_set["value_column"]]
                     allowed = category_ids.get(name)
                     if (
@@ -972,15 +981,9 @@ class StationEDRProvider(BaseEDRProvider):
                         and value is not None
                         and value not in allowed
                     ):
-                        LOGGER.warning(
-                            "%s: %r at %s=%s in station %s is %r, not one of its categories.",
-                            self.table,
-                            name,
-                            self.independent_axis_column_name,
-                            axis_value,
-                            thing_id,
-                            value,
-                        )
+                        key = (name, parameter_column_set["lexicon_category"], value)
+                        readings = uncategorized.setdefault(key, {})
+                        readings[thing_id] = readings.get(thing_id, 0) + 1
                     ranges[name]["values"][i] = value
                     filled.add((name, i))
 
@@ -1010,6 +1013,8 @@ class StationEDRProvider(BaseEDRProvider):
                 }
             )
 
+        self._log_uncategorized(uncategorized)
+
         return {
             "type": "CoverageCollection",
             "domainType": self.domain_type,
@@ -1018,6 +1023,32 @@ class StationEDRProvider(BaseEDRProvider):
         }
 
     # -------------------------------------------------------------- helpers
+    def _log_uncategorized(self, uncategorized):
+        """Log one warning per (parameter, value) that is not a term in the
+        parameter's lexicon category, instead of one warning per reading.
+
+        The warning names the lexicon category, says the value was still
+        published unchanged (as the value itself), and gives the total readings in this request (after its
+        bbox, datetime and parameter-name filters, not the database total)
+        and every thing id they came from, uncapped, so the log shows where
+        the uncategorized data resides."""
+        for (name, lexicon_category, value), readings in sorted(
+            uncategorized.items(), key=lambda item: (item[0][0], str(item[0][2]))
+        ):
+            thing_ids = ", ".join(str(s) for s in sorted(readings))
+            LOGGER.warning(
+                "%s: %r value %r is not a term in lexicon category %r; "
+                "published as %r in %d reading(s) in this request, "
+                "at things with ids %s.",
+                self.table,
+                name,
+                value,
+                lexicon_category,
+                value,
+                sum(readings.values()),
+                thing_ids,
+            )
+
     @staticmethod
     def _parse_interval(datetime_):
         """Split an EDR datetime parameter into (start, end); '..' = open."""
