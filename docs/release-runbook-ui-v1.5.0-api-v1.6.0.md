@@ -194,6 +194,8 @@ every numbered section.
 
 ### 2.1 Check your access
 
+The Database owner does the one-time setup in 2.8 first; 2.4 depends on it.
+
 - [ ] **GitHub**: you can merge PRs into `staging` and `production` in both
       `DataIntegrationGroup/OcotilloUI` and `DataIntegrationGroup/OcotilloAPI`.
 - [ ] **GitHub Actions**: you can run workflows manually in OcotilloAPI (the
@@ -206,16 +208,8 @@ every numbered section.
       gcloud app versions list --service=ocotillo     --project=waterdatainitiative-271000
       ```
 
-- [ ] **Database owner**: can connect to the production database
-      (`ocotillo` on the `dataservices` instance) both with `psql` and with
-      `oco`. Check the `oco` connection with:
-
-      ```bash
-      uv run oco db-info
-      ```
-
-      It must print `Database: ocotillo`. If it prints `ocotillo-staging` or a
-      local database, the `.env` is pointed at the wrong place.
+- [ ] **Database owner**: has done the one-time setup in 2.8 and
+      `uv run oco db-info` prints `Database: ocotillo`.
 
 ### 2.2 Write down what is serving now (your rollback targets)
 
@@ -257,50 +251,58 @@ If anything is **pending**, stop and tell the Database owner.
 ### 2.4 Pre-check production for the `release_level` revision (Database owner)
 
 This is read-only. It finds any row the `release_level` migration would refuse,
-which would fail the deploy at step 4.7.
+which would fail the deploy at step 4.7, and prints the sizes of the two
+biggest tables so you can judge the lock window in section 0.
 
-```sql
-DO $$
-DECLARE t text; r record;
-BEGIN
-  FOREACH t IN ARRAY ARRAY[
-    'address','analysis_method','aquifer_system','aquifer_type','asset',
-    'contact','data_provenance','deployment','email','field_activity',
-    'field_event','field_event_participant','geologic_formation','group',
-    'location','measuring_point_history','monitoring_frequency_history',
-    'notes','observation','parameter','permission_history','phone',
-    'regulatory_limit','sample','sensor','status_history',
-    'thing_geologic_formation_association','thing',
-    'thing_aquifer_association','thing_id_link','transducer_observation',
-    'transducer_observation_block','well_casing_material','well_purpose',
-    'well_screen']
-  LOOP
-    FOR r IN EXECUTE format(
-      'SELECT release_status, count(*) AS n FROM %I
-        WHERE release_status IS NULL
-           OR release_status NOT IN (''public'',''private'',''draft'',''provisional'')
-        GROUP BY 1', t)
-    LOOP
-      RAISE NOTICE '%: release_status=% rows=%', t, r.release_status, r.n;
-    END LOOP;
-  END LOOP;
-END $$;
+From the production shell set up in 2.8, at the repository root:
+
+```bash
+uv run python - <<'PY'
+from sqlalchemy import text
+from db.engine import session_ctx
+
+# Every table 73d27e78571a adds release_level to, by its name on production
+# today (stratigraphic_interval is still thing_geologic_formation_association).
+TABLES = [
+    "address", "analysis_method", "aquifer_system", "aquifer_type", "asset",
+    "contact", "data_provenance", "deployment", "email", "field_activity",
+    "field_event", "field_event_participant", "geologic_formation", "group",
+    "location", "measuring_point_history", "monitoring_frequency_history",
+    "notes", "observation", "parameter", "permission_history", "phone",
+    "regulatory_limit", "sample", "sensor", "status_history",
+    "thing_geologic_formation_association", "thing",
+    "thing_aquifer_association", "thing_id_link", "transducer_observation",
+    "transducer_observation_block", "well_casing_material", "well_purpose",
+    "well_screen",
+]
+with session_ctx() as s:
+    print("database:", s.execute(text("SELECT current_database()")).scalar())
+    bad = 0
+    for t in TABLES:
+        for status, n in s.execute(text(
+            f'SELECT release_status, count(*) FROM "{t}" '
+            "WHERE release_status IS NULL OR release_status NOT IN "
+            "('public', 'private', 'draft', 'provisional') GROUP BY 1"
+        )).all():
+            print(f"BLOCKER {t}: release_status={status!r} rows={n}")
+            bad += 1
+    for name, rows in s.execute(text(
+        "SELECT relname, n_live_tup FROM pg_stat_user_tables "
+        "WHERE relname IN ('observation', 'transducer_observation') ORDER BY 1"
+    )).all():
+        print(f"size {name}: {rows}")
+    print("OK: no blockers" if bad == 0 else f"{bad} blocker(s): no-go")
+PY
 ```
 
-**Expected: no `NOTICE` lines.** Any line is a no-go for the release as
-planned. Post it in the channel; the fix is a decision (correct the rows, or
-extend the migration), not something to do on release day.
+**Expected: `database: ocotillo` and `OK: no blockers`.** Any `BLOCKER` line
+is a no-go for the release as planned. Post it in the channel; the fix is a
+decision (correct the rows, or extend the migration), not something to do on
+release day.
 
-Also post the sizes of the two biggest tables, so the team can compare with
-staging and judge the lock window in section 0:
-
-```sql
-SELECT relname, n_live_tup FROM pg_stat_user_tables
- WHERE relname IN ('observation', 'transducer_observation') ORDER BY 1;
-```
-
-Run the same query against `ocotillo-staging`. If production is much larger
-than staging, widen the maintenance window in 2.5.
+Run it again with the staging settings (`CLOUD_SQL_DATABASE=ocotillo-staging`)
+to get staging's table sizes. If production is much larger than staging, widen
+the maintenance window in 2.5.
 
 ### 2.5 Announce the freeze and the maintenance
 
@@ -344,6 +346,70 @@ In Dagster+ **prod**, open the `ocotillo-automated-ingestion` code location
 and check that `san_acacia_weekly_schedule` (Mondays 05:00) is **stopped**, or
 that the release does not span its next tick. Its default is stopped. See 4.2
 for why.
+
+### 2.8 Set up a production shell (Database owner, one time)
+
+Sections 2.4, 5, 6.1 and 9 run `oco`, `alembic` and Python against the
+production database from your machine. They connect the way the deploy does,
+through the Cloud SQL Python Connector, so no proxy or IP allowlist is needed.
+
+1. Clone and install, with every dependency group (`oco`'s data-migration
+   commands need the `cli` group):
+
+   ```bash
+   git clone https://github.com/DataIntegrationGroup/OcotilloAPI.git
+   cd OcotilloAPI
+   uv sync --locked --all-extras --dev --group cli --group ingestion
+   ```
+
+2. Give the connector your Google identity:
+
+   ```bash
+   gcloud auth application-default login
+   ```
+
+3. Set the connection in your shell, **not** in `.env`. Exported variables win
+   over `.env` (`load_dotenv` does not override them), so your local
+   development settings stay untouched and closing the shell disconnects you.
+   Ask the Deployer for the instance connection name (`project:region:instance`;
+   it is the `CLOUD_SQL_INSTANCE_NAME` secret of the `production` environment).
+
+   ```bash
+   export DB_DRIVER=cloudsql
+   export CLOUD_SQL_INSTANCE_NAME='<project:region:instance>'
+   export CLOUD_SQL_DATABASE=ocotillo
+   export CLOUD_SQL_USER='<your IAM database user>'
+   export CLOUD_SQL_IAM_AUTH=true
+   ```
+
+4. Check where you are connected. Do this at the start of every session in
+   this runbook:
+
+   ```bash
+   uv run oco db-info
+   ```
+
+   It must print `Database: ocotillo`. If it prints `ocotillo-staging` or a
+   local database, stop.
+
+5. Check your database user can do what the runbook asks of it. Section 5 and
+   the dry run only insert and read, but the rollback in section 9 runs
+   `alembic downgrade`, which needs to own the tables. If the second line
+   below prints `False`, the downgrade has to run as the deploy's database
+   user instead; agree with the Deployer **now** how that would be done.
+
+   ```bash
+   uv run python - <<'PY'
+   from sqlalchemy import text
+   from db.engine import session_ctx
+   with session_ctx() as s:
+       print(s.execute(text("SELECT current_user")).scalar())
+       print(s.execute(text(
+           "SELECT pg_has_role(current_user, tableowner, 'MEMBER') "
+           "FROM pg_tables WHERE tablename = 'thing'"
+       )).scalar())
+   PY
+   ```
 
 ---
 
@@ -557,8 +623,8 @@ The API validates request bodies against `lexicon.json` but the database
 enforces foreign keys against `lexicon_term`. Until this runs, a contact or
 import naming either organization passes validation and then fails on insert.
 
-From an OcotilloAPI checkout of the `v1.6.0` tag, with `.env` pointed at
-production:
+In the production shell from 2.8, switch the checkout to the release tag
+first, so the seed reads the released `lexicon.json`:
 
 ```bash
 git fetch --tags && git checkout --detach v1.6.0
@@ -574,13 +640,20 @@ definition and never deletes anything, so re-running it is harmless.
 
 Verify:
 
-```sql
-SELECT term FROM lexicon_term
- WHERE term IN ('Anthony Water & Sanitation District', 'Bramasole Farm',
-                'Reported unit is not a length unit');
+```bash
+uv run python - <<'PY'
+from sqlalchemy import text
+from db.engine import session_ctx
+with session_ctx() as s:
+    print(s.execute(text(
+        "SELECT term FROM lexicon_term WHERE term IN ("
+        "'Anthony Water & Sanitation District', 'Bramasole Farm', "
+        "'Reported unit is not a length unit')"
+    )).scalars().all())
+PY
 ```
 
-Expect three rows.
+Expect all three terms in the list.
 
 ---
 
@@ -600,7 +673,8 @@ contradicts the run log, and it must not run again without the Database owner.
 ### 6.1 Dry run (Database owner)
 
 ```bash
-# same checkout and .env as section 5
+# same production shell and v1.6.0 checkout as section 5
+uv run oco db-info              # Database: ocotillo
 uv run oco data-migrations run 20261105_0001_backfill_stratigraphic_intervals --dry-run
 ```
 
@@ -636,14 +710,23 @@ fails, do not re-run it; post the log and stop.
 ### 6.4 Verify
 
 1. `status` again: the id is now **applied**.
-2. Spot-check `NGWMN_Lithology` for a well past the first 1,000 by PointID,
-   which had no intervals before:
+2. Check that `NGWMN_Lithology` grew. Run this **before 6.3** too, so you
+   have the "before" numbers:
 
-   ```sql
-   SELECT count(*), count("Lithology") FROM "NGWMN_Lithology";
+   ```bash
+   uv run python - <<'PY'
+   from sqlalchemy import text
+   from db.engine import session_ctx
+   with session_ctx() as s:
+       print(s.execute(text(
+           'SELECT count(*), count("Lithology"), '
+           'count(DISTINCT "PointID") FROM "NGWMN_Lithology"'
+       )).one())
+   PY
    ```
 
-   Both counts should be well above their pre-release values.
+   All three numbers should rise sharply after the run. On staging the
+   intervals went from 993 to about 4,265.
 
 Post "6 done". Imports can resume (2.5, point 2).
 
@@ -746,9 +829,12 @@ schema first, from a `v1.6.0` checkout (the downgrade scripts exist only
 there), and the release driver switches traffic straight after:
 
 ```bash
-# Database owner, .env pointed at production
+# Database owner, production shell from 2.8, v1.6.0 checkout,
+# as a user that owns the tables (2.8 step 5)
 uv run oco db-info                       # Database: ocotillo
+uv run alembic current                   # 21069ed8c72c (head)
 uv run alembic downgrade a3b4c5d6e7f8
+uv run alembic current                   # a3b4c5d6e7f8
 ```
 
 ```bash
@@ -814,7 +900,7 @@ depend on the API version.
 |---|---|---|---|
 | 2.2 API serving version | | | |
 | 2.2 UI serving version | | | |
-| 2.4 Pre-check (no NOTICE lines) | | | |
+| 2.4 Pre-check (`OK: no blockers`) | | | |
 | 2.4 Row counts prod / staging | | | |
 | 3.1 UI bump PR merged | | | |
 | 3.3 Staging smoke test | | | |
