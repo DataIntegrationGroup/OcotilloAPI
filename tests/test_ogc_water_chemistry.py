@@ -1643,7 +1643,8 @@ def test_contract_names_a_qualifier_for_every_analyte():
 
 
 # ---------------------------------------------------------------- migration
-PREVIOUS_REVISION = "469c72f7c334"
+PREVIOUS_REVISION = "21069ed8c72c"
+THIS_REVISION = "04d4b3a71a68"
 
 
 def _relkinds() -> dict[str, str]:
@@ -1661,7 +1662,8 @@ def _relkinds() -> dict[str, str]:
 
 
 def test_migration_round_trip(water_well_thing, legacy_readings):
-    """Downgrading restores 469c72f7c334's materialized views; upgrading again
+    """Downgrading to the parent revision restores 469c72f7c334's
+    materialized views; upgrading again
     replaces them with plain views carrying the same readings.
 
     Guards the drop order in both directions: DROP VIEW fails on a

@@ -1284,6 +1284,60 @@ def test_get_water_wells_sort_site_name_asc(water_well_thing):
     assert response.status_code == 200
 
 
+def test_get_water_wells_filter_site_name(water_well_thing):
+    with session_ctx() as session:
+        links = [
+            ThingIdLink(
+                thing_id=water_well_thing.id,
+                relation="same_as",
+                alternate_id=name,
+                alternate_organization=org,
+                release_status="private",
+            )
+            for name, org in [
+                ("Greene Unique Well", "NMBGMR"),
+                ("Second Unique Well", "NMBGMR"),
+                ("Other Unique Well", "USGS"),
+            ]
+        ]
+        session.add_all(links)
+        session.commit()
+        link_ids = [link.id for link in links]
+
+    try:
+        for value, expected in [
+            ("gReEnE UnIqUe", True),
+            ("Second Unique", False),
+            ("Other Unique", False),
+            ("NoSuchUniqueSiteName", False),
+        ]:
+            filters = [
+                json.dumps(
+                    {"field": "site_name", "operator": "contains", "value": value}
+                ),
+                json.dumps(
+                    {"field": "id", "operator": "eq", "value": water_well_thing.id}
+                ),
+            ]
+            response = client.get(
+                "/thing/water-well",
+                params=[("filter", f) for f in filters] + [("page", 1), ("size", 1)],
+            )
+            assert response.status_code == 200
+            data = response.json()
+            assert data["total"] == int(expected)
+            assert [item["id"] for item in data["items"]] == (
+                [water_well_thing.id] if expected else []
+            )
+    finally:
+        with session_ctx() as session:
+            for link_id in link_ids:
+                link = session.get(ThingIdLink, link_id)
+                if link is not None:
+                    session.delete(link)
+            session.commit()
+
+
 def test_get_water_wells_sort_contacts_asc(water_well_thing, contact):
     response = client.get(
         "/thing/water-well",
