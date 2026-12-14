@@ -105,7 +105,7 @@ def upgrade() -> None:
         connection.execute(
             sa.text(
                 f'UPDATE "{table}" SET review_state = :review_state '
-                f"WHERE data_maturity IS NULL"
+                f"WHERE data_maturity IS NULL OR data_maturity = 'provisional'"
             ),
             {"review_state": "provisional"},
         )
