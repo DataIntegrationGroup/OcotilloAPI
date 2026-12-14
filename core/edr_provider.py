@@ -35,29 +35,45 @@ Parameters are not fixed columns. Each entry in the collection's
 ``parameter_columns`` names a group of columns that carries one parameter value
 per row::
 
-    name_column       the parameter's name, read from the data (SELECT DISTINCT)
-    value_column      its value, of the entry's data_type (float/integer/string)
-    unit_column       its unit, or None for a parameter without one
-    lexicon_category  for a categorical parameter, the lexicon category whose
-                      terms are its allowed values (published as CoverageJSON
-                      categories); None otherwise
+    name_column         the parameter's name, read from the data (SELECT DISTINCT)
+    value_column        its value, of the entry's data_type (float/integer/string)
+    unit_symbol_column  its unit symbol (e.g. 'mg/L'), or None for a parameter
+                        without one
+    unit_label_column   its unit's spelled-out label (e.g. 'milligrams per
+                        liter'), or None for a parameter without one
+    lexicon_category    for a categorical parameter, the lexicon category whose
+                        terms are its allowed values (published as CoverageJSON
+                        categories); None otherwise
+
+A categorical entry (one with a lexicon_category) qualifies the measured
+entry (one without) on the same row: the two parameters named on a row are a
+pair. Where a qualifier's categories include ``NOT_REPORTED``, the provider
+fills that qualifier at each axis value where its pair has no reading at all,
+leaving the paired value null (see ``_fill_not_reported``). Collections whose
+categories lack the term, such as manual_waterlevels, are never filled.
 
 so a view can carry several parameters on one row (wide), many parameters down
 one name column (long), or both. ``ogc_manual_waterlevels``, for example::
 
     observation_parameter_name  'groundwater level below ground surface'
     observation_value           value - COALESCE(measuring_point_height, 0)
-    observation_unit            'ft'
+    observation_unit_symbol     'ft'
+    observation_unit_label      'feet'
     qualifier_parameter_name    'groundwater level reason'
     qualifier_value             groundwater_level_reason
-    (no unit column)
+    (no unit columns)
 
 Rules the views must follow:
 
 - emit the name on every row that carries the parameter, even when the value
   is null, or discovery can miss the parameter entirely; a null name means
   the row carries nothing for that entry;
-- a name appears in only one ``parameter_columns`` entry, with one unit.
+- a name appears in only one ``parameter_columns`` entry, with one unit;
+- a unit symbol always has the same label.
+
+A unit is published with its symbol and label, and is left out entirely when
+the symbol is null: CoverageJSON lets ``unit`` be omitted but does not allow
+``"symbol": null``.
 
 The provider groups rows by station (``thing_id``) into one CoverageJSON
 coverage each, with one range per parameter along the independent axis.
@@ -68,7 +84,7 @@ Parameters on the same row share an axis index. Only a time axis
 import logging
 import os
 import re
-from datetime import datetime
+from datetime import datetime, date
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -97,6 +113,12 @@ TEMPORAL_RS = {
 }
 
 _ENV_RE = re.compile(r"\$\{([^}]+)\}")
+
+# The qualifier published where a parameter has no reading at an axis value,
+# e.g. an analyte no sample was analyzed for on a date. A lexicon term (in
+# edr_water_chemistry_qualifiers); only qualifiers whose categories include it
+# are filled. See the water chemistry contract, "Not analyzed on this date".
+NOT_REPORTED = "Not analyzed on this date"
 
 
 def _expand_env(value):
@@ -144,13 +166,23 @@ class StationEDRProvider(BaseEDRProvider):
         self.station_properties = provider_def["station_properties"]
         self.independent_axis = provider_def["independent_axis"]["axis"]
         self.independent_axis_column_name = provider_def["independent_axis"]["column"]
+        self.independent_axis_type = provider_def["independent_axis"]["type"]
 
         # optional - .get defaults to None if not present
         self.instance_field = provider_def.get("instance_field")
 
         if self.independent_axis == "t":
             self.domain_type = "PointSeries"
-            self.independent_axis_transformer = datetime.isoformat
+
+            if self.independent_axis_type == "date":
+                self.independent_axis_transformer = date.isoformat
+            elif self.independent_axis_type == "datetime":
+                self.independent_axis_transformer = datetime.isoformat
+            else:
+                raise ValueError(
+                    f"Unsupported independent axis type: {self.independent_axis_type}"
+                )
+
             self.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
         else:
             # Only "t" (time) is currently supported as the independent axis.
@@ -166,10 +198,14 @@ class StationEDRProvider(BaseEDRProvider):
         # there is currently no caching mechanism for discovered fields.
         # if we run into latency issues we may need to implement caching for discovered fields, such
         # as at the module level (keyed by table name, for example).
-        # parameter name -> the one unit published for it, for parameters whose
-        # rows report more than one (R13); rows in other units are skipped.
-        # Filled by get_fields.
+        # parameter name -> the one unit symbol published for it, for
+        # parameters whose rows report more than one (R13); rows in other
+        # units are skipped. Filled by get_fields.
         self._kept_units = {}
+        # parameter name -> the label of its published unit symbol, for every
+        # parameter with a unit. Kept off the field dicts, which pygeoapi
+        # publishes on /schema. Filled by get_fields.
+        self._unit_labels = {}
         self.get_fields()
 
     # ------------------------------------------------------------------ db
@@ -231,9 +267,14 @@ class StationEDRProvider(BaseEDRProvider):
 
         fields = {}
 
-        # parameter name -> {unit: row count} (unit None for a parameter
-        # without a unit column, or a row with a null unit)
+        # parameter name -> {unit symbol: row count} (symbol None for a
+        # parameter without a unit column, or a row with a null unit)
         unit_counts = {}
+        # parameter name -> {unit symbol: unit label}
+        unit_labels = {}
+        # unit symbol -> names of the parameters using it, for symbols whose
+        # label is the symbol itself; logged once per symbol after discovery
+        unlabelled_units = {}
 
         # parameter name -> CoverageJSON categories
         lexicon_categories = {}
@@ -242,20 +283,24 @@ class StationEDRProvider(BaseEDRProvider):
         fetched = {}  # lexicon category -> categories, so each is queried once
         for spec in self.parameter_columns:
             name_column = spec["name_column"]
-            unit_column = spec["unit_column"] if spec["unit_column"] else "NULL"
+            unit_symbol_column = spec["unit_symbol_column"] or "NULL"
+            unit_label_column = spec["unit_label_column"] or "NULL"
             data_type = spec["data_type"]
             lexicon_category = spec["lexicon_category"]
 
             try:
-                # One row per (parameter, unit) pair with its row count.
-                # GROUP BY/ORDER BY use SELECT-list positions (1 = name,
-                # 2 = unit) so the query also works when the unit is the
-                # literal NULL; keep them in step if the SELECT list changes.
+                # One row per (parameter, unit symbol, unit label) with its row
+                # count. GROUP BY/ORDER BY use SELECT-list positions (1 = name,
+                # 2 = symbol, 3 = label) so the query also works when the unit
+                # columns are the literal NULL; keep them in step if the
+                # SELECT list changes.
                 rows = self._fetch(
-                    f"SELECT {name_column} AS parameter_name, {unit_column} AS unit, "
+                    f"SELECT {name_column} AS parameter_name, "
+                    f"{unit_symbol_column} AS unit_symbol, "
+                    f"{unit_label_column} AS unit_label, "
                     f"COUNT(*) AS row_count "
                     f"FROM {self.table} WHERE {name_column} IS NOT NULL "
-                    f"GROUP BY 1, 2 ORDER BY 1"
+                    f"GROUP BY 1, 2, 3 ORDER BY 1"
                 )
                 if lexicon_category and rows and lexicon_category not in fetched:
                     fetched[lexicon_category] = self._create_lexicon_categories(
@@ -270,8 +315,22 @@ class StationEDRProvider(BaseEDRProvider):
 
             for row in rows:
                 parameter_name = row["parameter_name"]
+                unit_symbol = row["unit_symbol"]
+
+                # A label equal to its symbol usually means the view had no
+                # mapping for the spelling and passed it through. A null
+                # symbol (a qualifier, or a unitless ratio) has no unit to
+                # label, so it is not checked.
+                if unit_symbol is not None and unit_symbol == row["unit_label"]:
+                    unlabelled_units.setdefault(unit_symbol, set()).add(parameter_name)
+
                 counts = unit_counts.setdefault(parameter_name, {})
-                counts[row["unit"]] = counts.get(row["unit"], 0) + row["row_count"]
+                counts[unit_symbol] = counts.get(unit_symbol, 0) + row["row_count"]
+                # the view maps each symbol to one label; setdefault keeps the
+                # first if it ever does not
+                unit_labels.setdefault(parameter_name, {}).setdefault(
+                    unit_symbol, row["unit_label"]
+                )
                 fields[parameter_name] = {
                     "type": "number" if data_type == "float" else data_type,
                     "title": parameter_name,
@@ -283,14 +342,36 @@ class StationEDRProvider(BaseEDRProvider):
                 # sharing a lexicon category share one list.
                 if lexicon_category:
                     categories = fetched[lexicon_category]
+                    if not categories:
+                        # this is to catch cases where a lexicon category has no terms
+                        # often indicating a misconfiguration or missing data in the lexicon.
+                        LOGGER.warning(
+                            "%s: lexicon category %r has no terms; %r is published "
+                            "without categories.",
+                            self.table,
+                            lexicon_category,
+                            parameter_name,
+                        )
                     lexicon_categories[parameter_name] = categories
                     fields[parameter_name]["enum"] = [c["id"] for c in categories]
+
+        # One warning per unlabelled symbol, naming every parameter using it,
+        # rather than one per parameter: discovery runs on every request.
+        for unit_symbol, names in sorted(unlabelled_units.items()):
+            LOGGER.warning(
+                "%s: unit %r has no label of its own, likely a spelling the "
+                "view does not map; used by %s.",
+                self.table,
+                unit_symbol,
+                ", ".join(repr(name) for name in sorted(names)),
+            )
 
         # R13: a parameter is published in one unit. When its rows report more
         # than one, the most common unit is kept and rows in any other unit are
         # skipped -- in coverages and in the row filter (_filters) -- rather
         # than publishing values under a unit they are not in.
         kept_units = {}
+        kept_unit_labels = {}
         for parameter_name, counts in unit_counts.items():
             # most rows first; ties broken by unit (None last) so the choice
             # is the same on every request
@@ -299,9 +380,14 @@ class StationEDRProvider(BaseEDRProvider):
                 key=lambda item: (-item[1], item[0] is None, str(item[0])),
             )
             unit = ranked[0][0]
-            # NULL in the SQL arrives as None, not the string "NULL"
+            # NULL in the SQL arrives as None, not the string "NULL".
+            # x-ogc-unit is the OGC name pygeoapi publishes on /schema; the
+            # label stays off the field dict (see _unit_labels).
             if unit is not None:
                 fields[parameter_name]["x-ogc-unit"] = unit
+                label = unit_labels[parameter_name][unit]
+                if label is not None:
+                    kept_unit_labels[parameter_name] = label
             if len(ranked) > 1:
                 kept_units[parameter_name] = unit
                 LOGGER.warning(
@@ -314,6 +400,7 @@ class StationEDRProvider(BaseEDRProvider):
                     ", ".join(f"{n} rows in {u!r}" for u, n in ranked[1:]),
                 )
         self._kept_units = kept_units
+        self._unit_labels = kept_unit_labels
 
         # Same prose source as the feature collections, keyed by parameter
         # name rather than column name. Parameter names are read out of the
@@ -333,7 +420,12 @@ class StationEDRProvider(BaseEDRProvider):
         ``field["x-ogc-unit"]`` unconditionally: a parameter without a unit,
         like a categorical qualifier, would raise KeyError and 500 the
         collection page. Here ``unit`` is published only when the field has
-        one, matching the CoverageJSON parameters block.
+        one, and in the same shape as the CoverageJSON parameters block: the
+        symbol as a plain string, plus the label when the view supplies one.
+
+        The base class also types the symbol as UCUM. Not every symbol here
+        is a UCUM code ('per mil', 'TU', 'epm', 'deg C'), so no type is
+        claimed.
         """
         fields = self.fields  # one call: each access builds fresh copies
         names = list(parameters) if parameters else list(fields)
@@ -353,12 +445,10 @@ class StationEDRProvider(BaseEDRProvider):
                     "en": field["description"]
                 }
             if field.get("x-ogc-unit") is not None:
-                parameter["unit"] = {
-                    "symbol": {
-                        "value": field["x-ogc-unit"],
-                        "type": "http://www.opengis.net/def/uom/UCUM/",
-                    }
-                }
+                parameter["unit"] = {"symbol": field["x-ogc-unit"]}
+                label = self._unit_labels.get(name)
+                if label is not None:
+                    parameter["unit"]["label"] = {"en": label}
             if name in self._lexicon_categories:
                 parameter["observedProperty"]["categories"] = self._lexicon_categories[
                     name
@@ -542,17 +632,17 @@ class StationEDRProvider(BaseEDRProvider):
             kept_names = sorted(self._kept_units)
             kept_units = [self._kept_units[name] for name in kept_names]
             for s in self.parameter_columns:
-                if s["unit_column"] is None:
+                if s["unit_symbol_column"] is None:
                     continue
                 # The alias's columns are named so they cannot shadow the
-                # view's: water_chemistry's unit column is called `unit`, and
-                # an alias column `unit` would capture the bare reference,
-                # comparing the kept unit with itself.
+                # view's: were a view's unit column called `unit`, an alias
+                # column `unit` would capture the bare reference, comparing
+                # the kept unit with itself.
                 clauses.append(
                     "NOT EXISTS (SELECT 1 FROM unnest(%s::text[], %s::text[]) "
                     "AS kept_units(kept_parameter_name, kept_unit) "
                     f"WHERE kept_parameter_name = {s['name_column']} "
-                    f"AND kept_unit IS DISTINCT FROM {s['unit_column']})"
+                    f"AND kept_unit IS DISTINCT FROM {s['unit_symbol_column']})"
                 )
                 params.extend([kept_names, kept_units])
         if select_properties:
@@ -608,7 +698,12 @@ class StationEDRProvider(BaseEDRProvider):
             self.independent_axis_column_name,
         ]
         for parameter_column_set in self.parameter_columns:
-            for key in ("name_column", "value_column", "unit_column"):
+            for key in (
+                "name_column",
+                "value_column",
+                "unit_symbol_column",
+                "unit_label_column",
+            ):
                 column = parameter_column_set[key]
                 if column is not None and column not in columns:
                     columns.append(column)
@@ -647,15 +742,86 @@ class StationEDRProvider(BaseEDRProvider):
         observation, and must not be published without it.
         """
         for parameter_column_set in self.parameter_columns:
-            unit_column = parameter_column_set["unit_column"]
+            unit_symbol_column = parameter_column_set["unit_symbol_column"]
             name = row[parameter_column_set["name_column"]]
             if (
-                unit_column is not None
+                unit_symbol_column is not None
                 and name in self._kept_units
-                and row[unit_column] != self._kept_units[name]
+                and row[unit_symbol_column] != self._kept_units[name]
             ):
                 return True
         return False
+
+    @staticmethod
+    def _unit(row, parameter_column_set):
+        """The CoverageJSON unit for ``row``'s parameter, or None to leave
+        ``unit`` out.
+
+        Left out when the entry has no unit columns (a categorical qualifier)
+        or the row's symbol is null (a unitless ratio such as Sr87:Sr86):
+        CoverageJSON allows no ``unit`` but not ``"symbol": null``. The label
+        is added only when the view supplies one.
+        """
+        symbol_column = parameter_column_set["unit_symbol_column"]
+        symbol = row[symbol_column] if symbol_column is not None else None
+        if symbol is None:
+            return None
+
+        unit = {"symbol": symbol}
+        label_column = parameter_column_set["unit_label_column"]
+        label = row[label_column] if label_column is not None else None
+        if label is not None:
+            unit["label"] = {"en": label}
+        return unit
+
+    def _collect_not_reported_pairs(self, row, not_reported):
+        """Record, from one row, which parameter each fillable qualifier
+        qualifies.
+
+        The categorical entries (lexicon_category set) on a row qualify its
+        measured entry (no lexicon_category). A qualifier is fillable when its
+        categories include NOT_REPORTED. Read from every row, before the
+        duplicate check, so a pair is known even when the row is skipped.
+        """
+        measured = [
+            row[s["name_column"]]
+            for s in self.parameter_columns
+            if not s["lexicon_category"] and row[s["name_column"]] is not None
+        ]
+        if len(measured) != 1:
+            # nothing to qualify, or no way to tell which one is qualified
+            return
+        for parameter_column_set in self.parameter_columns:
+            if not parameter_column_set["lexicon_category"]:
+                continue
+            qualifier_name = row[parameter_column_set["name_column"]]
+            if qualifier_name is None or qualifier_name in not_reported:
+                continue
+            categories = self._lexicon_categories.get(qualifier_name, [])
+            if any(c["id"] == NOT_REPORTED for c in categories):
+                not_reported[qualifier_name] = measured[0]
+
+    @staticmethod
+    def _fill_not_reported(ranges, filled, not_reported):
+        """Fill each qualifier's slots with NOT_REPORTED where neither it nor
+        the parameter it qualifies has a reading.
+
+        Decided per axis value, not per row: two samples sharing a date share
+        one slot, so an analyte read by either is not "not reported".
+        ``filled`` is checked rather than the values, because a reading may
+        itself be null (a null value recorded with a '<' qualifier), and that
+        slot is reported. Only qualifiers in the response are filled, and only
+        on the response's axis, so ``?parameter-name=`` naming one analyte
+        gets no filled slots: its axis holds only that analyte's dates.
+        """
+        for qualifier_name, qualified_name in not_reported.items():
+            qualifier_range = ranges.get(qualifier_name)
+            if qualifier_range is None:
+                continue
+            for i in range(len(qualifier_range["values"])):
+                if (qualifier_name, i) in filled or (qualified_name, i) in filled:
+                    continue
+                qualifier_range["values"][i] = NOT_REPORTED
 
     def _publishes(self, row, parameter_column_set, selected_properties):
         """Whether ``row``'s parameter in ``parameter_column_set`` goes into
@@ -673,6 +839,13 @@ class StationEDRProvider(BaseEDRProvider):
         rows = [row for row in rows if not self._is_off_unit(row)]
         if not rows:
             raise ProviderNoDataError("No data found")
+
+        # parameter name -> the ids of its categories, for categorical
+        # parameters; built once per request rather than once per reading
+        category_ids = {
+            name: {c["id"] for c in categories}
+            for name, categories in self._lexicon_categories.items()
+        }
 
         # only keep the selected properties if specified
         selected_properties = set(select_properties) if select_properties else None
@@ -712,12 +885,16 @@ class StationEDRProvider(BaseEDRProvider):
                     if categories is not None:
                         parameters[name]["observedProperty"]["categories"] = categories
 
-                    # not every parameter has a unit, so leave it out if it is None
-                    if parameter_column_set["unit_column"] is not None:
-                        parameters[name]["unit"] = {
-                            "symbol": row[parameter_column_set["unit_column"]],
-                            "label": {"en": row[parameter_column_set["unit_column"]]},
-                        }
+                    unit = self._unit(row, parameter_column_set)
+                    if unit is not None:
+                        parameters[name]["unit"] = unit
+
+        # (parameter name, lexicon category, value) -> thing id -> readings,
+        # for categorical values outside their categories. Logged once per
+        # key after the loop: an unmapped legacy code (e.g. 'M') appears on
+        # many readings, and a warning per reading per request would drown
+        # out the rest.
+        uncategorized = {}
 
         # build the coverage for each station, one at a time
         coverages = []
@@ -748,9 +925,13 @@ class StationEDRProvider(BaseEDRProvider):
 
             # filled is a set of (name, axis index value) tuples indicating which slots have been filled
             filled = set()
+            # qualifier name -> the name of the parameter it qualifies, for
+            # qualifiers that can read NOT_REPORTED
+            not_reported = {}
             for r in station_rows:
                 axis_value = r[self.independent_axis_column_name]
                 i = independent_axis_index[axis_value]
+                self._collect_not_reported_pairs(r, not_reported)
 
                 # this row's (parameter_column_set, name) pairs to publish. A
                 # None name leaves the slot None, keeping every range the same
@@ -787,8 +968,26 @@ class StationEDRProvider(BaseEDRProvider):
                             "shape": [len(independent_axis_raw_values)],
                             "values": [None] * len(independent_axis_raw_values),
                         }
-                    ranges[name]["values"][i] = r[parameter_column_set["value_column"]]
+
+                    # this check is only for categorical parameters with defined categories
+                    # which is why it checks that value is not None and categories is not None
+                    # because the value is a categorical qualifier. The value is
+                    # still published as recorded; it is only counted for the
+                    # warning logged after the loop.
+                    value = r[parameter_column_set["value_column"]]
+                    allowed = category_ids.get(name)
+                    if (
+                        allowed is not None
+                        and value is not None
+                        and value not in allowed
+                    ):
+                        key = (name, parameter_column_set["lexicon_category"], value)
+                        readings = uncategorized.setdefault(key, {})
+                        readings[thing_id] = readings.get(thing_id, 0) + 1
+                    ranges[name]["values"][i] = value
                     filled.add((name, i))
+
+            self._fill_not_reported(ranges, filled, not_reported)
 
             # transform the raw independent axis values for the coverage output (e.g., ISO formatted timestamps)
             coverages.append(
@@ -814,6 +1013,8 @@ class StationEDRProvider(BaseEDRProvider):
                 }
             )
 
+        self._log_uncategorized(uncategorized)
+
         return {
             "type": "CoverageCollection",
             "domainType": self.domain_type,
@@ -822,6 +1023,32 @@ class StationEDRProvider(BaseEDRProvider):
         }
 
     # -------------------------------------------------------------- helpers
+    def _log_uncategorized(self, uncategorized):
+        """Log one warning per (parameter, value) that is not a term in the
+        parameter's lexicon category, instead of one warning per reading.
+
+        The warning names the lexicon category, says the value was still
+        published unchanged (as the value itself), and gives the total readings in this request (after its
+        bbox, datetime and parameter-name filters, not the database total)
+        and every thing id they came from, uncapped, so the log shows where
+        the uncategorized data resides."""
+        for (name, lexicon_category, value), readings in sorted(
+            uncategorized.items(), key=lambda item: (item[0][0], str(item[0][2]))
+        ):
+            thing_ids = ", ".join(str(s) for s in sorted(readings))
+            LOGGER.warning(
+                "%s: %r value %r is not a term in lexicon category %r; "
+                "published as %r in %d reading(s) in this request, "
+                "at things with ids %s.",
+                self.table,
+                name,
+                value,
+                lexicon_category,
+                value,
+                sum(readings.values()),
+                thing_ids,
+            )
+
     @staticmethod
     def _parse_interval(datetime_):
         """Split an EDR datetime parameter into (start, end); '..' = open."""

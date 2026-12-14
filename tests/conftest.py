@@ -1280,7 +1280,7 @@ def edr_coverage_provider():
     Usage: ``provider = edr_coverage_provider("manual_waterlevels")``
     """
     # Imported here so collecting tests does not require pygeoapi.
-    from datetime import datetime
+    from datetime import date, datetime
 
     from core.edr_provider import GEOGRAPHIC_CRS, TEMPORAL_RS, StationEDRProvider
     from core.pygeoapi import EDR_COLLECTIONS
@@ -1293,7 +1293,13 @@ def edr_coverage_provider():
         provider.parameter_columns = collection["parameter_columns"]
         provider.independent_axis = collection["independent_axis"]["axis"]
         provider.independent_axis_column_name = collection["independent_axis"]["column"]
-        provider.independent_axis_transformer = datetime.isoformat
+        provider.independent_axis_type = collection["independent_axis"]["type"]
+        # as __init__ picks it from the axis type: manual_waterlevels is
+        # timestamped, water_chemistry is per date
+        provider.independent_axis_transformer = {
+            "date": date.isoformat,
+            "datetime": datetime.isoformat,
+        }[provider.independent_axis_type]
         provider.domain_type = "PointSeries"
         provider.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
         # as get_fields leaves it when every parameter has a single unit
@@ -1303,6 +1309,9 @@ def edr_coverage_provider():
         # parameter has categories; tests that need them set it by name, e.g.
         # provider._lexicon_categories = {"groundwater level reason": [...]}.
         provider._lexicon_categories = {}
+        # get_fields fills this with each parameter's published unit label;
+        # only get_parameters reads it.
+        provider._unit_labels = {}
         return provider
 
     return build
