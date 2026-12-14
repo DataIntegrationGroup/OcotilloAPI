@@ -31,7 +31,7 @@ For background on the branches and workflows, read
 
 | Repo | Production now | Shipping | How the version is set |
 |---|---|---|---|
-| OcotilloUI | `1.4.1` (hotfix, 2026-11-05) | **`1.5.0`** | By hand, in a PR that edits `package.json` (section 3.1). **That PR does not exist yet.** |
+| OcotilloUI | `1.4.1` (hotfix, 2026-11-05) | **`1.5.0`** | By hand, in a PR that edits `package.json` ([OcotilloUI#439](https://github.com/DataIntegrationGroup/OcotilloUI/pull/439), section 3.1) |
 | OcotilloAPI | `v1.5.0` (2026-10-21) | **`v1.6.0`** | Automatically, by release-please, from the commit titles |
 
 Checked on 2026-12-14 against API `staging` at `a80b3ec3` and UI `staging` at
@@ -43,8 +43,9 @@ Checked on 2026-12-14 against API `staging` at `a80b3ec3` and UI `staging` at
   in step 4.4 shows any number other than `1.6.0`, stop and ask.
 - **UI.** The UI has no version tags or GitHub releases, only
   `ocotillodev-deploy-*` deploy tags. `package.json` reads `1.4.1` on both
-  `staging` and `production`, so the footer will keep saying `v1.4.1` unless the
-  bump PR in 3.1 merges first.
+  `staging` and `production`, so the footer will keep saying `v1.4.1` unless
+  [OcotilloUI#439](https://github.com/DataIntegrationGroup/OcotilloUI/pull/439)
+  merges first.
 
 ### API changes (`staging` vs `production`: 259 commits, 53 merges)
 
@@ -157,9 +158,10 @@ The UI side of this release is small. The API side is not.
 8. **Known UI gap: the CSV button for `manual_waterlevels`.** UI #432 disables
    CSV for collection ids `water_chemistry` and `waterlevels`. The API now names
    that collection `manual_waterlevels`, so on the internal-collections panel its
-   CSV button is enabled and fails the same way BDMS-1536 reported. Decide
-   before release day whether to fix it (a one-line UI change) or ship it as a
-   known issue. You can see it on staging today.
+   CSV button is enabled and fails the same way BDMS-1536 reported.
+   [OcotilloUI#440](https://github.com/DataIntegrationGroup/OcotilloUI/pull/440)
+   fixes it and should merge before the freeze. If it doesn't, ship this as a
+   known issue.
 
 ### External consumers
 
@@ -347,13 +349,12 @@ for why.
 
 ## 3. Release day: verify staging
 
-### 3.1 Open and merge the UI version bump
+### 3.1 Merge the UI version bump
 
-1. In OcotilloUI, branch off `origin/staging`, set `"version": "1.5.0"` in
-   `package.json` and `package-lock.json` (both the top-level and the
-   `packages[""]` entry), and open a PR into `staging` titled
-   `chore(release): bump version to 1.5.0` with the label **`skip-bdms-check`**.
-2. The diff must show **only** those two files, `1.4.1` → `1.5.0`.
+1. Open [OcotilloUI#439](https://github.com/DataIntegrationGroup/OcotilloUI/pull/439)
+   (`chore(release): bump version to 1.5.0`, labelled `skip-bdms-check`).
+2. The diff must show **only** `package.json` and `package-lock.json`,
+   `1.4.1` → `1.5.0`. If you see anything else, stop.
 3. Wait for Lint, Vitest, Cypress, PR Build Test and PR Title to pass. Get one
    approval and merge it.
 4. Watch `CD deploy staging to GAE` for the merge commit until it is green.
@@ -412,8 +413,8 @@ Open <https://ocotillo-staging.newmexicowaterdata.org> in a private window:
       filter by site name work
 - [ ] A well detail page loads with its map
 - [ ] HydroSync opens
-- [ ] Settings → internal collections: CSV is disabled for water chemistry.
-      Note what `manual_waterlevels` does (item 8 in section 0)
+- [ ] Settings → internal collections: CSV is disabled for water chemistry
+      and `manual_waterlevels` (if #440 merged; item 8 in section 0)
 - [ ] A chemistry report generates
 
 Do not publish HydroSync data on staging just to test it.
@@ -834,7 +835,8 @@ depend on the API version.
 
 ## Appendix: should `oco initialize-lexicon` run in CD?
 
-Asked while preparing this release. Short answer: **yes, as a step after
+Asked while preparing this release, and tracked as
+[BDMS-1663](https://nmbgmr.atlassian.net/browse/BDMS-1663). Short answer: **yes, as a step after
 `alembic upgrade head` in both `CD_staging.yml` and `CD_production.yml`, with
 two guardrails.** Not for this release: a workflow change only takes effect
 once it reaches `production`, so Release 1.5 runs it by hand (section 5).
