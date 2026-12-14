@@ -1510,6 +1510,53 @@ def test_datetime_filters_by_collection_date(
     assert coverage["ranges"]["Ca"]["values"] == [48.0]
 
 
+@pytest.mark.parametrize("mount", MOUNTS)
+@pytest.mark.parametrize(
+    "datetime_, expected",
+    [
+        # closed interval; both bounds are inclusive
+        ("2024-05-01/2024-05-31", {FIRST_DATE: 52.1}),
+        ("2024-05-01/2024-06-01", {FIRST_DATE: 52.1, SECOND_DATE: 48.0}),
+        # open start; the end date includes a sample taken later that day
+        ("../2024-05-01", {FIRST_DATE: 52.1}),
+        ("../2024-05-31", {FIRST_DATE: 52.1}),
+        # timestamps are compared as their date, whatever the time of day
+        ("2024-05-01T10:00:00Z", {FIRST_DATE: 52.1}),
+        (
+            "2024-05-01T00:00:00Z/2024-06-01T00:00:00Z",
+            {FIRST_DATE: 52.1, SECOND_DATE: 48.0},
+        ),
+    ],
+)
+def test_datetime_filter_forms_match_collection_dates(
+    ogc_client, mount, water_well_thing, make_sample, datetime_, expected
+):
+    """Every form of ``datetime`` filters on the collection date, not the
+    timestamp: closed and open-start intervals include their end date, and a
+    timestamp matches every sample on its date.
+
+    The samples are taken at 14:30 and 09:00, not midnight, so this would fail
+    if collection_date in the view were a timestamp again and not cast as a date:
+    ``../2024-05-01`` would then
+    compare 14:30 against 00:00 and exclude the first sample, and an end bound
+    of ``2024-06-01T00:00:00Z`` would exclude the second."""
+    first = make_sample(collection_date=datetime(2024, 5, 1, 14, 30))
+    second = make_sample(collection_date=datetime(2024, 6, 1, 9, 0))
+    with session_ctx() as session:
+        _insert_reading(session, "NMA_MajorChemistry", first, "Ca", 52.1, "mg/L")
+        _insert_reading(session, "NMA_MajorChemistry", second, "Ca", 48.0, "mg/L")
+
+    coverage = _only_coverage(
+        _coverage_collection(
+            ogc_client, mount, water_well_thing.id, datetime=datetime_
+        ),
+        water_well_thing.id,
+    )
+
+    assert _t_values(coverage) == list(expected)
+    assert coverage["ranges"]["Ca"]["values"] == list(expected.values())
+
+
 # ---------------------------------------------------------------- release
 def test_public_mount_hides_non_public_well(
     ogc_client, water_well_thing, legacy_readings
