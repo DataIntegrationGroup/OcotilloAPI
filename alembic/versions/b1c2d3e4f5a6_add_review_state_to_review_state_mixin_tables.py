@@ -1,7 +1,7 @@
 """add review_state to ReviewStateMixin tables
 
 Revision ID: b1c2d3e4f5a6
-Revises: 469c72f7c334
+Revises: 21069ed8c72c
 Create Date: 2026-12-11
 
 Splits release_status's review half into review_state, per
@@ -28,7 +28,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "b1c2d3e4f5a6"
-down_revision: Union[str, Sequence[str], None] = "469c72f7c334"
+down_revision: Union[str, Sequence[str], None] = "21069ed8c72c"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
