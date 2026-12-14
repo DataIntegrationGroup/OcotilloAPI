@@ -5500,7 +5500,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "epm",
                 "label": {
-                    "en": "equivalents per milliliter"
+                    "en": "equivalents per million"
                 }
             }
         },
@@ -5550,7 +5550,7 @@ The time series data will be returned as CoverageCollection of [CoverageJSONs](h
             "unit": {
                 "symbol": "epm",
                 "label": {
-                    "en": "equivalents per milliliter"
+                    "en": "equivalents per million"
                 }
             }
         },
