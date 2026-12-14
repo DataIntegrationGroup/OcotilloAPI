@@ -6885,5 +6885,5 @@ If a `413` error is encountered then WeaverAPI will need to add query parameters
   - **Original question**: Should the unit `pm` be written explicitly as `per mil` in the `symbol` field/key so that it doesn't get confused for `picometers`? 
 - **DECIDED**: The view should exclude `null` values without an associatead qualifier.
   - **Original question**: Should the view exclude `null` values without an associated `Symbol` (ie qualifier)?
-- **DECIDED**: Publish the value in the DB, assuming it's less than the reporting limit.
+- **DECIDED**: Publish the value in the DB, assuming it's less than the detection limit.
   - **Original question**: Should non-detects be `None` or the value in the DB, assuming that value is the MDL or MRL?
