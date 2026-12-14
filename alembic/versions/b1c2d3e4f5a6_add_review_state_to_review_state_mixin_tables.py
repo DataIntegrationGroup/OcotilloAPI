@@ -18,9 +18,12 @@ published->unknown, final->approved, draft/public/private->provisional,
 same as 73d27e78571a). Raises on anything unmapped, archived included --
 same as 73d27e78571a, which never maps it either.
 
-Exception on observation: a public legacy NM_Aquifer reading
-(nma_pk_waterlevels set) is approved rather than provisional, decided on PR
-review. Runs before the generic release_status loop below.
+Exceptions, both decided on PR review, both running before their table's
+generic mapping: a public legacy NM_Aquifer observation (nma_pk_waterlevels
+set) is approved rather than provisional; same for a public legacy
+transducer_observation reading (acoustic or pressure global_id set), which
+the generic data_maturity mapping would otherwise leave provisional since
+the transfer never set data_maturity on it.
 
 observation is __versioned__, so its _version shadow table gets the
 column too, same as 73d27e78571a.
@@ -100,16 +103,25 @@ def upgrade() -> None:
 
     for table in DATA_MATURITY_TABLES:
         connection.execute(
+            sa.text(f"""
+                UPDATE "{table}" SET review_state = 'approved'
+                WHERE release_status = 'public'
+                  AND (nma_waterlevelscontinuous_acoustic_global_id IS NOT NULL
+                       OR nma_waterlevelscontinuous_pressure_global_id IS NOT NULL)
+                """)
+        )
+        connection.execute(
             sa.text(
                 f'UPDATE "{table}" SET review_state = :review_state '
-                f"WHERE data_maturity = :data_maturity"
+                f"WHERE data_maturity = :data_maturity AND review_state IS NULL"
             ),
             {"data_maturity": "approved", "review_state": "approved"},
         )
         connection.execute(
             sa.text(
                 f'UPDATE "{table}" SET review_state = :review_state '
-                f"WHERE data_maturity IS NULL OR data_maturity = 'provisional'"
+                f"WHERE (data_maturity IS NULL OR data_maturity = 'provisional') "
+                f"AND review_state IS NULL"
             ),
             {"review_state": "provisional"},
         )
