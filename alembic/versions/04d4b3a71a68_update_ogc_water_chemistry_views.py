@@ -37,7 +37,7 @@ The older ``ogc_water_chemistry`` / ``ogc_internal_water_chemistry`` materialize
 views are removed due to name conflicts.
 
 Revision ID: 04d4b3a71a68
-Revises: 469c72f7c334
+Revises: 21069ed8c72c
 Create Date: 2026-12-07 09:03:04.697433
 """
 
@@ -50,7 +50,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = "04d4b3a71a68"
-down_revision: Union[str, Sequence[str], None] = "469c72f7c334"
+down_revision: Union[str, Sequence[str], None] = "21069ed8c72c"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -258,7 +258,9 @@ def downgrade() -> None:
 
     # Import 469c72f7c334, which builds the materialized views this replaces.
     # Rebuilt on downgrade. Loaded from its file rather than copied, so the
-    # restored views cannot drift from it.
+    # restored views cannot drift from it. 469c72f7c334 is not the parent
+    # revision (21069ed8c72c is), but 21069ed8c72c does not touch these views:
+    # they have no point column, so it gives them no GiST index.
     previous_revision = "469c72f7c334_add_name_to_water_chemistry_views.py"
     path = Path(__file__).with_name(previous_revision)
     if not path.exists():
