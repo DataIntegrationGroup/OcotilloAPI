@@ -230,7 +230,9 @@ class WaterLevelsContinuousTransferer(Transferer):
                 observation_datetime=row.DateMeasured,
                 value=row.DepthToWaterBGS,
                 release_status=release_status,
-                review_state="approved" if release_status == "public" else "provisional",
+                review_state=(
+                    "approved" if release_status == "public" else "provisional"
+                ),
             )
             if payload["value"] is None or pd.isna(payload["value"]):
                 self._capture_error(

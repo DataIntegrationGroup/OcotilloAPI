@@ -102,14 +102,12 @@ def upgrade() -> None:
         )
 
     for table in DATA_MATURITY_TABLES:
-        connection.execute(
-            sa.text(f"""
+        connection.execute(sa.text(f"""
                 UPDATE "{table}" SET review_state = 'approved'
                 WHERE release_status = 'public'
                   AND (nma_waterlevelscontinuous_acoustic_global_id IS NOT NULL
                        OR nma_waterlevelscontinuous_pressure_global_id IS NOT NULL)
-                """)
-        )
+                """))
         connection.execute(
             sa.text(
                 f'UPDATE "{table}" SET review_state = :review_state '
