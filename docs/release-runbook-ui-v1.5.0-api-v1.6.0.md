@@ -666,9 +666,9 @@ Start only after section 4 is done and the API is healthy.
    already live. Runbook: OcotilloAPI
    `docs/release-runbook-ui-v1.5.0-api-v1.6.0.md`."
 4. **Files changed**: `package.json` shows `"version": "1.5.0"` (if it says
-   `1.4.1`, go back to 3.1). Expect about 7 files: `package.json`,
-   `package-lock.json`, and the five files of #432 and #433 (one of them a
-   Cypress spec).
+   `1.4.1`, go back to 3.1). Expect about 8 files: `package.json`,
+   `package-lock.json`, the five files of #432 and #433 (one of them a Cypress
+   spec), and the test file #440 adds to.
 5. Green checks, one approval, then merge with **Create a merge commit**.
 
 ### 7.2 Watch the deploy
