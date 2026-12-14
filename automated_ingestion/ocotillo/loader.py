@@ -199,7 +199,10 @@ def ensure_block(
     from sqlalchemy import select
 
     from db.transducer import TransducerObservationBlock
-    from services.transducer_helper import _DEFAULT_MATURITY, _MATURITY_FOR_REVIEW_STATUS
+    from services.transducer_helper import (
+        _DEFAULT_MATURITY,
+        _MATURITY_FOR_REVIEW_STATUS,
+    )
 
     existing = session.scalars(
         select(TransducerObservationBlock)
