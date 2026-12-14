@@ -307,6 +307,7 @@ def register_api_routes(app):
     from api.geospatial import router as geospatial_router
     from api.ngwmn import router as ngwmn_router
     from api.feedback import router as feedback_router
+    from api.geocode import router as geocode_router
     from api.disclaimer import router as disclaimer_router
     from api.geothermal import router as geothermal_router
     from api.chemistry import router as chemistry_router
@@ -336,6 +337,7 @@ def register_api_routes(app):
     app.include_router(thing_router)
     app.include_router(ngwmn_router)
     app.include_router(feedback_router)
+    app.include_router(geocode_router)
     add_pagination(app)
     app.state.api_routes_registered = True
 
