@@ -14,8 +14,8 @@
 # limitations under the License.
 # ===============================================================================
 """
-Set `data_maturity` on the acoustic (Wellntel) transducer observations that
-alembic revision `b2c3d4e5f6a7` left NULL.
+Set `data_maturity` and `review_state` on the acoustic (Wellntel) transducer
+observations that alembic revision `b2c3d4e5f6a7` left NULL.
 
 That revision backfilled maturity from `nma_waterlevelscontinuous_pressure_qced`,
 the AMPAPI flag recording whether a reading was quality controlled. Acoustic
@@ -61,24 +61,27 @@ def run(session: Session) -> None:
             ),
             TransducerObservation.data_maturity.is_(None),
         )
-        .values(data_maturity=MATURITY)
+        .values(data_maturity=MATURITY, review_state=MATURITY)
         .execution_options(synchronize_session=False)
     )
     print(
-        f"  set data_maturity={MATURITY!r} on {result.rowcount} acoustic observations"
+        f"  set data_maturity={MATURITY!r} and review_state={MATURITY!r} on "
+        f"{result.rowcount} acoustic observations"
     )
     return None
 
 
 MIGRATION = DataMigration(
     id="20260820_0001_backfill_acoustic_data_maturity",
-    alembic_revision="b2c3d4e5f6a7",
+    alembic_revision="b1c2d3e4f5a6",
     name="Backfill data_maturity on acoustic (Wellntel) observations",
     description=(
         "Revision b2c3d4e5f6a7 backfilled data_maturity from the pressure QC "
         "flag, which acoustic readings do not have, leaving the entire 394,086 "
-        f"row Wellntel record NULL (BDMS-1169). Sets it to {MATURITY!r}. Only "
-        "touches rows whose maturity is still NULL."
+        f"row Wellntel record NULL (BDMS-1169). Sets data_maturity and "
+        f"review_state to {MATURITY!r}. Only touches rows whose maturity is "
+        "still NULL. Gated on b1c2d3e4f5a6, since review_state doesn't exist "
+        "before that revision."
     ),
     run=run,
     is_repeatable=False,

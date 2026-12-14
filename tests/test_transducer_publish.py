@@ -1105,6 +1105,11 @@ def test_maturity_and_release_status_can_be_edited(published_well):
     assert observation["data_maturity"] == "approved"
     assert observation["release_status"] == "public"
 
+    # review_state isn't on the response schema yet, so check it at the ORM level.
+    with session_ctx() as session:
+        updated = session.get(TransducerObservation, first)
+        assert updated.review_state == "approved"
+
 
 @pytest.mark.parametrize(
     "field, value",
@@ -1274,6 +1279,14 @@ def test_approving_a_block_approves_every_reading_it_covers(published_well):
     with session_ctx() as session:
         block = session.get(TransducerObservationBlock, block_id)
         assert block.updated_by_name == "foobar"
+        assert block.review_state == "approved"
+
+        readings = session.scalars(
+            select(TransducerObservation).where(
+                TransducerObservation.id.in_(_reading_ids(thing_id))
+            )
+        ).all()
+        assert [r.review_state for r in readings] == ["approved"] * 3
 
 
 def test_returning_a_block_to_not_reviewed_makes_it_provisional_again(
@@ -1290,6 +1303,10 @@ def test_returning_a_block_to_not_reviewed_makes_it_provisional_again(
     assert response.status_code == 200, response.text
     assert response.json()["data_maturity"] == "provisional"
     assert _maturities(thing_id) == ["provisional"] * 3
+
+    with session_ctx() as session:
+        block = session.get(TransducerObservationBlock, block_id)
+        assert block.review_state == "provisional"
 
 
 def test_approving_one_block_leaves_the_next_block_alone(published_well):

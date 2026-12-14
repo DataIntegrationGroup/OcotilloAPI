@@ -107,11 +107,14 @@ class WaterLevelsContinuousTransferer(Transferer):
                 thing_id=thing_id,
                 parameter_id=self.groundwater_parameter_id,
                 review_status="approved",
+                # Same mapping as migration b1c2d3e4f5a6 uses for backfill.
+                review_state="approved",
             )
             notqced_block = TransducerObservationBlock(
                 thing_id=thing_id,
                 parameter_id=self.groundwater_parameter_id,
                 review_status="not reviewed",
+                review_state="provisional",
             )
 
             for block, rows, release_status in (

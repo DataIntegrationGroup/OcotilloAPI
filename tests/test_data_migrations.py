@@ -243,6 +243,7 @@ def test_backfill_acoustic_data_maturity_only_touches_null_acoustic_rows(
             session.refresh(acoustic_already_set)
             session.refresh(pressure)
             assert acoustic.data_maturity == backfill_acoustic_maturity.MATURITY
+            assert acoustic.review_state == backfill_acoustic_maturity.MATURITY
             assert acoustic_already_set.data_maturity == "provisional"
             assert pressure.data_maturity is None
         finally:
@@ -276,6 +277,7 @@ def test_backfill_acoustic_data_maturity_is_idempotent(
 
             session.refresh(observation)
             assert observation.data_maturity == backfill_acoustic_maturity.MATURITY
+            assert observation.review_state == backfill_acoustic_maturity.MATURITY
         finally:
             session.execute(
                 delete(TransducerObservation).where(

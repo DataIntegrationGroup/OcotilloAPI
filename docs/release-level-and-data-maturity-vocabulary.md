@@ -128,7 +128,7 @@ use it; `archived` is genuinely unresolved.
 
 ## Open questions
 
-**Blockers** — need team sign-off before BDMS-1382/BDMS-1596 begins:
+**Blockers** — need team sign-off before BDMS-1596 merges:
 
 1. **Resolved: `release_level`'s value set is `pending`/`private`/`public`.**
    `private`/`public` are a straight reuse of the live values; `draft` is

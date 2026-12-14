@@ -757,6 +757,11 @@ def update_transducer_observation(
     for key, value in updates.items():
         setattr(observation, key, _enum_value(value))
 
+    if "data_maturity" in updates:
+        observation.review_state = _MATURITY_FOR_REVIEW_STATUS.get(
+            observation.data_maturity, _DEFAULT_MATURITY
+        )
+
     if isinstance(user, dict):
         observation.updated_by_id = user.get("sub")
         observation.updated_by_name = user.get("name")

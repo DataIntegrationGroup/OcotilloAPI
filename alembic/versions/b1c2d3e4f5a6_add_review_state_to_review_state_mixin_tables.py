@@ -9,7 +9,7 @@ docs/release-level-and-data-maturity-vocabulary.md. Only 3 tables get it:
 observation, transducer_observation, transducer_observation_block.
 
 Backfill source differs by table: transducer_observation has its own
-data_maturity (approved->approved, NULL->provisional);
+data_maturity (approved->approved, NULL or 'provisional'->provisional);
 transducer_observation_block has no data_maturity, only review_status
 (approved->approved, not reviewed->provisional, same mapping as
 services/transducer_helper.py's _MATURITY_FOR_REVIEW_STATUS); observation
@@ -17,6 +17,10 @@ has neither, only release_status (provisional->provisional,
 published->unknown, final->approved, draft/public/private->provisional,
 same as 73d27e78571a). Raises on anything unmapped, archived included --
 same as 73d27e78571a, which never maps it either.
+
+Exception on observation: a public legacy NM_Aquifer reading
+(nma_pk_waterlevels set) is approved rather than provisional, decided on PR
+review. Runs before the generic release_status loop below.
 
 observation is __versioned__, so its _version shadow table gets the
 column too, same as 73d27e78571a.
@@ -150,6 +154,14 @@ def upgrade() -> None:
             )
 
     for table in RELEASE_STATUS_TABLES:
+        connection.execute(
+            sa.text(
+                f'UPDATE "{table}" SET review_state = :review_state '
+                f"WHERE nma_pk_waterlevels IS NOT NULL AND release_status = :release_status"
+            ),
+            {"release_status": "public", "review_state": "approved"},
+        )
+
         for release_status, review_state in (
             ("provisional", "provisional"),
             ("published", "unknown"),
@@ -161,7 +173,7 @@ def upgrade() -> None:
             connection.execute(
                 sa.text(
                     f'UPDATE "{table}" SET review_state = :review_state '
-                    f"WHERE release_status = :release_status"
+                    f"WHERE release_status = :release_status AND review_state IS NULL"
                 ),
                 {"release_status": release_status, "review_state": review_state},
             )

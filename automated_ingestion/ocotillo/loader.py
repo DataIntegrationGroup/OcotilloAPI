@@ -127,6 +127,7 @@ def load_observations(
         # windows, or a vendor logging the same instant twice. Keeping the last
         # occurrence matches the upsert's own rule: a later value wins.
         deduplicated = {record.observation_datetime: record for record in batch}
+        review_state = "approved" if data_maturity == "approved" else "provisional"
         rows = [
             {
                 "deployment_id": deployment_id,
@@ -135,7 +136,7 @@ def load_observations(
                 "value": record.value,
                 "release_status": release_status,
                 "data_maturity": data_maturity,
-                "review_state": data_maturity,
+                "review_state": review_state,
             }
             for record in deduplicated.values()
         ]
@@ -198,6 +199,7 @@ def ensure_block(
     from sqlalchemy import select
 
     from db.transducer import TransducerObservationBlock
+    from services.transducer_helper import _DEFAULT_MATURITY, _MATURITY_FOR_REVIEW_STATUS
 
     existing = session.scalars(
         select(TransducerObservationBlock)
@@ -218,7 +220,7 @@ def ensure_block(
         thing_id=thing_id,
         parameter_id=parameter_id,
         review_status=review_status,
-        review_state="approved" if review_status == "approved" else "provisional",
+        review_state=_MATURITY_FOR_REVIEW_STATUS.get(review_status, _DEFAULT_MATURITY),
         start_datetime=start,
         end_datetime=end,
         release_status=release_status,
