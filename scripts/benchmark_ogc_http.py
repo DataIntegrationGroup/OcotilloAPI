@@ -193,6 +193,12 @@ def render_comparison(a: dict, b: dict) -> tuple[str, list[str]]:
     ]
     failures = []
     index_b = {(r["collection"], r["bbox"]): r for r in b["latency"]}
+    keys_a = {(r["collection"], r["bbox"]) for r in a["latency"]}
+    # A case only one run measured is a failure, not a skip: otherwise runs
+    # made with different --collections compare as passing with no overlap.
+    for collection, bbox in sorted(keys_a ^ index_b.keys()):
+        only = la if (collection, bbox) in keys_a else lb
+        failures.append(f"{collection} / {bbox} (only in {only})")
     for ra in a["latency"]:
         rb = index_b.get((ra["collection"], ra["bbox"]))
         if rb is None:
@@ -217,6 +223,9 @@ def render_comparison(a: dict, b: dict) -> tuple[str, list[str]]:
             f"{_ms(rb['median_ms'])} / {_ms(rb['p95_ms'])} | {speedup} | {parity} |"
         )
     load_a, load_b = a["load"], b["load"]
+    for label, load in ((la, load_a), (lb, load_b)):
+        if load.get("errors"):
+            failures.append(f"load / {label} ({load['errors']} errors)")
     lines += [
         "",
         f"Load: {load_a['requests']} requests, {load_a['concurrency']} concurrent, "

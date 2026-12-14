@@ -146,7 +146,8 @@ cleanup() {
   if [ -n "$API_PID" ]; then kill "$API_PID" 2>/dev/null || true; fi
   if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2>/dev/null || true; fi
   if [ "$KEEP" -eq 0 ]; then
-    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+    # -v: the PostGIS image declares a data volume, and it holds the restore.
+    docker rm -fv "$CONTAINER" >/dev/null 2>&1 || true
     # A dump of staging or production holds landowner contact details.
     if [ "$MADE_DUMP" -eq 1 ]; then rm -f "$DUMP"; fi
   else
@@ -238,11 +239,12 @@ elif [ -z "$DUMP" ]; then
 
   DUMP="$OUT/ocotillo.dump"
   log "Dumping $SOURCE_DB (PostgreSQL $SOURCE_MAJOR) to $DUMP -- read-only, may take a while"
+  # Set before pg_dump, so a dump that fails partway is still removed on exit.
+  MADE_DUMP=1
   PGPASSWORD="$SOURCE_PGPASSWORD" pg_dump -w -h "$SOURCE_HOST" -p "$SOURCE_PORT" \
     -U "$SOURCE_USER" -d "$SOURCE_DB" -Fc --no-owner --no-acl --exclude-schema=cron \
     "${EXCLUDES[@]}" -f "$DUMP" 2>>"$LOG" ||
     die "pg_dump failed (often: $SOURCE_USER cannot read every table); see $LOG"
-  MADE_DUMP=1
   unset SOURCE_PGPASSWORD
   if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2>/dev/null || true; PROXY_PID=""; fi
 fi
@@ -270,7 +272,7 @@ if [ -z "$POSTGIS_IMAGE" ]; then
   esac
 fi
 log "Starting $POSTGIS_IMAGE:$POSTGIS_TAG as $CONTAINER on 127.0.0.1:$BENCH_PORT"
-docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+docker rm -fv "$CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$CONTAINER" --shm-size=1g \
   -e POSTGRES_USER=bench -e POSTGRES_PASSWORD=bench -e POSTGRES_DB=ocotillo_bench \
   -p "127.0.0.1:$BENCH_PORT:5432" "$POSTGIS_IMAGE:$POSTGIS_TAG" >>"$LOG" ||

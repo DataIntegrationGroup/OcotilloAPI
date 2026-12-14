@@ -67,3 +67,20 @@ def test_errors_fail_the_comparison():
         _run("a", 1.0, 2, ["1"]), _run("b", 1.0, 2, ["1"], errors=2)
     )
     assert failures and "(2 errors)" in table
+
+
+def test_a_case_missing_from_either_run_fails():
+    a = _run("a", 1.0, 2, ["1"])
+    b = _run("b", 1.0, 2, ["1"])
+    b["latency"][0] = {**b["latency"][0], "collection": "springs"}
+    _, failures = bench.render_comparison(a, b)
+    assert "water_well_summary / county (only in a)" in failures
+    assert "springs / county (only in b)" in failures
+
+
+def test_load_errors_fail_the_comparison():
+    a = _run("a", 1.0, 2, ["1"])
+    b = _run("b", 1.0, 2, ["1"])
+    b["load"] = {**LOAD, "errors": 3}
+    _, failures = bench.render_comparison(a, b)
+    assert failures == ["load / b (3 errors)"]
