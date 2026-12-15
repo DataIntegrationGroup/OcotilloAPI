@@ -332,8 +332,7 @@ the maintenance window in 2.5.
 **1. Release channel.** "Merge freeze on `staging` in OcotilloUI and
 OcotilloAPI from `<time>` until Release 1.5 is done." Open PRs that are **not**
 in this release and must wait include API #1090, #1091 and UI #382, #441
-(as of 2026-12-15). API #1100 (smoke checks) and UI #439 (version bump)
-should merge before the freeze.
+(as of 2026-12-15). UI #439 (version bump) should merge before the freeze.
 
 **2. Imports.** Ask whoever runs the well-inventory and water-level CSV imports
 not to import into production between the promotion (4.2) and the end of
@@ -362,8 +361,7 @@ Unchanged from the last release. Follow
 [2.6 in the 1.4 runbook](release-runbook-ui-v1.4.0-api-v1.5.0.md#26-set-up-the-staging-smoke-test):
 confirm you are in `OGC.Internal`, install `uv`, mint a staging API key named
 `release-1.5-smoke-<your name>`, practise copying an Authentik token, and dry
-run 3.3 today. It must end `17 passed, 0 failed, 0 skipped` (13 before
-API #1100 merges).
+run 3.3 today. It must end `17 passed, 0 failed, 0 skipped`.
 
 ### 2.7 Check the Dagster+ schedule (Database owner or ingestion owner)
 
@@ -478,7 +476,7 @@ uv run python -m scripts.smoke_test \
 unset SMOKE_API_KEY SMOKE_TOKEN
 ```
 
-Expect `17 passed, 0 failed, 0 skipped` (13 if #1100 has not merged). The table "Reading the result" in the
+Expect `17 passed, 0 failed, 0 skipped`. The table "Reading the result" in the
 1.4 runbook still applies.
 
 ### 3.4 Check the new API features on staging
@@ -492,7 +490,7 @@ curl -s -o /dev/null -w '%{http_code}\n' "$B/ogcapi/collections/actively_monitor
 ```
 
 Expect `manual_waterlevels` alone from the first command and `400` from the
-second. With API #1100 merged, 3.3 already covers both, plus a `bbox=` query
+second. 3.3 already covers both (API #1100), plus a `bbox=` query
 and `/ngwmn/lithology`; these two commands are then only a cross-check.
 
 ### 3.5 Click through the staging UI
@@ -842,7 +840,7 @@ If **deploy** fails, check which version serves (2.2) before anything else.
 
 ### 8.2 Production smoke test with credentials (optional)
 
-The deploy's smoke test ran anonymously (11 checks with #1100, 7 without). If you have a
+The deploy's smoke test ran anonymously (11 checks). If you have a
 **production** API key and are in `OGC.Internal`, run 3.3 against
 `https://ocotillo-api.newmexicowaterdata.org` with production credentials.
 
