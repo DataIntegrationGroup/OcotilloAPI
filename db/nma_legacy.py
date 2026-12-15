@@ -415,6 +415,10 @@ class NMA_Chemistry_SampleInfo(Base):
 
     __tablename__ = "NMA_Chemistry_SampleInfo"
 
+    # Postgres does not index foreign keys on its own. The water_chemistry EDR
+    # views find a well's samples by thing_id (migration 1c2af6c27829).
+    __table_args__ = (Index("ix_nma_chemistry_sampleinfo_thing_id", "thing_id"),)
+
     # PK
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
@@ -779,6 +783,15 @@ class NMA_MinorTraceChemistry(Base):
 
     __tablename__ = "NMA_MinorTraceChemistry"
 
+    # Postgres does not index foreign keys on its own. The water_chemistry EDR
+    # views find a sample's readings through this one (migration 1c2af6c27829).
+    __table_args__ = (
+        Index(
+            "ix_nma_minortracechemistry_chemistry_sample_info_id",
+            "chemistry_sample_info_id",
+        ),
+    )
+
     # PK
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
@@ -849,6 +862,15 @@ class NMA_Radionuclides(Base):
     """
 
     __tablename__ = "NMA_Radionuclides"
+
+    # Postgres does not index foreign keys on its own. The water_chemistry EDR
+    # views find a sample's readings through this one (migration 1c2af6c27829).
+    __table_args__ = (
+        Index(
+            "ix_nma_radionuclides_chemistry_sample_info_id",
+            "chemistry_sample_info_id",
+        ),
+    )
 
     # PK
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -925,6 +947,15 @@ class NMA_MajorChemistry(Base):
     """
 
     __tablename__ = "NMA_MajorChemistry"
+
+    # Postgres does not index foreign keys on its own. The water_chemistry EDR
+    # views find a sample's readings through this one (migration 1c2af6c27829).
+    __table_args__ = (
+        Index(
+            "ix_nma_majorchemistry_chemistry_sample_info_id",
+            "chemistry_sample_info_id",
+        ),
+    )
 
     # PK
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
