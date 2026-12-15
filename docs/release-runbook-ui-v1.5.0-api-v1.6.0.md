@@ -709,14 +709,18 @@ with session_ctx() as s:
         "'Not analyzed on this date')"
     )).scalar(), "of 6 terms")
     print(s.execute(text(
-        "SELECT count(*) FROM lexicon_term_category_association a "
+        "SELECT count(DISTINCT t.term) FROM lexicon_term_category_association a "
         "JOIN lexicon_category c ON c.id = a.category_id "
-        "WHERE c.name = 'edr_water_chemistry_qualifiers'"
-    )).scalar(), "qualifier links")
+        "JOIN lexicon_term t ON t.id = a.term_id "
+        "WHERE c.name = 'edr_water_chemistry_qualifiers' AND t.term IN ("
+        "'Greater than the reported value', "
+        "'Non-detect, below the detection limit', "
+        "'Not analyzed on this date')"
+    )).scalar(), "of 3 qualifier terms linked")
 PY
 ```
 
-Expect `6 of 6 terms` and at least `3 qualifier links`.
+Expect `6 of 6 terms` and `3 of 3 qualifier terms linked`.
 
 ---
 
