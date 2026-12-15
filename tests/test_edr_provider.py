@@ -1157,15 +1157,22 @@ def test_null_units_are_not_logged_as_unlabelled(
 # ------------------------------------------------------ discovery cache
 
 
-def _counting_provider(edr_coverage_provider, monkeypatch, rows, calls):
+def _counting_provider(
+    edr_coverage_provider, monkeypatch, rows, calls, qualifier_rows=()
+):
     """A water_chemistry provider whose discovery query returns ``rows`` for
-    its measured parameters, appending each discovery query to ``calls``."""
+    its measured parameters and ``qualifier_rows`` for its qualifiers,
+    appending each discovery query to ``calls``."""
     provider = edr_coverage_provider("water_chemistry")
     provider._fields = {}
 
     def fetch(sql, params=None):
         calls.append(sql)
-        return rows if "observation_parameter_name AS parameter_name" in sql else []
+        if "observation_parameter_name AS parameter_name" in sql:
+            return rows
+        if "observation_qualifier_name AS parameter_name" in sql:
+            return list(qualifier_rows)
+        return []
 
     monkeypatch.setattr(provider, "_fetch", fetch)
     monkeypatch.setattr(
@@ -1190,9 +1197,16 @@ def test_a_second_provider_within_the_ttl_reuses_the_discovery(
     relation runs no discovery query, and gets every discovered map, not
     only the fields."""
     calls = []
-    first = _counting_provider(edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls)
+    first = _counting_provider(
+        edr_coverage_provider,
+        monkeypatch,
+        _CACHE_ROWS,
+        calls,
+        qualifier_rows=[_unit_row("Calcium qualifier", None, 50)],
+    )
     first_fields = first.get_fields()
     assert calls
+    assert set(first._lexicon_categories) == {"Calcium qualifier"}
 
     calls.clear()
     second = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
@@ -1201,6 +1215,32 @@ def test_a_second_provider_within_the_ttl_reuses_the_discovery(
     assert second._kept_units == first._kept_units == {"CF": "µS/cm"}
     assert second._unit_labels == first._unit_labels
     assert second._lexicon_categories == first._lexicon_categories
+    assert second._published_units == first._published_units
+
+
+def test_a_unit_arriving_while_the_cache_is_warm_is_not_published(
+    edr_coverage_provider, monkeypatch
+):
+    """Calcium was discovered with only mg/L rows, so it is not a mixed-unit
+    parameter in _kept_units. A µg/L row reaching the view before the cached
+    discovery expires must be skipped, not published as mg/L."""
+    calls = []
+    _counting_provider(
+        edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls
+    ).get_fields()
+    warm = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    warm.get_fields()
+    assert "Calcium" not in warm._kept_units
+
+    def row(symbol):
+        return {
+            "observation_parameter_name": "Calcium",
+            "observation_unit_symbol": symbol,
+            "observation_qualifier_name": "Calcium qualifier",
+        }
+
+    assert not warm._is_off_unit(row("mg/L"))
+    assert warm._is_off_unit(row("µg/L"))
 
 
 def test_discovery_runs_again_once_the_ttl_has_passed(

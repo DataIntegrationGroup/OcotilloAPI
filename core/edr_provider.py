@@ -132,6 +132,7 @@ _DISCOVERED_ATTRIBUTES = (
     "_fields",
     "_lexicon_categories",
     "_kept_units",
+    "_published_units",
     "_unit_labels",
 )
 
@@ -228,6 +229,11 @@ class StationEDRProvider(BaseEDRProvider):
         # parameters whose rows report more than one (R13); rows in other
         # units are skipped. Filled by get_fields.
         self._kept_units = {}
+        # parameter name -> the unit symbol (or None) published for it, for
+        # every discovered parameter. A cached discovery can predate a unit
+        # that arrived since; _is_off_unit skips such rows rather than publish
+        # them under this unit. Filled by get_fields.
+        self._published_units = {}
         # parameter name -> the label of its published unit symbol, for every
         # parameter with a unit. Kept off the field dicts, which pygeoapi
         # publishes on /schema. Filled by get_fields.
@@ -411,6 +417,7 @@ class StationEDRProvider(BaseEDRProvider):
         # than publishing values under a unit they are not in.
         kept_units = {}
         kept_unit_labels = {}
+        published_units = {}
         for parameter_name, counts in unit_counts.items():
             # most rows first; ties broken by unit (None last) so the choice
             # is the same on every request
@@ -419,6 +426,7 @@ class StationEDRProvider(BaseEDRProvider):
                 key=lambda item: (-item[1], item[0] is None, str(item[0])),
             )
             unit = ranked[0][0]
+            published_units[parameter_name] = unit
             # NULL in the SQL arrives as None, not the string "NULL".
             # x-ogc-unit is the OGC name pygeoapi publishes on /schema; the
             # label stays off the field dict (see _unit_labels).
@@ -439,6 +447,7 @@ class StationEDRProvider(BaseEDRProvider):
                     ", ".join(f"{n} rows in {u!r}" for u, n in ranked[1:]),
                 )
         self._kept_units = kept_units
+        self._published_units = published_units
         self._unit_labels = kept_unit_labels
 
         # Same prose source as the feature collections, keyed by parameter
@@ -805,16 +814,22 @@ class StationEDRProvider(BaseEDRProvider):
         Whole row, not just that value: in a wide view the row's other
         parameters (e.g. the groundwater level reason) qualify that very
         observation, and must not be published without it.
+
+        Also checked against every parameter's published unit, not only the
+        mixed-unit ones in _kept_units: discovery is cached, so a unit that
+        reached the view since would otherwise be published under the
+        cached one. The SQL row filter (_filters) does not check this, so for
+        up to FIELD_CACHE_TTL_SECONDS /locations may list a station whose
+        only rows are in such a unit.
         """
         for parameter_column_set in self.parameter_columns:
             unit_symbol_column = parameter_column_set["unit_symbol_column"]
+            if unit_symbol_column is None:
+                continue
             name = row[parameter_column_set["name_column"]]
-            if (
-                unit_symbol_column is not None
-                and name in self._kept_units
-                and row[unit_symbol_column] != self._kept_units[name]
-            ):
-                return True
+            for units in (self._kept_units, self._published_units):
+                if name in units and row[unit_symbol_column] != units[name]:
+                    return True
         return False
 
     @staticmethod
