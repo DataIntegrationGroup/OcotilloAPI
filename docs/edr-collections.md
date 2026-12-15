@@ -52,3 +52,5 @@ If qualifiers are to be queried along with observations they *must* be in the sa
 
 # Duplicate Independent Axis Values
 If two records share an independent axis value - e.g. the same timestamp - the record with the lowest `id` is kept whole and the other is skipped with a `warning` level message logged.
+# Discovery Cache
+pygeoapi builds a new provider for every request, and discovering a collection's parameters, units and categories scans its whole backing view. `core/edr_provider.py` caches what discovery finds at the module level for `FIELD_CACHE_TTL_SECONDS` (5 minutes), keyed by database, backing relation and `parameter_columns` spec. A new parameter or unit in the data, or a lexicon change to a category, therefore shows up on EDR responses within 5 minutes, without a relaunch. A discovery that could not read the relation (e.g. the view does not exist yet) is not cached. The cache is per process, so each worker discovers on its own first request.

@@ -81,9 +81,13 @@ Parameters on the same row share an axis index. Only a time axis
 (``PointSeries``) is supported today.
 """
 
+import copy
+import json
 import logging
 import os
 import re
+import threading
+import time
 from datetime import datetime, date
 
 import psycopg2
@@ -113,6 +117,30 @@ TEMPORAL_RS = {
 }
 
 _ENV_RE = re.compile(r"\$\{([^}]+)\}")
+
+# pygeoapi builds a new provider for every request, and discovery
+# (get_fields) scans the whole backing view, so what it finds is cached here
+# for every provider of the same relation. Keyed by connection, relation and
+# parameter_columns spec; see _field_cache_key. A new parameter or unit in the
+# data shows up once its entry expires.
+FIELD_CACHE_TTL_SECONDS = 300
+# key -> (monotonic expiry, {attribute name: discovered value})
+_field_cache = {}
+_field_cache_lock = threading.Lock()
+# what get_fields discovers, all of it cached together
+_DISCOVERED_ATTRIBUTES = (
+    "_fields",
+    "_lexicon_categories",
+    "_kept_units",
+    "_unit_labels",
+)
+
+
+def clear_field_cache():
+    """Drop every cached discovery, so the next provider discovers afresh."""
+    with _field_cache_lock:
+        _field_cache.clear()
+
 
 # The qualifier published where a parameter has no reading at an axis value,
 # e.g. an analyte no sample was analyzed for on a date. A lexicon term (in
@@ -194,10 +222,8 @@ class StationEDRProvider(BaseEDRProvider):
         # Filled by get_fields during discovery, since names come from the data.
         self._lexicon_categories = {}
 
-        # each request loads its own provider, meaning the fields need to be discovered each time.
-        # there is currently no caching mechanism for discovered fields.
-        # if we run into latency issues we may need to implement caching for discovered fields, such
-        # as at the module level (keyed by table name, for example).
+        # Each request loads its own provider; get_fields reuses a discovery
+        # made within FIELD_CACHE_TTL_SECONDS for the same relation.
         # parameter name -> the one unit symbol published for it, for
         # parameters whose rows report more than one (R13); rows in other
         # units are skipped. Filled by get_fields.
@@ -265,6 +291,18 @@ class StationEDRProvider(BaseEDRProvider):
         if self._fields:
             return {name: dict(field) for name, field in self._fields.items()}
 
+        key = self._field_cache_key()
+        with _field_cache_lock:
+            entry = _field_cache.get(key)
+        if entry is not None and entry[0] > time.monotonic():
+            # copies, so a provider's edits never reach the cached values
+            for attribute, value in copy.deepcopy(entry[1]).items():
+                setattr(self, attribute, value)
+            return {name: dict(field) for name, field in self._fields.items()}
+
+        # A discovery that could not read a relation (e.g. the view does not
+        # exist yet) is not cached, so its empty field set does not stick.
+        discovery_failed = False
         fields = {}
 
         # parameter name -> {unit symbol: row count} (symbol None for a
@@ -311,6 +349,7 @@ class StationEDRProvider(BaseEDRProvider):
                 LOGGER.warning(
                     "View may not exist yet (e.g. OpenAPI generation before migrate)."
                 )
+                discovery_failed = True
                 continue
 
             for row in rows:
@@ -407,7 +446,33 @@ class StationEDRProvider(BaseEDRProvider):
         # data, so an undocumented analyte keeps its generated title.
         self._lexicon_categories = lexicon_categories
         self._fields = describe_fields(self.table, fields)
+
+        if not discovery_failed:
+            discovered = copy.deepcopy(
+                {
+                    attribute: getattr(self, attribute)
+                    for attribute in _DISCOVERED_ATTRIBUTES
+                }
+            )
+            with _field_cache_lock:
+                _field_cache[key] = (
+                    time.monotonic() + FIELD_CACHE_TTL_SECONDS,
+                    discovered,
+                )
         return {name: dict(field) for name, field in self._fields.items()}
+
+    def _field_cache_key(self):
+        """The discovery cache key: which database, which relation, and the
+        parameter_columns spec, since two collections may read one relation
+        through different columns."""
+        conn_args = self._conn_args
+        return (
+            conn_args.get("host"),
+            conn_args.get("port"),
+            conn_args.get("dbname"),
+            self.table,
+            json.dumps(self.parameter_columns, sort_keys=True, default=str),
+        )
 
     @property
     def fields(self):
