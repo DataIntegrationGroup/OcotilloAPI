@@ -331,8 +331,9 @@ the maintenance window in 2.5.
 
 **1. Release channel.** "Merge freeze on `staging` in OcotilloUI and
 OcotilloAPI from `<time>` until Release 1.5 is done." Open PRs that are **not**
-in this release and must wait include API #1090, #1091 and UI #382, #427,
-#437, #438, #441. API #1100 (smoke checks) should merge before the freeze.
+in this release and must wait include API #1090, #1091 and UI #382, #441
+(as of 2026-12-15). API #1100 (smoke checks) and UI #439 (version bump)
+should merge before the freeze.
 
 **2. Imports.** Ask whoever runs the well-inventory and water-level CSV imports
 not to import into production between the promotion (4.2) and the end of
