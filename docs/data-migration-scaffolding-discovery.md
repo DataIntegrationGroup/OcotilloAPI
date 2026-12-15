@@ -195,7 +195,11 @@ def planned_migration(
 
 
 def write_change_report(spec: ReportSpec, rows: Sequence[Row], *, mode: Mode) -> Path:
-    """CSV at <REPORT_DIR>/<spec.stem>_<YYYY-MM-DDTHH_MM_SSZ>.csv.
+    """CSV at <REPORT_DIR>/<spec.stem>_<YYYY-MM-DDTHH_MM_SS_ffffffZ>.csv.
+
+    The stamp carries microseconds and the file is opened with mode "x"
+    (exclusive create), so a dry run followed at once by a run, or two
+    concurrent runs, can never overwrite each other's report; a clash raises.
 
     Columns come from spec (the row type's dataclass fields unless overridden),
     never from the rows, so an empty plan still writes a header-only report.
