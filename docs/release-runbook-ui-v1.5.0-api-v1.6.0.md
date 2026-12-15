@@ -136,8 +136,11 @@ The UI side grew on 2026-12-14, when five more PRs merged to UI `staging`:
   route and falls back to Photon without it. That is why the API ships first.
 - **No new `oco` commands are needed** beyond `oco initialize-lexicon` and the
   data-migration dry run (sections 5 and 6).
-- **No smoke-test changes.** `scripts/smoke_test.py` is identical on both
-  branches, so it still runs 13 checks.
+- **Four new smoke checks (#1100).** `scripts/smoke_test.py` now checks the
+  EDR `manual_waterlevels` collection (and that the retired `waterlevels` id
+  is gone), the 1000-item public page cap, a bbox query, and
+  `NGWMN_Lithology`. It runs 17 checks with credentials and 11 anonymously
+  (the other 6 skip).
 
 ### What this release *does* have that needs care
 
@@ -618,7 +621,7 @@ takes the locks described in section 0.
 | Render App Engine configs | | stop, ask |
 | Deploy to Google Cloud | `gcloud app deploy` | **Now the bad window:** schema is new, `v1.5.0` code still serves and its stratigraphy queries fail. Go to section 9 immediately. |
 | Clean up oldest versions | deletes one non-serving version | not blocking; tell the Deployer |
-| Smoke test the deployed service | waits up to 180 s, then checks `/health`, `/docs`, public collections, that `/ogcapi-internal` refuses anonymous callers, and that `/health` reports **1.6.0** | new version is serving; go to section 9 |
+| Smoke test the deployed service | waits up to 180 s, then checks `/health`, `/docs`, public collections, that `/ogcapi-internal` refuses anonymous callers, the EDR `manual_waterlevels` rename, the 1000-item page cap, a bbox query, `NGWMN_Lithology`, and that `/health` reports **1.6.0** (11 checks, anonymous) | new version is serving; go to section 9 |
 
 When the Alembic step goes green, say "API stall over" in the channel.
 
