@@ -1243,6 +1243,52 @@ def test_a_unit_arriving_while_the_cache_is_warm_is_not_published(
     assert warm._is_off_unit(row("µg/L"))
 
 
+def test_a_parameter_arriving_while_the_cache_is_warm_is_not_published(
+    edr_coverage_provider, monkeypatch
+):
+    """A parameter the cached discovery never saw has no chosen unit, so its
+    rows (mg/L and µg/L alike) would be published under the first row's
+    unit. They are skipped, qualifier and all, until the cache expires."""
+    calls = []
+    _counting_provider(
+        edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls
+    ).get_fields()
+    warm = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    warm.get_fields()
+
+    for symbol in ("mg/L", "µg/L"):
+        assert warm._is_off_unit(
+            {
+                "observation_parameter_name": "Sodium",
+                "observation_unit_symbol": symbol,
+                "observation_qualifier_name": "Sodium qualifier",
+            }
+        )
+
+
+def test_a_failed_discovery_does_not_skip_undiscovered_parameters(
+    edr_coverage_provider, monkeypatch
+):
+    """Without a complete discovery there is nothing to compare against, so
+    rows are not skipped for being undiscovered."""
+    provider = edr_coverage_provider("water_chemistry")
+    provider._fields = {}
+
+    def fail(sql, params=None):
+        raise ProviderConnectionError("relation does not exist")
+
+    monkeypatch.setattr(provider, "_fetch", fail)
+    provider.get_fields()
+
+    assert not provider._is_off_unit(
+        {
+            "observation_parameter_name": "Sodium",
+            "observation_unit_symbol": "mg/L",
+            "observation_qualifier_name": "Sodium qualifier",
+        }
+    )
+
+
 def test_discovery_runs_again_once_the_ttl_has_passed(
     edr_coverage_provider, monkeypatch
 ):

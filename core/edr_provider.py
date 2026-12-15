@@ -177,6 +177,12 @@ def categories_from_lexicon(rows):
 class StationEDRProvider(BaseEDRProvider):
     """EDR provider serving CoverageJSON from a flat ogc_* readings view."""
 
+    # Whether get_fields completed a discovery (fresh or cached) that read
+    # every parameter_columns entry. Once it has, _is_off_unit skips rows of
+    # parameters it did not find, which can only have reached the view since
+    # a cached discovery was made.
+    _discovery_complete = False
+
     def __init__(self, provider_def):
         super().__init__(provider_def)
 
@@ -304,6 +310,7 @@ class StationEDRProvider(BaseEDRProvider):
             # copies, so a provider's edits never reach the cached values
             for attribute, value in copy.deepcopy(entry[1]).items():
                 setattr(self, attribute, value)
+            self._discovery_complete = True
             return {name: dict(field) for name, field in self._fields.items()}
 
         # A discovery that could not read a relation (e.g. the view does not
@@ -457,6 +464,7 @@ class StationEDRProvider(BaseEDRProvider):
         self._fields = describe_fields(self.table, fields)
 
         if not discovery_failed:
+            self._discovery_complete = True
             discovered = copy.deepcopy(
                 {
                     attribute: getattr(self, attribute)
@@ -818,15 +826,24 @@ class StationEDRProvider(BaseEDRProvider):
         Also checked against every parameter's published unit, not only the
         mixed-unit ones in _kept_units: discovery is cached, so a unit that
         reached the view since would otherwise be published under the
-        cached one. The SQL row filter (_filters) does not check this, so for
-        up to FIELD_CACHE_TTL_SECONDS /locations may list a station whose
-        only rows are in such a unit.
+        cached one. For the same reason a parameter the discovery did not
+        find at all is skipped: its unit was never chosen, so its rows could
+        mix units under one label. It appears once the cache expires. The
+        SQL row filter (_filters) does not check either, so for up to
+        FIELD_CACHE_TTL_SECONDS /locations may list a station whose only
+        rows are skipped here.
         """
         for parameter_column_set in self.parameter_columns:
             unit_symbol_column = parameter_column_set["unit_symbol_column"]
             if unit_symbol_column is None:
                 continue
             name = row[parameter_column_set["name_column"]]
+            if (
+                self._discovery_complete
+                and name is not None
+                and name not in self._published_units
+            ):
+                return True
             for units in (self._kept_units, self._published_units):
                 if name in units and row[unit_symbol_column] != units[name]:
                     return True
