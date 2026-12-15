@@ -13,7 +13,7 @@ Follow it top to bottom, in order. Do not skip a step because it looks obvious,
 and do not reorder steps.
 
 **This release is not like the last one.** Release 1.4 had no schema
-migrations, so rolling back was a traffic switch. Release 1.5 carries **nine
+migrations, so rolling back was a traffic switch. Release 1.5 carries **ten
 Alembic revisions**, one of which renames a table. Once the deploy's migration
 step has run, the old API code no longer works against the database. Read
 section 0 in full before release day.
@@ -38,7 +38,9 @@ Checked on 2026-12-14 against API `staging` at `a80b3ec3` and UI `staging` at
 `dd2365e1`, and re-checked on 2026-12-15 against API `staging` at `b3fef09f` and
 UI `staging` at `eff43081`. Between those two checks, API #1085 and #1089 and UI
 #427, #437, #438, #440 and #442 merged into `staging`; they are covered below.
-Anything merged into `staging` after `b3fef09f` / `eff43081` is not.
+API #1104 (BDMS-1666, chemistry lookup indexes) was added to the release on
+2026-12-15 after that check, and is covered below too. Anything else merged
+into `staging` after `b3fef09f` / `eff43081` is not.
 
 - **API.** `.release-please-manifest.json` on `production` is `1.5.0`. Since
   then `staging` has 39 `feat:` commits and no breaking-change markers (`!:` or
@@ -83,6 +85,13 @@ Data model and migrations:
   `GET /geocode/address?q=`, viewer-gated, forwarding to the US Census
   geocoder. The new UI's address search calls it. No new secret or environment
   variable.
+- **Chemistry lookup indexes** (#1104, BDMS-1666): revision `1c2af6c27829`
+  adds five plain B-tree indexes, on `chemistry_sample_info_id` in
+  `NMA_MajorChemistry`, `NMA_MinorTraceChemistry` and `NMA_Radionuclides`, and
+  on `thing_id` in `NMA_Chemistry_SampleInfo` and
+  `location_thing_association`. A single-well `water_chemistry`
+  `locations/{id}` request should drop from about 1.6 s to under 100 ms. No
+  data change.
 - **Smoke test** gains four anonymous checks (#1100): `manual_waterlevels`
   listed, the 1,000-feature cap, a bbox query, and `/ngwmn/lithology`.
 
@@ -150,14 +159,19 @@ described. The API side is still the risky one.
 
 ### What this release *does* have that needs care
 
-1. **Nine Alembic revisions, run by the deploy in one transaction.** They are,
+1. **Ten Alembic revisions, run by the deploy in one transaction.** They are,
    in order: `cab78adfe059` (tritium) → `c89d6680bff6` (permission_grant) →
    `7480e4ee69dc` (stratigraphic_interval rename) → `73d27e78571a`
    (release_level) → `7ae4753c9b3e` (manual water-level views) →
    `469c72f7c334` (chemistry view `name`) → `21069ed8c72c` (GiST indexes) →
    `04d4b3a71a68` (water chemistry views rebuilt) → `a7ee91cd499a` (manual
-   water-level unit symbol and label). The last two ran green on staging in the
-   `CD (Staging)` run for #1085 (`df14ffd`).
+   water-level unit symbol and label) → `1c2af6c27829` (chemistry lookup
+   indexes). `04d4b3a71a68` and `a7ee91cd499a` ran green on staging in the
+   `CD (Staging)` run for #1085 (`df14ffd`); `1c2af6c27829` runs in the
+   `CD (Staging)` run for #1104. Its plain `CREATE INDEX` statements hold a
+   lock that blocks writes to the four chemistry tables and
+   `location_thing_association` until the whole transaction commits; reads
+   are not blocked by it.
    `alembic/env.py` wraps the whole run in a single `begin_transaction()`. So:
    - **If any revision fails, all of them roll back.** Production stays on the
      old schema and the old code keeps serving. This is the good case.
@@ -558,9 +572,10 @@ schema and the data migration.
 3. Body: "Release 1.5: promotes staging to production. release-please will cut
    v1.6.0. Runbook: `docs/release-runbook-ui-v1.5.0-api-v1.6.0.md`."
 4. **Files changed** should include:
-   - **nine** new files under `alembic/versions/` (`cab78adfe059`,
+   - **ten** new files under `alembic/versions/` (`cab78adfe059`,
      `c89d6680bff6`, `7480e4ee69dc`, `73d27e78571a`, `7ae4753c9b3e`,
-     `469c72f7c334`, `21069ed8c72c`, `04d4b3a71a68`, `a7ee91cd499a`)
+     `469c72f7c334`, `21069ed8c72c`, `04d4b3a71a68`, `a7ee91cd499a`,
+     `1c2af6c27829`)
    - **two** new files under `data_migrations/migrations/` (`20261105_0001_…`,
      `20261110_0001_…`)
    - `db/thing_geologic_formation_association.py` and `db/permission.py`
@@ -620,7 +635,7 @@ takes the locks described in section 0.
 | Step | What it does | If it fails |
 |---|---|---|
 | Validate release tag | checks the tag looks like `v1.6.0` | stop, ask |
-| Run Alembic migrations (`alembic upgrade head`) | **The nine revisions, in one transaction.** Expect 3 to 10 minutes. The API may stall meanwhile. | Everything rolled back; `v1.5.0` still serving on the old schema. **Stop and post the log.** Do not re-run. A `release_status value(s) not handled` error means 2.4 was skipped or data changed since. |
+| Run Alembic migrations (`alembic upgrade head`) | **The ten revisions, in one transaction.** Expect 3 to 10 minutes. The API may stall meanwhile. | Everything rolled back; `v1.5.0` still serving on the old schema. **Stop and post the log.** Do not re-run. A `release_status value(s) not handled` error means 2.4 was skipped or data changed since. |
 | Report pending data migrations | warns, never fails | Expect a warning naming `20261105_0001_backfill_stratigraphic_intervals`. That is correct. |
 | Render App Engine configs | | stop, ask |
 | Deploy to Google Cloud | `gcloud app deploy` | **Now the bad window:** schema is new, `v1.5.0` code still serves and its stratigraphy queries fail. Go to section 9 immediately. |
@@ -887,7 +902,7 @@ there), and the release driver switches traffic straight after:
 # Database owner, production shell from 2.8, v1.6.0 checkout,
 # as a user that owns the tables (2.8 step 5)
 uv run oco db-info                       # Database: ocotillo
-uv run alembic current                   # a7ee91cd499a (head)
+uv run alembic current                   # 1c2af6c27829 (head)
 uv run alembic downgrade a3b4c5d6e7f8
 uv run alembic current                   # a3b4c5d6e7f8
 ```
@@ -926,7 +941,7 @@ change, Census address search, falls back to Photon without `/geocode/address`.
 
 - **API:** run `hotfix-start` with `base_tag = v1.6.0` → `hotfix/v1.6.1` → a
   `fix:` PR into it. A hotfix that needs a schema change must add a **new**
-  Alembic revision; never edit the nine above. Then merge the forward-merge PR
+  Alembic revision; never edit the ten above. Then merge the forward-merge PR
   into `production` and run `forward-merge` by hand with
   `source_branch = production`. Details: [`release-flow.md`](release-flow.md) →
   "Hotfix".
