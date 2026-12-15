@@ -13,7 +13,7 @@ Follow it top to bottom, in order. Do not skip a step because it looks obvious,
 and do not reorder steps.
 
 **This release is not like the last one.** Release 1.4 had no schema
-migrations, so rolling back was a traffic switch. Release 1.5 carries **seven
+migrations, so rolling back was a traffic switch. Release 1.5 carries **nine
 Alembic revisions**, one of which renames a table. Once the deploy's migration
 step has run, the old API code no longer works against the database. Read
 section 0 in full before release day.
@@ -34,11 +34,11 @@ For background on the branches and workflows, read
 | OcotilloUI | `1.4.1` (hotfix, 2026-11-05) | **`1.5.0`** | By hand, in a PR that edits `package.json` ([OcotilloUI#439](https://github.com/DataIntegrationGroup/OcotilloUI/pull/439), section 3.1) |
 | OcotilloAPI | `v1.5.0` (2026-10-21) | **`v1.6.0`** | Automatically, by release-please, from the commit titles |
 
-Checked on 2026-12-14 against API `staging` at `a80b3ec3` and UI `staging` at
-`dd2365e1`:
+Checked on 2026-12-15 against API `staging` at `df14ffd8` and UI `staging` at
+`eff43081`:
 
 - **API.** `.release-please-manifest.json` on `production` is `1.5.0`. Since
-  then `staging` has 17 `feat:` commits and no breaking-change markers (`!:` or
+  then `staging` has 28 `feat:` commits and no breaking-change markers (`!:` or
   `BREAKING CHANGE`), so release-please will cut **`v1.6.0`**. If the Release PR
   in step 4.4 shows any number other than `1.6.0`, stop and ask.
 - **UI.** The UI has no version tags or GitHub releases, only
@@ -65,6 +65,13 @@ Data model and migrations:
   **`manual_waterlevels`**, backed by the new `ogc_manual_waterlevels` view
   (#1062, BDMS-1599), and the water-chemistry views gain a `name` column. This
   changes a public URL. See "External consumers" below.
+- **Water-chemistry EDR collection** reworked (#1085, BDMS-1631): rebuilt
+  views (`04d4b3a71a68`), qualifiers published as CoverageJSON categories from
+  the new `edr_water_chemistry_qualifiers` lexicon category, and unit symbol
+  and label columns on the manual water-level views (`a7ee91cd499a`).
+- **Census geocode proxy** (#1089, BDMS-1648): a new viewer-gated `/geocode`
+  route that calls `geocoding.geo.census.gov`. No new configuration; the UI
+  side (OcotilloUI #438) is not in this release.
 - **GiST indexes** on the point column of the OGC materialized views (#1079,
   BDMS-1612; discovery in #1077, BDMS-1609).
 
@@ -92,15 +99,30 @@ CI and docs only (no runtime effect): rate-limiting options (#1078,
 BDMS-1610), ingestion guides (#1086, #1087), ADR6 and permission-grant
 vocabulary docs, Dagster+ runner pinning (#1045, #1065), dependency bumps.
 
-### UI changes (`staging` vs `production`: 5 files)
+### UI changes (`staging` vs `production`: 106 files)
 
-- The wells list column **"Completed" is renamed "Drill Date"** (#433,
-  BDMS-1530), in the list and in the map CSV export.
-- In **Settings → internal collections**, the CSV button is disabled for the
-  water chemistry and water levels collections, which cannot export (#432,
-  BDMS-1536).
+The UI side grew on 2026-12-14, when five more PRs merged to UI `staging`:
 
-The UI side of this release is small. The API side is not.
+- **Projects as a top-level resource**, with a boundary preview; the wells,
+  contacts and lexicon list pages move to the new DataTable; the wells CSV
+  export follows the project filter; and a new **contact show page** with an
+  associated-sites table, report actions and a map with a basemap picker
+  (#427, BDMS-1515, rolling up BDMS-1259, -1158, -1144, -1216, -1255). This
+  is the bulk of the diff.
+- **Census geocoding in the map search** (#438, BDMS-1648). Address-shaped
+  queries also ask the API's new `GET /geocode/address` (API #1089) and show
+  an "Approximate · Census" row first. Against an API without the route it
+  quietly falls back to today's Photon-only list.
+- The chemistry report is renamed the **Water Monitoring Report** (#442,
+  BDMS-1641).
+- Wells list column **"Completed" is now "Drill Date"** (#433, BDMS-1530),
+  in the list and in the map CSV export.
+- **Settings → internal collections**: CSV is disabled for the EDR
+  collections `water_chemistry`, `waterlevels` and `manual_waterlevels`,
+  which cannot export (#432, #440; BDMS-1536).
+- Test-only: the Field Compilation Notes render-diff harness and a Cypress
+  bump to 15.21 (#437, BDMS-1633a). That bump is what fixed the Cypress CI
+  failures seen on 2026-12-14.
 
 ### What this release does *not* have
 
@@ -108,9 +130,10 @@ The UI side of this release is small. The API side is not.
   `.env.example` changed only in comments and local-development defaults.
 - **No Authentik group changes.** `permission_grant` is a table only; no route
   is gated on it yet.
-- **No API route was added or removed** that either UI version calls. The
-  production UI (`1.4.1`) works against API `v1.6.0`, and the new UI works
-  against `v1.5.0`.
+- **No API route was removed** that either UI version calls. The production
+  UI (`1.4.1`) works against API `v1.6.0`. The new UI also works against
+  `v1.5.0`, except that Census geocoding needs API `v1.6.0`'s `/geocode`
+  route and falls back to Photon without it. That is why the API ships first.
 - **No new `oco` commands are needed** beyond `oco initialize-lexicon` and the
   data-migration dry run (sections 5 and 6).
 - **No smoke-test changes.** `scripts/smoke_test.py` is identical on both
@@ -118,11 +141,13 @@ The UI side of this release is small. The API side is not.
 
 ### What this release *does* have that needs care
 
-1. **Seven Alembic revisions, run by the deploy in one transaction.** They are,
+1. **Nine Alembic revisions, run by the deploy in one transaction.** They are,
    in order: `cab78adfe059` (tritium) → `c89d6680bff6` (permission_grant) →
    `7480e4ee69dc` (stratigraphic_interval rename) → `73d27e78571a`
    (release_level) → `7ae4753c9b3e` (manual water-level views) →
-   `469c72f7c334` (chemistry view `name`) → `21069ed8c72c` (GiST indexes).
+   `469c72f7c334` (chemistry view `name`) → `21069ed8c72c` (GiST indexes) →
+   `04d4b3a71a68` (water-chemistry EDR views rebuilt) → `a7ee91cd499a` (unit
+   symbol and label on the manual water-level views).
    `alembic/env.py` wraps the whole run in a single `begin_transaction()`. So:
    - **If any revision fails, all of them roll back.** Production stays on the
      old schema and the old code keeps serving. This is the good case.
@@ -145,23 +170,21 @@ The UI side of this release is small. The API side is not.
    applied to production** by the Data Migrations run of 2026-11-16
    ([run 43979027365](https://github.com/DataIntegrationGroup/OcotilloAPI/actions/runs/43979027365),
    1,128 readings changed). Do not apply it again.
-5. **`oco initialize-lexicon` must run against production** after the deploy
-   (section 5), to add the two new organizations and one new groundwater-level
-   reason. The Alembic revisions seed their own terms; these three are only in
-   `core/lexicon.json`.
+5. **`oco initialize-lexicon` must run against production before the deploy
+   is approved** (4.5a and section 5). It adds two organizations, a
+   groundwater-level reason, and the `edr_water_chemistry_qualifiers` category
+   with its three terms. The Alembic revisions seed their own terms; these are
+   only in `core/lexicon.json`, and the water-chemistry EDR collection reads
+   its qualifier categories from the database.
 6. **The public EDR collection is renamed.** `/ogcapi/collections/waterlevels`
    becomes `/ogcapi/collections/manual_waterlevels`, and transducer readings are
    no longer in it. Together with the 1,000-feature cap, this can break external
    scripts. Say so in the release notes (section 11).
 7. **The Dagster+ prod code location redeploys on the promotion merge**, before
    the Alembic step runs. See 4.2.
-8. **Known UI gap: the CSV button for `manual_waterlevels`.** UI #432 disables
-   CSV for collection ids `water_chemistry` and `waterlevels`. The API now names
-   that collection `manual_waterlevels`, so on the internal-collections panel its
-   CSV button is enabled and fails the same way BDMS-1536 reported.
-   [OcotilloUI#440](https://github.com/DataIntegrationGroup/OcotilloUI/pull/440)
-   fixes it and should merge before the freeze. If it doesn't, ship this as a
-   known issue.
+8. **The UI promotion is much bigger than it was on 2026-12-14** (106 files,
+   mostly the Projects and contacts work in #427). Give the staging
+   click-through in 3.5 real time, especially Projects and the contact page.
 
 ### External consumers
 
@@ -308,8 +331,8 @@ the maintenance window in 2.5.
 
 **1. Release channel.** "Merge freeze on `staging` in OcotilloUI and
 OcotilloAPI from `<time>` until Release 1.5 is done." Open PRs that are **not**
-in this release and must wait include API #1089, #1090, #1091 and UI #427,
-#437, #438.
+in this release and must wait include API #1090, #1091 and UI #382, #427,
+#437, #438, #441. API #1100 (smoke checks) should merge before the freeze.
 
 **2. Imports.** Ask whoever runs the well-inventory and water-level CSV imports
 not to import into production between the promotion (4.2) and the end of
@@ -338,7 +361,8 @@ Unchanged from the last release. Follow
 [2.6 in the 1.4 runbook](release-runbook-ui-v1.4.0-api-v1.5.0.md#26-set-up-the-staging-smoke-test):
 confirm you are in `OGC.Internal`, install `uv`, mint a staging API key named
 `release-1.5-smoke-<your name>`, practise copying an Authentik token, and dry
-run 3.3 today. It must end `13 passed, 0 failed, 0 skipped`.
+run 3.3 today. It must end `17 passed, 0 failed, 0 skipped` (13 before
+API #1100 merges).
 
 ### 2.7 Check the Dagster+ schedule (Database owner or ingestion owner)
 
@@ -453,7 +477,7 @@ uv run python -m scripts.smoke_test \
 unset SMOKE_API_KEY SMOKE_TOKEN
 ```
 
-Expect `13 passed, 0 failed, 0 skipped`. The table "Reading the result" in the
+Expect `17 passed, 0 failed, 0 skipped` (13 if #1100 has not merged). The table "Reading the result" in the
 1.4 runbook still applies.
 
 ### 3.4 Check the new API features on staging
@@ -467,7 +491,8 @@ curl -s -o /dev/null -w '%{http_code}\n' "$B/ogcapi/collections/actively_monitor
 ```
 
 Expect `manual_waterlevels` alone from the first command and `400` from the
-second.
+second. With API #1100 merged, 3.3 already covers both, plus a `bbox=` query
+and `/ngwmn/lithology`; these two commands are then only a cross-check.
 
 ### 3.5 Click through the staging UI
 
@@ -475,13 +500,20 @@ Open <https://ocotillo-staging.newmexicowaterdata.org> in a private window:
 
 - [ ] The side-navigation footer reads **v1.5.0**
 - [ ] Sign-in works and lands on the dashboard
-- [ ] Wells list shows a **Drill Date** column (no "Completed"); sort and
-      filter by site name work
+- [ ] Wells list (new DataTable) shows a **Drill Date** column (no
+      "Completed"); sort and filter by site name work; CSV export respects a
+      project filter
+- [ ] **Projects** opens from the navigation, lists projects, and a project
+      shows its boundary preview
+- [ ] Contacts list loads; a **contact page** shows its associated sites and
+      its map
+- [ ] Map search: an address such as "3308 N Fowler St, Hobbs, NM" shows an
+      "Approximate · Census" row first (staging API has `/geocode`)
 - [ ] A well detail page loads with its map
 - [ ] HydroSync opens
-- [ ] Settings → internal collections: CSV is disabled for water chemistry
-      and `manual_waterlevels` (if #440 merged; item 8 in section 0)
-- [ ] A chemistry report generates
+- [ ] Settings → internal collections: CSV is disabled for `water_chemistry`
+      and `manual_waterlevels`
+- [ ] The **Water Monitoring Report** (formerly chemistry report) generates
 
 Do not publish HydroSync data on staging just to test it.
 
@@ -512,9 +544,9 @@ schema and the data migration.
 3. Body: "Release 1.5: promotes staging to production. release-please will cut
    v1.6.0. Runbook: `docs/release-runbook-ui-v1.5.0-api-v1.6.0.md`."
 4. **Files changed** should include:
-   - **seven** new files under `alembic/versions/` (`cab78adfe059`,
+   - **nine** new files under `alembic/versions/` (`cab78adfe059`,
      `c89d6680bff6`, `7480e4ee69dc`, `73d27e78571a`, `7ae4753c9b3e`,
-     `469c72f7c334`, `21069ed8c72c`)
+     `469c72f7c334`, `21069ed8c72c`, `04d4b3a71a68`, `a7ee91cd499a`)
    - **two** new files under `data_migrations/migrations/` (`20261105_0001_…`,
      `20261110_0001_…`)
    - `db/thing_geologic_formation_association.py` and `db/permission.py`
@@ -561,6 +593,14 @@ appears within about 5 minutes, stop. Never create the tag by hand.
 <https://github.com/DataIntegrationGroup/OcotilloAPI/releases>: `v1.6.0` is
 the latest release. Post the link.
 
+### 4.5a Seed the lexicon (Database owner), before the deploy
+
+Run section 5 **now**, from the `v1.6.0` tag that 4.5 just confirmed, and wait
+for the Database owner to post the verification output. It only inserts into
+the lexicon tables, whose shape this release does not change, so it is safe
+against the old schema with `v1.5.0` still serving. Doing it before the deploy
+means the new code never serves without its terms.
+
 ### 4.6 Approve the deploy (Deployer)
 
 `deploy-production` waits for review. The Deployer opens the run → **Review
@@ -574,7 +614,7 @@ takes the locks described in section 0.
 | Step | What it does | If it fails |
 |---|---|---|
 | Validate release tag | checks the tag looks like `v1.6.0` | stop, ask |
-| Run Alembic migrations (`alembic upgrade head`) | **The seven revisions, in one transaction.** Expect 3 to 10 minutes. The API may stall meanwhile. | Everything rolled back; `v1.5.0` still serving on the old schema. **Stop and post the log.** Do not re-run. A `release_status value(s) not handled` error means 2.4 was skipped or data changed since. |
+| Run Alembic migrations (`alembic upgrade head`) | **The nine revisions, in one transaction.** Expect 3 to 10 minutes. The API may stall meanwhile. | Everything rolled back; `v1.5.0` still serving on the old schema. **Stop and post the log.** Do not re-run. A `release_status value(s) not handled` error means 2.4 was skipped or data changed since. |
 | Report pending data migrations | warns, never fails | Expect a warning naming `20261105_0001_backfill_stratigraphic_intervals`. That is correct. |
 | Render App Engine configs | | stop, ask |
 | Deploy to Google Cloud | `gcloud app deploy` | **Now the bad window:** schema is new, `v1.5.0` code still serves and its stratigraphy queries fail. Go to section 9 immediately. |
@@ -611,17 +651,30 @@ sections 5 and 6. Don't leave it open overnight.
 
 ## 5. Seed the lexicon: `oco initialize-lexicon` (Database owner)
 
-`core/lexicon.json` gained three terms that no Alembic revision inserts:
+**Run this at step 4.5a, before the deploy is approved.**
+
+`core/lexicon.json` gained six terms and one category that no Alembic
+revision inserts:
 
 | Term | Category |
 |---|---|
 | Anthony Water & Sanitation District | organization |
 | Bramasole Farm | organization |
 | Reported unit is not a length unit | groundwater_level_reason |
+| Greater than the reported value | edr_water_chemistry_qualifiers (new) |
+| Non-detect, below the detection limit | edr_water_chemistry_qualifiers (new) |
+| Not analyzed on this date | edr_water_chemistry_qualifiers (new) |
 
-The API validates request bodies against `lexicon.json` but the database
-enforces foreign keys against `lexicon_term`. Until this runs, a contact or
-import naming either organization passes validation and then fails on insert.
+Why it matters:
+
+- The API validates request bodies against `lexicon.json` but the database
+  enforces foreign keys against `lexicon_term`. Without the seed, a contact or
+  import naming either organization passes validation and then fails on
+  insert.
+- The `water_chemistry` EDR collection (#1085, BDMS-1631) reads the
+  qualifier category from the database to publish its CoverageJSON
+  categories. Without the seed it logs every qualifier as uncategorized and
+  leaves "Not analyzed on this date" unfilled.
 
 In the production shell from 2.8, switch the checkout to the release tag
 first, so the seed reads the released `lexicon.json`:
@@ -646,14 +699,22 @@ from sqlalchemy import text
 from db.engine import session_ctx
 with session_ctx() as s:
     print(s.execute(text(
-        "SELECT term FROM lexicon_term WHERE term IN ("
+        "SELECT count(*) FROM lexicon_term WHERE term IN ("
         "'Anthony Water & Sanitation District', 'Bramasole Farm', "
-        "'Reported unit is not a length unit')"
-    )).scalars().all())
+        "'Reported unit is not a length unit', "
+        "'Greater than the reported value', "
+        "'Non-detect, below the detection limit', "
+        "'Not analyzed on this date')"
+    )).scalar(), "of 6 terms")
+    print(s.execute(text(
+        "SELECT count(*) FROM lexicon_term_category_association a "
+        "JOIN lexicon_category c ON c.id = a.category_id "
+        "WHERE c.name = 'edr_water_chemistry_qualifiers'"
+    )).scalar(), "qualifier links")
 PY
 ```
 
-Expect all three terms in the list.
+Expect `6 of 6 terms` and at least `3 qualifier links`.
 
 ---
 
@@ -749,9 +810,7 @@ Start only after section 4 is done and the API is healthy.
    already live. Runbook: OcotilloAPI
    `docs/release-runbook-ui-v1.5.0-api-v1.6.0.md`."
 4. **Files changed**: `package.json` shows `"version": "1.5.0"` (if it says
-   `1.4.1`, go back to 3.1). Expect about 8 files: `package.json`,
-   `package-lock.json`, the five files of #432 and #433 (one of them a Cypress
-   spec), and the test file #440 adds to.
+   `1.4.1`, go back to 3.1). Expect about 106 files, most of them from #427.
 5. Green checks, one approval, then merge with **Create a merge commit**.
 
 ### 7.2 Watch the deploy
@@ -771,15 +830,18 @@ If **deploy** fails, check which version serves (2.2) before anything else.
 - [ ] Footer reads **v1.5.0**, environment badge reads production
 - [ ] Sign-in works
 - [ ] Wells list shows **Drill Date**; filter by site name works
+- [ ] Projects and a contact page load
+- [ ] Map search returns an "Approximate · Census" row for an address
 - [ ] A well detail page loads with its map
 - [ ] HydroSync opens
-- [ ] A chemistry report generates with drinking water standards
+- [ ] The Water Monitoring Report generates with drinking water standards
 - [ ] Settings → internal collections loads, `manual_waterlevels` is listed
+      with CSV disabled
 - [ ] No red errors in the browser console on these pages
 
 ### 8.2 Production smoke test with credentials (optional)
 
-The deploy's smoke test ran anonymously (7 checks). If you have a
+The deploy's smoke test ran anonymously (11 checks with #1100, 7 without). If you have a
 **production** API key and are in `OGC.Internal`, run 3.3 against
 `https://ocotillo-api.newmexicowaterdata.org` with production credentials.
 
@@ -832,7 +894,7 @@ there), and the release driver switches traffic straight after:
 # Database owner, production shell from 2.8, v1.6.0 checkout,
 # as a user that owns the tables (2.8 step 5)
 uv run oco db-info                       # Database: ocotillo
-uv run alembic current                   # 21069ed8c72c (head)
+uv run alembic current                   # a7ee91cd499a (head)
 uv run alembic downgrade a3b4c5d6e7f8
 uv run alembic current                   # a3b4c5d6e7f8
 ```
@@ -859,8 +921,9 @@ What the downgrade costs:
 **Case C: data is wrong.** Restoring the 4.1 backup is the last resort and the
 Database owner's decision alone. It loses every write since the backup.
 
-If you roll back the API, the UI can stay on `v1.5.0`; its two changes don't
-depend on the API version.
+If you roll back the API, the UI can stay on `v1.5.0`: Census geocoding falls
+back to Photon-only search without the API's `/geocode` route, and nothing
+else in the UI depends on the API version.
 
 ---
 
@@ -868,7 +931,7 @@ depend on the API version.
 
 - **API:** run `hotfix-start` with `base_tag = v1.6.0` → `hotfix/v1.6.1` → a
   `fix:` PR into it. A hotfix that needs a schema change must add a **new**
-  Alembic revision; never edit the seven above. Then merge the forward-merge PR
+  Alembic revision; never edit the nine above. Then merge the forward-merge PR
   into `production` and run `forward-merge` by hand with
   `source_branch = production`. Details: [`release-flow.md`](release-flow.md) →
   "Hotfix".
@@ -889,7 +952,9 @@ depend on the API version.
 - [ ] Release notes sent, including for **external OGC users**: `waterlevels`
       → `manual_waterlevels`, the 1,000-feature page cap on `/ogcapi`, tritium
       on the minor-chemistry layers, and the expanded NGWMN lithology
-- [ ] Release notes for staff: "Completed" is now "Drill Date"; HydroSync
+- [ ] Release notes for staff: Projects and the contact page; Census results
+      in the map search (marked "Approximate"); the chemistry report is now the
+      Water Monitoring Report; "Completed" is now "Drill Date"; HydroSync
       overwrite now keeps readings outside the uploaded span; imported water
       levels on public wells are now public
 - [ ] Anything wrong or unclear in this runbook raised as a PR
