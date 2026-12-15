@@ -79,6 +79,22 @@ def ogc_app():
     return create_api_app()
 
 
+@pytest.fixture(autouse=True)
+def _clear_edr_field_cache():
+    """Start each test with no cached EDR discovery.
+
+    StationEDRProvider caches what get_fields discovers per relation, so a
+    discovery one test stubs (or builds from its own table) would otherwise be
+    served to the next test reading the same relation.
+    """
+    # Imported here so collecting tests does not require pygeoapi.
+    from core.edr_provider import clear_field_cache
+
+    clear_field_cache()
+    yield
+    clear_field_cache()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _setup_test_db():
     """Reset schema once per session; tests share DB state, so keep isolation in fixtures."""
@@ -1289,6 +1305,8 @@ def edr_coverage_provider():
         collection = next(c for c in EDR_COLLECTIONS if c["id"] == collection_id)
 
         provider = object.__new__(StationEDRProvider)
+        # no database; get_fields keys its discovery cache on these
+        provider._conn_args = {}
         provider.table = collection["table"]
         provider.parameter_columns = collection["parameter_columns"]
         provider.independent_axis = collection["independent_axis"]["axis"]
@@ -1304,6 +1322,8 @@ def edr_coverage_provider():
         provider.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
         # as get_fields leaves it when every parameter has a single unit
         provider._kept_units = {}
+        # get_fields fills this with every parameter's published unit
+        provider._published_units = {}
         # get_fields fills this from the lexicon during discovery, keyed by
         # parameter name. Without a database nothing is discovered, so no
         # parameter has categories; tests that need them set it by name, e.g.

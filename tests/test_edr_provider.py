@@ -10,7 +10,7 @@ import logging
 import textwrap
 import pytest
 import yaml
-from pygeoapi.provider.base import ProviderNoDataError
+from pygeoapi.provider.base import ProviderConnectionError, ProviderNoDataError
 
 from core.edr_provider import (
     NOT_REPORTED,
@@ -1152,3 +1152,221 @@ def test_null_units_are_not_logged_as_unlabelled(
         provider.get_fields()
 
     assert _unlabelled_unit_warnings(caplog) == []
+
+
+# ------------------------------------------------------ discovery cache
+
+
+def _counting_provider(
+    edr_coverage_provider, monkeypatch, rows, calls, qualifier_rows=()
+):
+    """A water_chemistry provider whose discovery query returns ``rows`` for
+    its measured parameters and ``qualifier_rows`` for its qualifiers,
+    appending each discovery query to ``calls``."""
+    provider = edr_coverage_provider("water_chemistry")
+    provider._fields = {}
+
+    def fetch(sql, params=None):
+        calls.append(sql)
+        if "observation_parameter_name AS parameter_name" in sql:
+            return rows
+        if "observation_qualifier_name AS parameter_name" in sql:
+            return list(qualifier_rows)
+        return []
+
+    monkeypatch.setattr(provider, "_fetch", fetch)
+    monkeypatch.setattr(
+        provider,
+        "_create_lexicon_categories",
+        lambda category: [{"id": NOT_REPORTED, "label": {"en": NOT_REPORTED}}],
+    )
+    return provider
+
+
+_CACHE_ROWS = [
+    _unit_row("CF", "mS/cm", 3, "millisiemens per centimeter"),
+    _unit_row("CF", "µS/cm", 721, "microsiemens per centimeter"),
+    _unit_row("Calcium", "mg/L", 50, "milligrams per liter"),
+]
+
+
+def test_a_second_provider_within_the_ttl_reuses_the_discovery(
+    edr_coverage_provider, monkeypatch
+):
+    """pygeoapi builds a provider per request; the second one for the same
+    relation runs no discovery query, and gets every discovered map, not
+    only the fields."""
+    calls = []
+    first = _counting_provider(
+        edr_coverage_provider,
+        monkeypatch,
+        _CACHE_ROWS,
+        calls,
+        qualifier_rows=[_unit_row("Calcium qualifier", None, 50)],
+    )
+    first_fields = first.get_fields()
+    assert calls
+    assert set(first._lexicon_categories) == {"Calcium qualifier"}
+
+    calls.clear()
+    second = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    assert second.get_fields() == first_fields
+    assert calls == []
+    assert second._kept_units == first._kept_units == {"CF": "µS/cm"}
+    assert second._unit_labels == first._unit_labels
+    assert second._lexicon_categories == first._lexicon_categories
+    assert second._published_units == first._published_units
+
+
+def test_a_unit_arriving_while_the_cache_is_warm_is_not_published(
+    edr_coverage_provider, monkeypatch
+):
+    """Calcium was discovered with only mg/L rows, so it is not a mixed-unit
+    parameter in _kept_units. A µg/L row reaching the view before the cached
+    discovery expires must be skipped, not published as mg/L."""
+    calls = []
+    _counting_provider(
+        edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls
+    ).get_fields()
+    warm = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    warm.get_fields()
+    assert "Calcium" not in warm._kept_units
+
+    def row(symbol):
+        return {
+            "observation_parameter_name": "Calcium",
+            "observation_unit_symbol": symbol,
+            "observation_qualifier_name": "Calcium qualifier",
+        }
+
+    assert not warm._is_off_unit(row("mg/L"))
+    assert warm._is_off_unit(row("µg/L"))
+
+
+def test_a_parameter_arriving_while_the_cache_is_warm_is_not_published(
+    edr_coverage_provider, monkeypatch
+):
+    """A parameter the cached discovery never saw has no chosen unit, so its
+    rows (mg/L and µg/L alike) would be published under the first row's
+    unit. They are skipped, qualifier and all, until the cache expires."""
+    calls = []
+    _counting_provider(
+        edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls
+    ).get_fields()
+    warm = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    warm.get_fields()
+
+    for symbol in ("mg/L", "µg/L"):
+        assert warm._is_off_unit(
+            {
+                "observation_parameter_name": "Sodium",
+                "observation_unit_symbol": symbol,
+                "observation_qualifier_name": "Sodium qualifier",
+            }
+        )
+
+
+def test_a_failed_discovery_does_not_skip_undiscovered_parameters(
+    edr_coverage_provider, monkeypatch
+):
+    """Without a complete discovery there is nothing to compare against, so
+    rows are not skipped for being undiscovered."""
+    provider = edr_coverage_provider("water_chemistry")
+    provider._fields = {}
+
+    def fail(sql, params=None):
+        raise ProviderConnectionError("relation does not exist")
+
+    monkeypatch.setattr(provider, "_fetch", fail)
+    provider.get_fields()
+
+    assert not provider._is_off_unit(
+        {
+            "observation_parameter_name": "Sodium",
+            "observation_unit_symbol": "mg/L",
+            "observation_qualifier_name": "Sodium qualifier",
+        }
+    )
+
+
+def test_discovery_runs_again_once_the_ttl_has_passed(
+    edr_coverage_provider, monkeypatch
+):
+    import core.edr_provider as edr_provider
+
+    now = [1000.0]
+    monkeypatch.setattr(edr_provider.time, "monotonic", lambda: now[0])
+
+    calls = []
+    _counting_provider(
+        edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls
+    ).get_fields()
+
+    now[0] += edr_provider.FIELD_CACHE_TTL_SECONDS - 1
+    calls.clear()
+    _counting_provider(edr_coverage_provider, monkeypatch, [], calls).get_fields()
+    assert calls == []
+
+    now[0] += 2
+    rediscovered = _counting_provider(
+        edr_coverage_provider,
+        monkeypatch,
+        [_unit_row("Sodium", "mg/L", 7, "milligrams per liter")],
+        calls,
+    )
+    assert set(rediscovered.get_fields()) == {"Sodium"}
+    assert calls
+
+
+def test_mutating_a_returned_field_does_not_leak_into_the_next_call(
+    edr_coverage_provider, monkeypatch
+):
+    """pygeoapi's get_collection_schema edits the returned dicts in place;
+    neither the provider's own fields nor the cache may see it."""
+    calls = []
+    first = _counting_provider(edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls)
+    fields = first.get_fields()
+    fields["CF"]["x-ogc-role"] = "primary-geometry"
+    fields["CF"].pop("x-ogc-unit")
+    first._kept_units["CF"] = "mS/cm"
+
+    assert first.get_fields()["CF"]["x-ogc-unit"] == "µS/cm"
+    assert "x-ogc-role" not in first.get_fields()["CF"]
+
+    second = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    assert second.get_fields()["CF"]["x-ogc-unit"] == "µS/cm"
+    assert "x-ogc-role" not in second.get_fields()["CF"]
+    assert second._kept_units == {"CF": "µS/cm"}
+
+
+def test_a_failed_discovery_is_not_cached(edr_coverage_provider, monkeypatch):
+    """The view may not exist yet (OpenAPI generation before migrate); the
+    empty field set that leaves must not stick for the TTL."""
+    missing = edr_coverage_provider("water_chemistry")
+    missing._fields = {}
+
+    def fail(sql, params=None):
+        raise ProviderConnectionError("relation does not exist")
+
+    monkeypatch.setattr(missing, "_fetch", fail)
+    assert missing.get_fields() == {}
+
+    calls = []
+    later = _counting_provider(edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls)
+    assert set(later.get_fields()) == {"CF", "Calcium"}
+    assert calls
+
+
+def test_providers_for_other_databases_do_not_share_a_discovery(
+    edr_coverage_provider, monkeypatch
+):
+    calls = []
+    _counting_provider(
+        edr_coverage_provider, monkeypatch, _CACHE_ROWS, calls
+    ).get_fields()
+
+    calls.clear()
+    other = _counting_provider(edr_coverage_provider, monkeypatch, [], calls)
+    other._conn_args = {"dbname": "another_database"}
+    assert other.get_fields() == {}
+    assert calls
