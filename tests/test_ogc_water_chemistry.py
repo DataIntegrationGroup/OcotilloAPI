@@ -44,6 +44,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.orm import object_session
 
 from alembic import command
 
@@ -1661,7 +1662,7 @@ def _relkinds() -> dict[str, str]:
         )
 
 
-def test_migration_round_trip(water_well_thing, legacy_readings):
+def test_migration_round_trip(location, water_well_thing, legacy_readings):
     """Downgrading to the parent revision restores 469c72f7c334's
     materialized views; upgrading again
     replaces them with plain views carrying the same readings.
@@ -1671,7 +1672,17 @@ def test_migration_round_trip(water_well_thing, legacy_readings):
     with IF EXISTS.
     """
     cfg = _alembic_config()
+    thing_id = water_well_thing.id
     assert _relkinds() == {PUBLIC_VIEW: "v", INTERNAL_VIEW: "v"}
+
+    # The location and water_well_thing fixtures yield from inside their
+    # sessions, which sit idle in a transaction holding read locks on
+    # location_thing_association and notes. The downgrade passes through
+    # 1c2af6c27829, whose DROP INDEX on location_thing_association needs an
+    # exclusive lock and would wait on them forever. End those transactions
+    # first; the fixtures' teardown opens new ones.
+    for fixture_object in (location, water_well_thing):
+        object_session(fixture_object).commit()
 
     engine.dispose()
     try:
@@ -1687,5 +1698,5 @@ def test_migration_round_trip(water_well_thing, legacy_readings):
         engine.dispose()
 
     assert _relkinds() == {PUBLIC_VIEW: "v", INTERNAL_VIEW: "v"}
-    published = {row["id"] for row in _rows(INTERNAL_VIEW, water_well_thing.id)}
+    published = {row["id"] for row in _rows(INTERNAL_VIEW, thing_id)}
     assert published == set(legacy_readings.values())
