@@ -151,15 +151,24 @@ Row = TypeVar("Row")
 log = logging.getLogger("data_migrations")
 
 REPORT_DIR_ENV = "OCO_DATA_MIGRATION_REPORT_DIR"  # default: ./reports
+ID_BATCH_SIZE = 5000  # pg8000 caps a statement at 32767 bind parameters
 
 
 @dataclass
 class Plan(Generic[Row]):
     """What a migration would do. Built read-only; never written to."""
     rows: list[Row]                      # one entry per change, usually a frozen dataclass
-    skipped: list[str] = field(default_factory=list)   # human notes, logged and reported
-    warnings: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)   # human notes, logged only
+    warnings: list[str] = field(default_factory=list)  # logged only
     abort_reason: str | None = None      # set -> run raises before any write; dry run logs it
+
+
+@dataclass(frozen=True)
+class ReportSpec:
+    stem: str                       # file name prefix
+    row_type: type                  # dataclass; its fields are the CSV columns
+    columns: Sequence[str] | None = None   # override/order; default = row_type fields
+    include_mode: bool = False      # add a leading `mode` column (dry_run | run)
 
 
 def planned_migration(
@@ -170,7 +179,7 @@ def planned_migration(
     description: str,
     plan: Callable[[Session], Plan[Row]],
     apply: Callable[[Session, Plan[Row]], None],
-    report: str | None = None,                    # report file stem; None = no CSV
+    report: ReportSpec | None = None,             # None = no CSV
     describe_row: Callable[[Row], str] = str,     # one log line per row
     verify: Callable[[Session, Plan[Row]], None] | None = None,
     is_repeatable: bool = False,
@@ -185,13 +194,18 @@ def planned_migration(
     """
 
 
-def write_change_report(
-    stem: str, rows: Sequence[Row], *, mode: Mode, columns: Sequence[str] | None = None
-) -> Path:
-    """CSV at <REPORT_DIR>/<stem>_<YYYY-MM-DDTHH_MM_SSZ>.csv, with a `mode` column.
+def write_change_report(spec: ReportSpec, rows: Sequence[Row], *, mode: Mode) -> Path:
+    """CSV at <REPORT_DIR>/<spec.stem>_<YYYY-MM-DDTHH_MM_SSZ>.csv.
 
-    Columns default to the dataclass fields of the rows. A filesystem write,
-    deliberately outside the transaction: a dry run's report survives rollback.
+    Columns come from spec (the row type's dataclass fields unless overridden),
+    never from the rows, so an empty plan still writes a header-only report.
+    The `mode` column is opt-in so existing report layouts stay byte-compatible.
+    A filesystem write, deliberately outside the transaction: a dry run's report
+    survives rollback.
+
+    The report holds Plan.rows only. Plan.skipped and Plan.warnings go to the
+    log. A migration that wants skipped items in the CSV models them as rows
+    with an action column, as 20261110_0001 does with its `action` values.
     """
 
 
@@ -217,21 +231,19 @@ def assert_not_versioned(model: type[Base]) -> None:
     """Raise if model is Continuum-versioned. Call before Core update()/delete()."""
 
 
-ID_BATCH_SIZE = 5000  # pg8000 caps a statement at 32767 bind parameters
-
 def batched(ids: Iterable[int], size: int = ID_BATCH_SIZE) -> Iterator[list[int]]: ...
 ```
 
-`DataMigration` itself does not change, so the runner, registry, CLI and the
-12 existing migrations keep working untouched. `planned_migration` is a
-constructor for it, not a subclass.
+`planned_migration` is a constructor for `DataMigration`, not a subclass, so
+the registry, CLI and the 12 existing migrations keep working. The only change
+to `DataMigration` is the `rerun_safe` flag under "Runner changes".
 
 ### How dry_run and run share one path
 
 ```python
 def _execute(session, mode):
     p = plan(session)
-    path = write_change_report(report, p.rows, mode=mode) if report else None
+    path = write_change_report(report, p.rows, mode=mode) if report else None  # header-only when empty
     _log_plan(name, p, describe_row, path, mode)
     if mode == "dry_run":
         return p
@@ -260,8 +272,9 @@ The 20261001_0001 Thing release status backfill, rewritten on the helpers
 ```python
 @dataclass(frozen=True)
 class PlannedChange:
-    thing_id: int
+    # Field order is the CSV column order, matching today's report.
     well_name: str
+    thing_id: int
     location_id: int
     release_status_before: str
     release_status_after: str
@@ -270,7 +283,7 @@ class PlannedChange:
 def _plan(session: Session) -> Plan[PlannedChange]:
     things = session.scalars(select(Thing).join(...).where(...)).all()
     rows = [
-        PlannedChange(t.id, t.name, loc.id, t.release_status, loc.release_status)
+        PlannedChange(t.name, t.id, loc.id, t.release_status, loc.release_status)
         for t in things
         if (loc := t.current_location) and loc.release_status in COPYABLE_STATUSES
     ]
@@ -293,7 +306,7 @@ MIGRATION = planned_migration(
     description="...",
     plan=_plan,
     apply=_apply,
-    report="backfill_thing_release_status",
+    report=ReportSpec("backfill_thing_release_status", PlannedChange),
     describe_row=lambda r: f"{r.well_name} id={r.thing_id} "
                            f"{r.release_status_before} -> {r.release_status_after}",
 )
@@ -312,12 +325,25 @@ placeholder changes to the full module name. A short comment points to
 ### Runner changes (small)
 
 - Log through the `data_migrations` logger, not `transfers.logger`.
-- Detect a migration that committed on its own: compare a sentinel (for example
-  `session.in_transaction()` plus a savepoint marker, or a `before_commit`
-  session event set for the duration of `run`) and raise. This makes the "the
-  runner owns the transaction" rule enforceable instead of a comment. The three
-  old migrations that commit are applied; the check only needs to hold for new
-  ones, so a `before_commit` listener that raises is enough.
+- Detect a migration that committed on its own. `run_migration` installs a
+  `before_commit` listener on the session immediately before `migration.run`,
+  and removes it in a `finally` block right after `run` returns or raises, so it
+  is gone before the runner's own `session.commit()` that writes the history
+  row. Any commit while it is installed raises and the runner rolls back. This
+  makes "the runner owns the transaction" enforceable instead of a comment.
+  The three old migrations that commit (0205, 0714, 0905_0003) would trip it,
+  so they are exempted by id in an explicit allowlist; they only run again
+  under `--force`.
+- Refuse `--force` for migrations that are not safe to repeat. Today `--force`
+  re-runs any migration, and some are not idempotent: 20260914_0001 still
+  selects the same pre-cutoff wells after it has run, so a forced run would
+  multiply their casing diameter by 12 a second time. Add
+  `rerun_safe: bool = False` to `DataMigration` (default refuses), set it to
+  `True` only where a re-run is a no-op (for example 20261001_0001, which only
+  touches Things still at draft), and make `run_migration` raise on
+  `force=True` when it is false. `is_repeatable=True` implies `rerun_safe`.
+  This is the one change to `DataMigration`; the default keeps every existing
+  call working except an unsafe forced re-run.
 
 ## 5. Validation refactor: recommendation
 
@@ -327,14 +353,25 @@ is pending its production run (BDMS-1640). The four older ones (0205, 0714,
 0819, 0820) predate the runbooks; confirm them with a workflow `status` run
 before task D starts.
 
-**Refactor 20261001_0001 and 20260914_0001 onto the helpers.** They are near
-twins (single versioned table, ORM attribute assignment, CSV report), small, and
-fully covered by tests in `tests/test_data_migrations.py` that pin their
-behaviour and report contents. Both are recorded as applied on production, so the refactor
-cannot change what any database has; the reason to touch applied code is that
-they are the closest existing proof that the helpers fit, and they would
-become the reference examples the docs point to. Keep their CSV column names
-identical so the tests pass unchanged apart from the report-dir setup.
+Applied migration code is not inert: `--force` re-runs it. So a refactor of an
+applied migration is only acceptable if the migration is a no-op on re-run, and
+the refactor has to preserve that.
+
+**Refactor 20261001_0001 onto the helpers, and only that one.** It is small,
+uses a single versioned table with ORM attribute assignment and a CSV report,
+and is fully covered by tests in `tests/test_data_migrations.py` that pin its
+behaviour and report contents. It is safe to re-run: it selects only Things
+still at `draft`, and `apply_orm_updates(expect={"release_status": "draft"})`
+keeps that guard at apply time. Keep its CSV columns identical (no `mode`
+column) so the tests pass unchanged apart from the report-dir setup, and add a
+test that a forced second run changes nothing.
+
+**Do not refactor 20260914_0001**, although it is the closest twin. It is not
+idempotent: after it has run, the same pre-cutoff wells still match its
+selection, so a forced re-run multiplies their diameters by 12 again. Rewriting
+it adds risk to a migration whose only remaining use is that dangerous re-run.
+The runner's `rerun_safe` guard (section 4) is what protects it; leave the code
+as the record of what ran.
 
 **Leave alone:**
 
@@ -342,6 +379,7 @@ identical so the tests pass unchanged apart from the report-dir setup.
 |---|---|
 | 20261105_0001 | Not yet applied on production. Freeze its code until BDMS-1640 runs it; the code that was reviewed for the release is the code that should run. |
 | 20261110_0001 | The most careful implementation and the source of the `apply_orm_updates` design; it is also the record of exactly what ran in production run 43979027365. Lift its logic into the helper, do not rewrite it. |
+| 20260914_0001 | Not idempotent; see above. Protected by the `rerun_safe` guard, not by editing it. |
 | 20261002_0001 | Heterogeneous multi-table plan (see "Do not generalize"). |
 | 20260905_0003 | One-off snapshot parity logic. |
 | 20260205, 0714, 0819, 0820, 0901, 0916 | Small, applied (or long since run), nothing to gain. Their hazards (inner commits, Core on `Location`, delete with no dry run) are fixed going forward by the helpers and runner check, not by editing history. |
@@ -352,8 +390,9 @@ identical so the tests pass unchanged apart from the report-dir setup.
 **Tests**
 
 - New `tests/test_data_migration_scaffold.py`:
-  - `write_change_report`: columns from dataclass fields, `mode` column, `Z`
-    stamp, honours `OCO_DATA_MIGRATION_REPORT_DIR`.
+  - `write_change_report`: columns from the spec's row type, header-only file
+    for an empty plan, `mode` column only when `include_mode`, `Z` stamp,
+    honours `OCO_DATA_MIGRATION_REPORT_DIR`.
   - `batched`: boundaries.
   - `apply_orm_updates`: writes `thing_version` rows; raises on a missing id;
     raises when `expect` no longer matches (row changed after planning); batches
@@ -362,8 +401,11 @@ identical so the tests pass unchanged apart from the report-dir setup.
   - `planned_migration`: dry run returns the plan and writes nothing; run with
     `abort_reason` raises before `apply` is called; run with an empty plan does
     not call `apply`; `verify` runs after flush.
-  - Runner: a migration that commits inside `run` raises.
-- `tests/test_data_migrations.py`: point the two refactored migrations' tests at
+  - Runner: a migration that commits inside `run` raises and nothing is
+    recorded; a normal migration still records its history row (the listener
+    is gone before the runner commits); `force=True` raises for a migration
+    without `rerun_safe`.
+- `tests/test_data_migrations.py`: point the refactored migration's tests at
   the env var (or keep `monkeypatch.setattr(module, "REPORT_DIR", ...)` working
   through a module-level alias). No assertions change.
 - A structural test over the registry: every migration whose id sorts after the
@@ -389,10 +431,10 @@ identical so the tests pass unchanged apart from the report-dir setup.
 | Task | Contents | LOE |
 |---|---|---|
 | A. Scaffold helpers | `data_migrations/scaffold.py` (factory, report, `apply_orm_updates`, `assert_not_versioned`, `batched`, logger) and its tests | M |
-| B. Runner hardening | `data_migrations` logger instead of `transfers.logger`; raise on a commit inside `run`; dry-run allowlist test | S |
+| B. Runner hardening | `data_migrations` logger instead of `transfers.logger`; listener that raises on a commit inside `run` (allowlist for 0205, 0714, 0905_0003); `rerun_safe` on `DataMigration` and refuse unsafe `--force`; dry-run allowlist test | S |
 | C. Template and docs | New `_template.py`, `docs/data-migrations.md`, update `data-modeling-new-datasets.md` and `CLAUDE.md` | S |
-| D. Validation refactor | Move 20261001_0001 and 20260914_0001 onto the helpers; existing tests stay green | S |
+| D. Validation refactor | Move 20261001_0001 onto the helpers, mark it `rerun_safe`; existing tests stay green, plus a forced-re-run no-op test | S |
 | E. Workflow (optional, CI) | Upload `reports/` as a workflow artifact so production runs keep the CSV; add a `dry-run` action | S |
 
-A, B and C can land as one PR or three. D depends on A. E is independent and
+A, B and C can land as one PR or three. D depends on A and B. E is independent and
 touches `.github/workflows/`, so it should be its own ticket.
