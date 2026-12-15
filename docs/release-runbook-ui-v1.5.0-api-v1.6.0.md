@@ -39,8 +39,11 @@ Checked on 2026-12-14 against API `staging` at `a80b3ec3` and UI `staging` at
 UI `staging` at `eff43081`. Between those two checks, API #1085 and #1089 and UI
 #427, #437, #438, #440 and #442 merged into `staging`; they are covered below.
 API #1104 (BDMS-1666, chemistry lookup indexes) was added to the release on
-2026-12-15 after that check, and is covered below too. Anything else merged
-into `staging` after `b3fef09f` / `eff43081` is not.
+2026-12-15 after that check, and is covered below too. So is API #1090
+(BDMS-1596, `review_state`), which was on the hold list but merged on
+2026-12-15 at 11:59 PST and was kept in the release; and API #1106 (BDMS-1668,
+EDR field cache, code only) and #1107 (CI only). Checked again at API
+`staging` `64563f9`. Anything merged after that is not covered.
 
 - **API.** `.release-please-manifest.json` on `production` is `1.5.0`. Since
   then `staging` has 39 `feat:` commits and no breaking-change markers (`!:` or
@@ -92,6 +95,17 @@ Data model and migrations:
   `location_thing_association`. A single-well `water_chemistry`
   `locations/{id}` request should drop from about 1.6 s to under 100 ms. No
   data change.
+- **`review_state`** (#1090, BDMS-1596): revision `b1c2d3e4f5a6` adds a
+  non-null `review_state` (`provisional` / `approved` / `unknown`) to
+  `observation`, `transducer_observation` and `transducer_observation_block`,
+  and backfills it from `data_maturity`, `review_status` and `release_status`.
+  It seeds its own `review_state` lexicon category and `unknown` term. Like
+  `73d27e78571a`, it **raises on any value it does not map**; run the
+  pre-check in 2.4b. On staging it took 2 min 17 s (`CD (Staging)` run for
+  #1090, about 4.1 M `transducer_observation` rows).
+- **EDR field cache** (#1106, BDMS-1668): the EDR provider caches discovered
+  fields per collection instead of re-scanning the view on every request. Code
+  only.
 - **Smoke test** gains four anonymous checks (#1100): `manual_waterlevels`
   listed, the 1,000-feature cap, a bbox query, and `/ngwmn/lithology`.
 
@@ -159,14 +173,16 @@ described. The API side is still the risky one.
 
 ### What this release *does* have that needs care
 
-1. **Ten Alembic revisions, run by the deploy in one transaction.** They are,
+1. **Eleven Alembic revisions, run by the deploy in one transaction.** They are,
    in order: `cab78adfe059` (tritium) → `c89d6680bff6` (permission_grant) →
    `7480e4ee69dc` (stratigraphic_interval rename) → `73d27e78571a`
    (release_level) → `7ae4753c9b3e` (manual water-level views) →
    `469c72f7c334` (chemistry view `name`) → `21069ed8c72c` (GiST indexes) →
    `04d4b3a71a68` (water chemistry views rebuilt) → `a7ee91cd499a` (manual
    water-level unit symbol and label) → `1c2af6c27829` (chemistry lookup
-   indexes). `04d4b3a71a68` and `a7ee91cd499a` ran green on staging in the
+   indexes) → `b1c2d3e4f5a6` (`review_state`, which rewrites every
+   `transducer_observation` row: about 2.5 minutes on production's 4.4 M
+   rows, on top of `release_level`'s 3). `04d4b3a71a68` and `a7ee91cd499a` ran green on staging in the
    `CD (Staging)` run for #1085 (`df14ffd`); `1c2af6c27829` runs in the
    `CD (Staging)` run for #1104. Its plain `CREATE INDEX` statements hold a
    lock that blocks writes to the four chemistry tables and
@@ -358,13 +374,33 @@ Run it again with the staging settings (`CLOUD_SQL_DATABASE=ocotillo-staging`)
 to get staging's table sizes. If production is much larger than staging, widen
 the maintenance window in 2.5.
 
+### 2.4b Pre-check production for the `review_state` revision (Database owner)
+
+Read-only. Revision `b1c2d3e4f5a6` raises, and the whole Alembic step rolls
+back, if it finds a `transducer_observation.data_maturity` other than
+`approved`, `provisional` or `NULL`; a `transducer_observation_block.review_status`
+other than `approved` or `not reviewed` (`NULL` included); or an
+`observation.release_status` outside `provisional`, `published`, `final`,
+`draft`, `public` and `private` (`NULL` included). From the production shell in
+2.8, at the repository root:
+
+```bash
+bash release_scripts/review-state-precheck.sh
+```
+
+The script is not in the repository (`release_scripts/` is gitignored); ask the
+release driver for it, or run the three `SELECT … GROUP BY` queries above by
+hand. **Expected: `OK: no blockers` for `ocotillo`.** Any `BLOCKER` line is a
+no-go, handled like a 2.4 blocker.
+
 ### 2.5 Announce the freeze and the maintenance
 
 **1. Release channel.** "Merge freeze on `staging` in OcotilloUI and
 OcotilloAPI from `<time>` until Release 1.5 is done." Open PRs that are **not**
-in this release and must wait include API #1090, #1091 and UI #441. (API #1089
+in this release and must wait include API #1091 and UI #441. (API #1089
 and UI #427, #437 and #438 were on this list in the first draft; they merged on
-2026-12-14 and are now in the release.)
+2026-12-14 and are now in the release. API #1090 merged on 2026-12-15 during
+the freeze and was kept.)
 
 **2. Imports.** Ask whoever runs the well-inventory and water-level CSV imports
 not to import into production between the promotion (4.2) and the end of
@@ -572,10 +608,10 @@ schema and the data migration.
 3. Body: "Release 1.5: promotes staging to production. release-please will cut
    v1.6.0. Runbook: `docs/release-runbook-ui-v1.5.0-api-v1.6.0.md`."
 4. **Files changed** should include:
-   - **ten** new files under `alembic/versions/` (`cab78adfe059`,
+   - **eleven** new files under `alembic/versions/` (`cab78adfe059`,
      `c89d6680bff6`, `7480e4ee69dc`, `73d27e78571a`, `7ae4753c9b3e`,
      `469c72f7c334`, `21069ed8c72c`, `04d4b3a71a68`, `a7ee91cd499a`,
-     `1c2af6c27829`)
+     `1c2af6c27829`, `b1c2d3e4f5a6`)
    - **two** new files under `data_migrations/migrations/` (`20261105_0001_…`,
      `20261110_0001_…`)
    - `db/thing_geologic_formation_association.py` and `db/permission.py`
@@ -635,7 +671,7 @@ takes the locks described in section 0.
 | Step | What it does | If it fails |
 |---|---|---|
 | Validate release tag | checks the tag looks like `v1.6.0` | stop, ask |
-| Run Alembic migrations (`alembic upgrade head`) | **The ten revisions, in one transaction.** Expect 3 to 10 minutes. The API may stall meanwhile. | Everything rolled back; `v1.5.0` still serving on the old schema. **Stop and post the log.** Do not re-run. A `release_status value(s) not handled` error means 2.4 was skipped or data changed since. |
+| Run Alembic migrations (`alembic upgrade head`) | **The eleven revisions, in one transaction.** Expect 3 to 10 minutes. The API may stall meanwhile. | Everything rolled back; `v1.5.0` still serving on the old schema. **Stop and post the log.** Do not re-run. A `release_status value(s) not handled` error means 2.4 was skipped or data changed since; a `data_maturity` / `review_status` / `release_status value(s) not handled by this migration` error means the same for 2.4b. |
 | Report pending data migrations | warns, never fails | Expect a warning naming `20261105_0001_backfill_stratigraphic_intervals`. That is correct. |
 | Render App Engine configs | | stop, ask |
 | Deploy to Google Cloud | `gcloud app deploy` | **Now the bad window:** schema is new, `v1.5.0` code still serves and its stratigraphy queries fail. Go to section 9 immediately. |
@@ -902,7 +938,7 @@ there), and the release driver switches traffic straight after:
 # Database owner, production shell from 2.8, v1.6.0 checkout,
 # as a user that owns the tables (2.8 step 5)
 uv run oco db-info                       # Database: ocotillo
-uv run alembic current                   # 1c2af6c27829 (head)
+uv run alembic current                   # b1c2d3e4f5a6 (head)
 uv run alembic downgrade a3b4c5d6e7f8
 uv run alembic current                   # a3b4c5d6e7f8
 ```
@@ -918,6 +954,8 @@ What the downgrade costs:
 
 - `release_level` columns are dropped. They are derived from `release_status`,
   so re-upgrading rebuilds them.
+- `review_state` columns are dropped. They are derived too, but any
+  `review_state` edited by hand after the release is lost.
 - `permission_grant` is dropped (nothing writes to it yet).
 - `stratigraphic_interval` is renamed back and **loses** the lithology,
   modifier, contributing unit, source and `nma_pk_stratigraphy` columns. If
@@ -941,7 +979,7 @@ change, Census address search, falls back to Photon without `/geocode/address`.
 
 - **API:** run `hotfix-start` with `base_tag = v1.6.0` → `hotfix/v1.6.1` → a
   `fix:` PR into it. A hotfix that needs a schema change must add a **new**
-  Alembic revision; never edit the ten above. Then merge the forward-merge PR
+  Alembic revision; never edit the eleven above. Then merge the forward-merge PR
   into `production` and run `forward-merge` by hand with
   `source_branch = production`. Details: [`release-flow.md`](release-flow.md) →
   "Hotfix".
@@ -978,6 +1016,7 @@ change, Census address search, falls back to Photon without `/geocode/address`.
 | 2.2 UI serving version | | | |
 | 2.4 Pre-check (`OK: no blockers`) | | | |
 | 2.4 Row counts prod / staging | | | |
+| 2.4b review_state pre-check (`OK: no blockers`) | | | |
 | 3.1 UI bump PR merged | | | |
 | 3.3 Staging smoke test | | | |
 | 4.1 Backup id | | | |
