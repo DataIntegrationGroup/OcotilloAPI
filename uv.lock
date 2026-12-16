@@ -2478,7 +2478,7 @@ requires-dist = [
     { name = "pyjwt", specifier = "==2.15.1" },
     { name = "pymssql", specifier = ">=2.3.13" },
     { name = "pyproj", specifier = "==3.8.0" },
-    { name = "pyshp", specifier = "==2.3.1" },
+    { name = "pyshp", specifier = "==3.1.14" },
     { name = "python-dateutil", specifier = "==2.9.0.post0" },
     { name = "python-jose", specifier = ">=3.5.0" },
     { name = "python-multipart", specifier = "==0.0.34" },
@@ -3443,11 +3443,11 @@ wheels = [
 
 [[package]]
 name = "pyshp"
-version = "2.3.1"
+version = "3.1.14"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/63/9f/0dd21250c60375a532c35e89fad8d5e8a3f1a2e3f7c389ccc5a60b05263e/pyshp-2.3.1.tar.gz", hash = "sha256:4caec82fd8dd096feba8217858068bacb2a3b5950f43c048c6dc32a3489d5af1", size = 1731544, upload-time = "2022-07-27T19:51:28.409Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/50/f8/9aa90eb383625fc7044fa7d04d4633331cc774fbdc41e1bc8fb6c7061900/pyshp-3.1.14.tar.gz", hash = "sha256:a579cfbba7d3e25704d1fd47889c93c6e8f6bd08a359c231d06b6c9718042aa8", size = 2277917, upload-time = "2026-12-09T15:01:56.01Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/2f/68116db5b36b895c0450e3072b8cb6c2fac0359279b182ea97014d3c8ac0/pyshp-2.3.1-py2.py3-none-any.whl", hash = "sha256:67024c0ccdc352ba5db777c4e968483782dfa78f8e200672a90d2d30fd8b7b49", size = 46537, upload-time = "2022-07-27T19:51:26.34Z" },
+    { url = "https://files.pythonhosted.org/packages/55/4b/bc9d123eceb82514ef1bbe6e75cb32333384faa5e6a182e27d8ea0fd5447/pyshp-3.1.14-py3-none-any.whl", hash = "sha256:b85de9945a1a61b82ff403b3314afd63e32a8a1df9fe7174d3099f2d9a8ef37e", size = 79068, upload-time = "2026-12-09T15:01:54.626Z" },
 ]
 
 [[package]]
