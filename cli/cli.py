@@ -1711,7 +1711,9 @@ def data_migrations_status(
 def data_migrations_run(
     migration_id: str = typer.Argument(...),
     force: bool = typer.Option(
-        False, "--force", help="Re-run even if already applied."
+        False,
+        "--force",
+        help="Re-run even if already applied (only migrations marked rerun_safe).",
     ),
     dry_run: bool = typer.Option(
         False,
@@ -1744,7 +1746,9 @@ def data_migrations_run_all(
         help="Whether to include repeatable migrations.",
     ),
     force: bool = typer.Option(
-        False, "--force", help="Re-run non-repeatable migrations."
+        False,
+        "--force",
+        help="Re-run applied migrations marked rerun_safe; refuses if any is not.",
     ),
     theme: ThemeMode = typer.Option(
         ThemeMode.auto, "--theme", help="Color theme: auto, light, dark."
@@ -1767,7 +1771,9 @@ def alembic_upgrade_and_data(
         help="Whether to include repeatable migrations.",
     ),
     force: bool = typer.Option(
-        False, "--force", help="Re-run non-repeatable migrations."
+        False,
+        "--force",
+        help="Re-run applied migrations marked rerun_safe; refuses if any is not.",
     ),
     theme: ThemeMode = typer.Option(
         ThemeMode.auto, "--theme", help="Color theme: auto, light, dark."

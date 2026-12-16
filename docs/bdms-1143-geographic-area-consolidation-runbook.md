@@ -443,6 +443,10 @@ Two consequences worth knowing:
   draft with their boundary removed, so if one somehow keeps a boundary, `--force` would
   republish exactly what the removal pass just retired.
 
+  Since BDMS-1624 the runner refuses this: `--force` only re-runs an applied migration
+  marked `rerun_safe`, and `20260714_0001` is not. Republishing project areas now takes a
+  new, narrow migration.
+
 ---
 
 ## 7. Why the dry run writes
