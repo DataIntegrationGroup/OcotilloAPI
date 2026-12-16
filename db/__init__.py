@@ -49,6 +49,7 @@ from db.measuring_point_history import *
 from db.notes import *
 from db.observation import *
 from db.parameter import *
+from db.permission_grant import *
 from db.permission_history import *
 from db.publication import *
 from db.regulatory_limit import *
@@ -57,7 +58,7 @@ from db.sensor import *
 from db.status_history import *
 from db.thing import *
 from db.thing_aquifer_association import *
-from db.thing_geologic_formation_association import *
+from db.stratigraphic_interval import *
 from db.aquifer_type import *
 from db.nma_legacy import *
 from db.nmw_legacy import *

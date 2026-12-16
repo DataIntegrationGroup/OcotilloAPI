@@ -78,6 +78,33 @@ EXPECTED_PUBLIC_COLLECTIONS = (
 # mount -- there is deliberately no public twin.
 PII_COLLECTION = "water_well_field_operations"
 
+# The public EDR collection of manual groundwater-level readings
+# (ogc_manual_waterlevels, 7ae4753c9b3e). It replaced the older `waterlevels`
+# collection in v1.6.0, so a deploy that still lists `waterlevels` is serving
+# a stale pygeoapi config.
+EDR_WATERLEVELS_COLLECTION = "manual_waterlevels"
+RETIRED_EDR_WATERLEVELS_COLLECTION = "waterlevels"
+
+# The public mount refuses pages above this size with a 400 (BDMS-1608), the
+# fix for the BDMS-1607 outage. Keep in step with `max_items` in
+# core/pygeoapi-config.yml.
+PUBLIC_MAX_ITEMS = 1000
+
+# A collection backed by a materialized view with a GiST index on its point
+# column (21069ed8c72c), probed with a small bbox so the query takes the
+# spatial index path pygeoapi uses for `bbox=`.
+BBOX_COLLECTION = "minor_chemistry_wells"
+
+# A small box around Socorro, NM: inside the state, so the query is
+# realistic, and small, so it stays cheap. An empty result still passes --
+# the check is that the spatial query runs, not that the box holds a well.
+PROBE_BBOX = "-106.95,34.0,-106.85,34.1"
+
+# /ngwmn/lithology reads NGWMN_Lithology, the view rebuilt on
+# stratigraphic_interval (7480e4ee69dc). An id that matches nothing still runs
+# the query and answers an empty <Lithologies/>; a broken view answers 500.
+LITHOLOGY_PROBE_POINT_ID = "SMOKE-TEST-NONE"
+
 PASS = "PASS"
 FAIL = "FAIL"
 SKIP = "SKIP"
@@ -199,6 +226,78 @@ class Smoke:
             return None
 
         self.check(f"{PII_COLLECTION} absent from public mount", run)
+
+    def check_edr_waterlevels(self) -> None:
+        """manual_waterlevels is published, and its backing view answers."""
+
+        def run() -> str | None:
+            response = self.get("/ogcapi/collections", params={"f": "json"})
+            if problem := self._expected(response, 200):
+                return problem
+            ids = {c.get("id") for c in response.json().get("collections", [])}
+            if EDR_WATERLEVELS_COLLECTION not in ids:
+                return f"{EDR_WATERLEVELS_COLLECTION} not listed (saw {len(ids)})"
+            if RETIRED_EDR_WATERLEVELS_COLLECTION in ids:
+                return (
+                    f"retired collection {RETIRED_EDR_WATERLEVELS_COLLECTION!r} "
+                    "is still listed -- stale pygeoapi config?"
+                )
+            locations = self.get(
+                f"/ogcapi/collections/{EDR_WATERLEVELS_COLLECTION}/locations",
+                params={"bbox": PROBE_BBOX, "f": "json"},
+            )
+            if problem := self._expected(locations, 200):
+                return f"/locations: {problem}"
+            if locations.json().get("type") != "FeatureCollection":
+                return "/locations did not answer a FeatureCollection"
+            return None
+
+        self.check(
+            f"EDR {EDR_WATERLEVELS_COLLECTION} listed and /locations answers", run
+        )
+
+    def check_public_page_cap(self) -> None:
+        """A page over the public cap is refused, not served (BDMS-1607)."""
+        limit = PUBLIC_MAX_ITEMS + 1
+
+        def run() -> str | None:
+            response = self.get(
+                f"/ogcapi/collections/{EXPECTED_PUBLIC_COLLECTIONS[1]}/items",
+                params={"limit": limit, "f": "json"},
+            )
+            if response.status_code == 200:
+                return (
+                    f"limit={limit} answered 200 -- the public page cap "
+                    "(max_items) is not in force"
+                )
+            return self._expected(response, 400)
+
+        self.check(f"public items?limit={limit} -> 400", run)
+
+    def check_bbox_query(self) -> None:
+        def run() -> str | None:
+            response = self.get(
+                f"/ogcapi/collections/{BBOX_COLLECTION}/items",
+                params={"bbox": PROBE_BBOX, "limit": 1, "f": "json"},
+            )
+            if problem := self._expected(response, 200):
+                return problem
+            if not isinstance(response.json().get("features"), list):
+                return "response carried no 'features' list"
+            return None
+
+        self.check(f"{BBOX_COLLECTION}/items?bbox= answers", run)
+
+    def check_ngwmn_lithology(self) -> None:
+        def run() -> str | None:
+            response = self.get(f"/ngwmn/lithology/{LITHOLOGY_PROBE_POINT_ID}")
+            if problem := self._expected(response, 200):
+                return problem
+            if "Lithologies" not in response.text:
+                return "body is not a <Lithologies> document"
+            return None
+
+        self.check("GET /ngwmn/lithology/{pointid}", run)
 
     # -- internal mount ----------------------------------------------------
     def check_internal_requires_a_credential(self) -> None:
@@ -389,6 +488,10 @@ def run_all(smoke: Smoke, expect_version: str | None) -> None:
     smoke.check_docs()
     smoke.check_public_collections()
     smoke.check_pii_collection_is_not_public()
+    smoke.check_edr_waterlevels()
+    smoke.check_public_page_cap()
+    smoke.check_bbox_query()
+    smoke.check_ngwmn_lithology()
     smoke.check_internal_requires_a_credential()
     smoke.check_internal_rejects_a_bad_credential()
     smoke.check_internal_with_token()

@@ -31,7 +31,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 
-from db import Base, AutoBaseMixin, ReleaseMixin, lexicon_term
+from db import Base, AutoBaseMixin, ReleaseMixin, ReviewStateMixin, lexicon_term
 
 if TYPE_CHECKING:
     from db.parameter import Parameter
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     from db.thing import Thing
 
 
-class TransducerObservationBlock(Base, AutoBaseMixin, ReleaseMixin):
+class TransducerObservationBlock(Base, AutoBaseMixin, ReleaseMixin, ReviewStateMixin):
     """
     Represents a contiguous block of transducer observations that share a QC status.
     Each block is associated with a specific Thing (well) to ensure uniqueness.
@@ -133,7 +133,7 @@ class TransducerObservationBlock(Base, AutoBaseMixin, ReleaseMixin):
         return not (self.end_datetime <= start or self.start_datetime >= end)
 
 
-class TransducerObservation(Base, AutoBaseMixin, ReleaseMixin):
+class TransducerObservation(Base, AutoBaseMixin, ReleaseMixin, ReviewStateMixin):
     """
     Represents a single observation, linked directly to its QC block.
     """

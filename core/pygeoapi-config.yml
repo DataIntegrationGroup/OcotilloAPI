@@ -6,9 +6,15 @@ server:
   mimetype: application/json; charset=UTF-8
   encoding: utf-8
   language: en-US
+  # This mount is anonymous, so anyone can ask for any page size, and
+  # 10,000-feature pages took the API down (BDMS-1607). Over the cap is a
+  # 400, not a silent clamp, so a client cannot mistake a truncated page for
+  # the whole layer. The internal mount keeps 10,000: it is authenticated,
+  # and desktop GIS clients page through it.
   limits:
     default_items: 10
-    max_items: 10000
+    max_items: 1000
+    on_exceed: error
   map:
     url: https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png
     attribution: "© OpenStreetMap contributors"
@@ -279,16 +285,17 @@ resources:
     description: >-
       Trace elements and isotopes measured in groundwater -- arsenic,
       uranium, lead, iron, manganese, boron, lithium and dozens more, plus
-      the stable isotopes and carbon-14 used to work out how long water has
-      been underground. Built the same way as the major chemistry layer:
-      legacy laboratory records are mapped onto one canonical analyte set,
-      the most recent result for each analyte at each well is kept, and the
-      values are laid out as fixed columns each with its own units column.
+      the stable isotopes, carbon-14 and tritium used to work out how long
+      water has been underground. Built the same way as the major
+      chemistry layer: legacy laboratory records are mapped onto one
+      canonical analyte set, the most recent result for each analyte at
+      each well is kept, and the values are laid out as fixed columns each
+      with its own units column.
       Use it for contaminant screening and for questions about the age and
       origin of groundwater.
     keywords: [
       water-wells, water-quality, chemistry, trace-elements, minor-chemistry,
-      isotopes, arsenic, uranium, carbon-14, contaminants
+      isotopes, arsenic, uranium, carbon-14, tritium, contaminants
     ]
     extents:
       spatial:

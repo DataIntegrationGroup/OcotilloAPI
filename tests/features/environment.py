@@ -17,10 +17,9 @@ import os
 import random
 from datetime import datetime, timedelta
 
-# Default BDD runs to the local test database before any db module imports.
-# Allow explicit CI/local environment configuration to override these values.
-os.environ.setdefault("POSTGRES_DB", "ocotilloapi_test")
-os.environ.setdefault("POSTGRES_PORT", "5432")
+# Import before any db.engine or main imports to ensure the test environment is set up correctly.
+from tests import assert_test_database
+
 
 from alembic import command
 from alembic.config import Config
@@ -50,7 +49,7 @@ from db import (
     AquiferType,
     ThingAquiferAssociation,
     GeologicFormation,
-    ThingGeologicFormationAssociation,
+    StratigraphicInterval,
     Asset,
     Contact,
     Sample,
@@ -58,7 +57,6 @@ from db import (
 )
 from db.engine import session_ctx
 from db.initialization import recreate_public_schema, sync_search_vector_triggers
-from services.env import get_bool_env
 
 
 def add_context_object_container(name):
@@ -498,7 +496,7 @@ def add_geologic_formation(context, session, formation_code, well):
     session.commit()
     session.refresh(formation)
 
-    association = ThingGeologicFormationAssociation(
+    association = StratigraphicInterval(
         top_depth=1, bottom_depth=10, thing=well, geologic_formation=formation
     )
     session.add(association)
@@ -561,18 +559,22 @@ def add_edr_water_data(context, session, well, deployment):
         {"did": deployment.id},
     )
 
+    # release_level has no server-side default (73d27e78571a, BDMS-1382), so
+    # every raw INSERT here must set it explicitly -- same public/draft ->
+    # public/pending mapping the migration's own backfill used.
     event_id = session.execute(
         text(
-            "INSERT INTO field_event (thing_id, event_date, release_status) "
-            "VALUES (:tid, '2022-06-01T00:00:00Z', 'public') RETURNING id"
+            "INSERT INTO field_event (thing_id, event_date, release_status, "
+            "release_level) "
+            "VALUES (:tid, '2022-06-01T00:00:00Z', 'public', 'public') RETURNING id"
         ),
         {"tid": well.id},
     ).scalar()
     activity_id = session.execute(
         text(
             f"INSERT INTO field_activity "
-            f"(field_event_id, activity_type, release_status) "
-            f"VALUES (:eid, {lex_term}, 'public') RETURNING id"
+            f"(field_event_id, activity_type, release_status, release_level) "
+            f"VALUES (:eid, {lex_term}, 'public', 'public') RETURNING id"
         ),
         {"eid": event_id},
     ).scalar()
@@ -580,28 +582,36 @@ def add_edr_water_data(context, session, well, deployment):
         text(
             f"INSERT INTO sample "
             f"(field_activity_id, sample_date, sample_name, sample_matrix, "
-            f"sample_method, qc_type, release_status) "
+            f"sample_method, qc_type, release_status, release_level) "
             f"VALUES (:aid, '2022-06-01T00:00:00Z', 'EDR-TEST-SAMPLE', "
-            f"{lex_term}, {lex_term}, 'Normal', 'public') RETURNING id"
+            f"{lex_term}, {lex_term}, 'Normal', 'public', 'public') RETURNING id"
         ),
         {"aid": activity_id},
     ).scalar()
 
     # parameter 1 = 'groundwater level', parameter 2 = 'pH' (init_parameter).
     observations = [
-        (sample_id, 1, "2022-06-01T12:00:00Z", 42.5, "public"),
-        (sample_id, 2, "2022-06-01T12:00:00Z", 7.1, "public"),
-        (sample_id, 1, "2022-07-01T12:00:00Z", 999.0, "draft"),
-        (sample_id, 2, "2022-07-01T12:00:00Z", 99.0, "draft"),
+        (sample_id, 1, "2022-06-01T12:00:00Z", 42.5, "public", "public"),
+        (sample_id, 2, "2022-06-01T12:00:00Z", 7.1, "public", "public"),
+        (sample_id, 1, "2022-07-01T12:00:00Z", 999.0, "draft", "pending"),
+        (sample_id, 2, "2022-07-01T12:00:00Z", 99.0, "draft", "pending"),
     ]
-    for sid, pid, dt, value, status in observations:
+    for sid, pid, dt, value, status, level in observations:
         session.execute(
             text(
                 "INSERT INTO observation "
                 "(sample_id, parameter_id, observation_datetime, value, unit, "
-                "release_status) VALUES (:sid, :pid, :dt, :val, 'ft', :st)"
+                "release_status, release_level) "
+                "VALUES (:sid, :pid, :dt, :val, 'ft', :st, :lvl)"
             ),
-            {"sid": sid, "pid": pid, "dt": dt, "val": value, "st": status},
+            {
+                "sid": sid,
+                "pid": pid,
+                "dt": dt,
+                "val": value,
+                "st": status,
+                "lvl": level,
+            },
         )
 
     # ogc_water_chemistry is built from the legacy NMA_* chemistry tables
@@ -629,12 +639,6 @@ def add_edr_water_data(context, session, well, deployment):
             {"csi": sample_info_id, "val": ph_value},
         )
 
-    session.commit()
-
-    # Materialized view: without a refresh the rows just inserted are
-    # invisible to every chemistry query.
-    session.execute(text("REFRESH MATERIALIZED VIEW ogc_water_chemistry"))
-    session.execute(text("REFRESH MATERIALIZED VIEW ogc_internal_water_chemistry"))
     session.commit()
 
 
@@ -670,10 +674,10 @@ def _initialize_test_schema() -> None:
 
 
 def before_all(context):
-    context.objects = {}
+    # ensure we are connected to the test database before tearing down or modifying schemas
+    assert_test_database()
 
-    if not get_bool_env("DROP_AND_REBUILD_DB"):
-        return
+    context.objects = {}
 
     _initialize_test_schema()
 
@@ -867,8 +871,8 @@ def before_all(context):
 
 
 def after_all(context):
-    if not get_bool_env("DROP_AND_REBUILD_DB"):
-        return
+    # ensure we are connected to the test database before tearing down or modifying schemas
+    assert_test_database()
 
     with session_ctx() as session:
         for table in reversed(Base.metadata.sorted_tables):
@@ -897,13 +901,9 @@ def after_scenario(context, scenario):
     if "migration-mutates-schema" in scenario.tags:
         # Runs whether the scenario passed or failed, so a downgrade left
         # mid-scenario never leaks into later scenarios/features sharing
-        # this database. Deliberately not gated on DROP_AND_REBUILD_DB,
-        # since these scenarios mutate schema regardless of that flag.
+        # this database.
         command.upgrade(_alembic_config(), "head")
         reset_pygeoapi_reflection()
-
-    if not get_bool_env("DROP_AND_REBUILD_DB"):
-        return
 
     # runs after EVERY scenario
     # e.g. clean up temp files, close db sessions

@@ -107,11 +107,14 @@ class WaterLevelsContinuousTransferer(Transferer):
                 thing_id=thing_id,
                 parameter_id=self.groundwater_parameter_id,
                 review_status="approved",
+                # Same mapping as migration b1c2d3e4f5a6 uses for backfill.
+                review_state="approved",
             )
             notqced_block = TransducerObservationBlock(
                 thing_id=thing_id,
                 parameter_id=self.groundwater_parameter_id,
                 review_status="not reviewed",
+                review_state="provisional",
             )
 
             for block, rows, release_status in (
@@ -227,6 +230,9 @@ class WaterLevelsContinuousTransferer(Transferer):
                 observation_datetime=row.DateMeasured,
                 value=row.DepthToWaterBGS,
                 release_status=release_status,
+                review_state=(
+                    "approved" if release_status == "public" else "provisional"
+                ),
             )
             if payload["value"] is None or pd.isna(payload["value"]):
                 self._capture_error(

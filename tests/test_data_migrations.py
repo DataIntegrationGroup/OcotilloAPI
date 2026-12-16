@@ -13,11 +13,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ===============================================================================
+import csv
+import uuid
 import importlib
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
+import pytest
 from sqlalchemy import delete, select, update
+from sqlalchemy_continuum import version_class
 
 move_notes = importlib.import_module(
     "data_migrations.migrations.20260205_0001_move_nma_location_notes"
@@ -42,6 +47,10 @@ backfill_thing_release_status = importlib.import_module(
     "data_migrations.migrations."
     "20261001_0001_backfill_well_inventory_thing_release_status"
 )
+backfill_water_level_release_status = importlib.import_module(
+    "data_migrations.migrations."
+    "20261110_0001_backfill_imported_water_level_release_status"
+)
 parity_groups = importlib.import_module(
     "data_migrations.migrations." "20260905_0003_group_table_parity_with_staging"
 )
@@ -51,7 +60,13 @@ seed_epa_limits = importlib.import_module(
 olwc_corrections = importlib.import_module(
     "data_migrations.migrations." "20261002_0001_correct_olwc_well_depth_and_mp_height"
 )
+backfill_stratigraphic_intervals = importlib.import_module(
+    "data_migrations.migrations." "20261105_0001_backfill_stratigraphic_intervals"
+)
+from db.geologic_formation import GeologicFormation
 from db.lexicon import LexiconCategory
+from db.ngwmn_views import NGWMNLithology
+from db.nma_legacy import NMA_Stratigraphy
 from db.location import Location, LocationThingAssociation
 from db.notes import Notes
 from db.parameter import Parameter
@@ -62,8 +77,11 @@ from db.measuring_point_history import MeasuringPointHistory
 from db.observation import Observation
 from db.sample import Sample
 from db.thing import Thing
+from db.stratigraphic_interval import StratigraphicInterval
 from db.engine import session_ctx
 from db.transducer import TransducerObservation
+import services.water_level_csv as water_level_csv
+from services.water_level_csv import bulk_upload_water_levels
 from tests import get_parameter_id
 
 
@@ -225,6 +243,7 @@ def test_backfill_acoustic_data_maturity_only_touches_null_acoustic_rows(
             session.refresh(acoustic_already_set)
             session.refresh(pressure)
             assert acoustic.data_maturity == backfill_acoustic_maturity.MATURITY
+            assert acoustic.review_state == backfill_acoustic_maturity.MATURITY
             assert acoustic_already_set.data_maturity == "provisional"
             assert pressure.data_maturity is None
         finally:
@@ -258,6 +277,7 @@ def test_backfill_acoustic_data_maturity_is_idempotent(
 
             session.refresh(observation)
             assert observation.data_maturity == backfill_acoustic_maturity.MATURITY
+            assert observation.review_state == backfill_acoustic_maturity.MATURITY
         finally:
             session.execute(
                 delete(TransducerObservation).where(
@@ -1723,6 +1743,666 @@ def test_backfill_thing_release_status_dry_run_writes_nothing(tmp_path, monkeypa
 
 
 # ==============================================================================
+# Imported water level reading release status (20261110_0001)
+# ==============================================================================
+
+
+@dataclass
+class _ImportedReading:
+    thing: Thing
+    location: Location | None
+    observation: Observation
+
+
+def _add_reading(
+    session,
+    thing,
+    *,
+    sample_name=None,
+    well_inventory=True,
+    observation_status="draft",
+    nma_pk_waterlevels=None,
+    activity_type="groundwater level",
+    measured_at=None,
+):
+    """A groundwater level reading on thing, shaped like an importer's.
+
+    well_inventory adds the 'well inventory' activity that importer stamps on
+    the same field event; without it the reading looks like a water level CSV
+    import. sample_name None gives the importers' "<well>-WL-<YYYYMMDDHHMM>".
+    """
+    measured_at = measured_at or datetime.now(timezone.utc)
+    event = FieldEvent(thing_id=thing.id, event_date=measured_at)
+    session.add(event)
+    session.commit()
+
+    if well_inventory:
+        session.add(
+            FieldActivity(field_event_id=event.id, activity_type="well inventory")
+        )
+    activity = FieldActivity(field_event_id=event.id, activity_type=activity_type)
+    session.add(activity)
+    session.commit()
+
+    sample = Sample(
+        field_activity_id=activity.id,
+        sample_date=measured_at,
+        sample_name=sample_name or f"{thing.name}-WL-{measured_at:%Y%m%d%H%M}",
+        sample_matrix="water",
+        sample_method="Steel-tape measurement",
+    )
+    session.add(sample)
+    session.commit()
+
+    # The importers never set release_status, so a draft reading here relies
+    # on the column default too; that is what Continuum's first version row
+    # records, and what the history check reads.
+    status = (
+        {} if observation_status == "draft" else {"release_status": observation_status}
+    )
+    observation = Observation(
+        sample_id=sample.id,
+        parameter_id=get_parameter_id("groundwater level", "Field Parameter"),
+        observation_datetime=measured_at,
+        value=10.0,
+        unit="ft",
+        nma_pk_waterlevels=nma_pk_waterlevels,
+        **status,
+    )
+    session.add(observation)
+    session.commit()
+    return observation
+
+
+def _add_inventory_event(session, thing):
+    """A well inventory visit that recorded no water level."""
+    event = FieldEvent(thing_id=thing.id, event_date=datetime.now(timezone.utc))
+    session.add(event)
+    session.commit()
+    session.add(FieldActivity(field_event_id=event.id, activity_type="well inventory"))
+    session.commit()
+
+
+def _make_imported_reading(
+    session,
+    well_name,
+    well_status,
+    *,
+    location_status=None,
+    with_location=True,
+    thing_type="water well",
+    **reading,
+):
+    """A well, its current Location, and one reading from _add_reading."""
+    thing = Thing(name=well_name, thing_type=thing_type, release_status=well_status)
+    location = None
+    if with_location:
+        location = Location(
+            point="POINT(-106.9 34.06)",
+            elevation=1400.0,
+            release_status=location_status or well_status,
+        )
+        session.add(location)
+    session.add(thing)
+    session.commit()
+
+    if location is not None:
+        session.add(
+            LocationThingAssociation(location_id=location.id, thing_id=thing.id)
+        )
+        session.commit()
+
+    observation = _add_reading(session, thing, **reading)
+    session.refresh(thing)
+    return _ImportedReading(thing, location, observation)
+
+
+def _cleanup_imported_readings(session, readings):
+    # Deleting the Thing cascades through field event, activity, sample and
+    # observation; the Location has no cascade from the Thing.
+    session.rollback()
+    for reading in readings:
+        session.execute(delete(Thing).where(Thing.id == reading.thing.id))
+        if reading.location is not None:
+            session.execute(delete(Location).where(Location.id == reading.location.id))
+    session.commit()
+
+
+def _status_of(session, observation):
+    return session.scalar(
+        select(Observation.release_status).where(Observation.id == observation.id)
+    )
+
+
+def _reading_status(session, reading):
+    return _status_of(session, reading.observation)
+
+
+def _plan_of(planned, observation):
+    matches = [p for p in planned if p.observation_id == observation.id]
+    return matches[0] if matches else None
+
+
+def _planned_for(planned, reading):
+    return _plan_of(planned, reading.observation)
+
+
+def _observation_versions(session, observation):
+    ObservationVersion = version_class(Observation)
+    return session.scalars(
+        select(ObservationVersion.release_status)
+        .where(ObservationVersion.id == observation.id)
+        .order_by(ObservationVersion.transaction_id.asc())
+    ).all()
+
+
+@pytest.fixture
+def water_level_release_status(tmp_path, monkeypatch):
+    monkeypatch.setattr(backfill_water_level_release_status, "REPORT_DIR", tmp_path)
+    return backfill_water_level_release_status
+
+
+def test_water_level_release_status_copies_well_inventory_well_status(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        public = _make_imported_reading(session, "WLRS Inventory Public", "public")
+        private = _make_imported_reading(session, "WLRS Inventory Private", "private")
+        unanswered = _make_imported_reading(session, "WLRS Inventory Draft", "draft")
+        readings = [public, private, unanswered]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _reading_status(session, public) == "public"
+            assert _reading_status(session, private) == "private"
+            assert _reading_status(session, unanswered) == "draft"
+            assert {_planned_for(planned, r).source for r in readings} == {
+                "well_inventory"
+            }
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_copies_csv_well_status(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        current = _make_imported_reading(
+            session, "WLRS CSV Current", "public", well_inventory=False
+        )
+        legacy_name = _make_imported_reading(
+            session,
+            "WLRS CSV UUID",
+            "public",
+            sample_name=f"wl-{uuid.uuid4()}",
+            well_inventory=False,
+        )
+        on_private = _make_imported_reading(
+            session, "WLRS CSV Private", "private", well_inventory=False
+        )
+        on_draft = _make_imported_reading(
+            session, "WLRS CSV Draft", "draft", well_inventory=False
+        )
+        readings = [current, legacy_name, on_private, on_draft]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _reading_status(session, current) == "public"
+            assert _reading_status(session, legacy_name) == "public"
+            # Same rule as well inventory: a private well's readings go
+            # private, and only a draft well leaves them at draft.
+            assert _reading_status(session, on_private) == "private"
+            assert _reading_status(session, on_draft) == "draft"
+            assert _planned_for(planned, on_draft).action == "skip_well_not_released"
+            assert {_planned_for(planned, r).source for r in readings} == {
+                "water_level_csv"
+            }
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_publishes_a_real_csv_import(
+    water_level_release_status, water_well_thing, monkeypatch
+):
+    """End to end through the importer, so the footprint is the real one."""
+    # The importer now copies the well's status itself (BDMS-1560). The
+    # backfill is for observations imported before that, which were left
+    # draft, so make the importer behave as it did then. Patching the status
+    # keeps the draft in observation_version too, which the backfill's history
+    # check reads.
+    monkeypatch.setattr(
+        water_level_csv, "observation_release_status", lambda _status: "draft"
+    )
+    header = (
+        "field_staff,well_name_point_id,field_event_date_time,"
+        "measurement_date_time,sampler,sample_method,mp_height,level_status,"
+        "depth_to_water_ft,data_quality,water_level_notes"
+    )
+    row = (
+        f"A Lopez,{water_well_thing.name},2025-02-15T08:00:00-07:00,"
+        "2025-02-15T10:30:00-07:00,A Lopez,electric tape,1.5,"
+        "Water level not affected,7.0,"
+        "Water level accurate to within two hundreths of a foot,Backfill test"
+    )
+    result = bulk_upload_water_levels(f"{header}\n{row}".encode("utf-8"))
+    assert result.exit_code == 0, result.payload
+    observation_id = result.payload["water_levels"][0]["observation_id"]
+
+    with session_ctx() as session:
+        observation = session.get(Observation, observation_id)
+        assert observation.release_status == "draft"
+
+        planned = water_level_release_status.dry_run(session)
+        water_level_release_status.run(session)
+        session.commit()
+
+        plan = _plan_of(planned, observation)
+        assert (plan.source, plan.action, plan.history_missing) == (
+            "water_level_csv",
+            "change",
+            False,
+        )
+        assert _status_of(session, observation) == "public"
+        assert _observation_versions(session, observation)[-1] == "public"
+
+
+def test_water_level_release_status_leaves_released_and_legacy_readings(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        already_private = _make_imported_reading(
+            session, "WLRS Already Private", "public", observation_status="private"
+        )
+        already_public = _make_imported_reading(
+            session, "WLRS Already Public", "private", observation_status="public"
+        )
+        legacy = _make_imported_reading(
+            session,
+            "WLRS NM_Aquifer",
+            "public",
+            nma_pk_waterlevels=str(uuid.uuid4()),
+        )
+        readings = [already_private, already_public, legacy]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _reading_status(session, already_private) == "private"
+            assert _reading_status(session, already_public) == "public"
+            assert _reading_status(session, legacy) == "draft"
+            assert all(_planned_for(planned, r) is None for r in readings)
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_ignores_other_thing_and_activity_types(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        spring = _make_imported_reading(
+            session, "WLRS Spring", "public", thing_type="spring"
+        )
+        chemistry = _make_imported_reading(
+            session, "WLRS Chemistry", "public", activity_type="water chemistry"
+        )
+        readings = [spring, chemistry]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            for reading in readings:
+                assert _reading_status(session, reading) == "draft"
+                assert _planned_for(planned, reading) is None
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_reports_unrecognized_readings(
+    water_level_release_status, tmp_path
+):
+    with session_ctx() as session:
+        # Neither importer's footprint, as a hand-entered reading would look.
+        by_hand = _make_imported_reading(
+            session,
+            "WLRS By Hand",
+            "public",
+            sample_name=f"manual-{uuid.uuid4()}",
+            well_inventory=False,
+        )
+        # Prefix-only matches: the whole name must be in an importer's format.
+        loose_uuid = _make_imported_reading(
+            session,
+            "WLRS Loose UUID",
+            "public",
+            sample_name=f"wl-bottle-{uuid.uuid4().hex[:6]}",
+            well_inventory=False,
+        )
+        loose_stamp = _make_imported_reading(
+            session,
+            "WLRS Loose Stamp",
+            "public",
+            sample_name=f"WLRS Loose Stamp-WL-field-{uuid.uuid4().hex[:6]}",
+            well_inventory=False,
+        )
+        # Another well's name: the prefix must be this well's own name.
+        renamed = _make_imported_reading(
+            session,
+            "WLRS Renamed",
+            "public",
+            sample_name="WLRS Old Name-WL-202501011200",
+            well_inventory=False,
+        )
+        # A well inventory activity alone is not enough; the importer always
+        # wrote the timestamped name.
+        inventory_by_hand = _make_imported_reading(
+            session,
+            "WLRS Inventory By Hand",
+            "public",
+            sample_name=f"manual-{uuid.uuid4()}",
+        )
+        readings = [by_hand, loose_uuid, loose_stamp, renamed, inventory_by_hand]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            for reading in readings:
+                assert _reading_status(session, reading) == "draft"
+                plan = _planned_for(planned, reading)
+                assert (plan.source, plan.action) == (
+                    "unrecognized",
+                    "skip_unrecognized",
+                ), reading.thing.name
+
+            reports = sorted(tmp_path.glob("backfill_water_level_release_status_*.csv"))
+            with reports[-1].open() as handle:
+                rows = {
+                    int(row["observation_id"]): row for row in csv.DictReader(handle)
+                }
+            row = rows[by_hand.observation.id]
+            assert row["action"] == "skip_unrecognized"
+            assert row["well_name"] == "WLRS By Hand"
+            assert row["sample_name"].startswith("manual-")
+            assert row["mode"] == "run"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_skips_readings_set_back_to_draft(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        set_back = _make_imported_reading(session, "WLRS Set Back", "public")
+        readings = [set_back]
+        try:
+            # Two commits, so observation_version records both statuses.
+            set_back.observation.release_status = "public"
+            session.commit()
+            set_back.observation.release_status = "draft"
+            session.commit()
+
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _reading_status(session, set_back) == "draft"
+            plan = _planned_for(planned, set_back)
+            assert plan.action == "skip_history_non_draft"
+            assert plan.after == "draft"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_changes_and_flags_readings_without_history(
+    water_level_release_status,
+):
+    ObservationVersion = version_class(Observation)
+    with session_ctx() as session:
+        unversioned = _make_imported_reading(session, "WLRS No History", "public")
+        readings = [unversioned]
+        try:
+            session.execute(
+                delete(ObservationVersion).where(
+                    ObservationVersion.id == unversioned.observation.id
+                )
+            )
+            session.commit()
+
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            plan = _planned_for(planned, unversioned)
+            assert (plan.action, plan.history_missing) == ("change", True)
+            assert _reading_status(session, unversioned) == "public"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_aborts_on_well_inventory_location_mismatch(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        mismatched = _make_imported_reading(
+            session, "WLRS Mismatch", "public", location_status="private"
+        )
+        # A reading that would otherwise change, to prove the abort is total.
+        bystander = _make_imported_reading(session, "WLRS Bystander", "public")
+        readings = [mismatched, bystander]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            plan = _planned_for(planned, mismatched)
+            assert plan.action == "abort_status_mismatch"
+            assert (plan.before, plan.after) == ("draft", "draft")
+            assert plan.location_release_status == "private"
+
+            with pytest.raises(ValueError, match="WLRS Mismatch"):
+                water_level_release_status.run(session)
+            session.rollback()
+
+            assert _reading_status(session, mismatched) == "draft"
+            assert _reading_status(session, bystander) == "draft"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_aborts_on_inventoried_well_with_csv_readings(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        # Inventoried without a water level, then measured through the CSV
+        # importer: still a well inventory well, so still checked.
+        csv_after_inventory = _make_imported_reading(
+            session,
+            "WLRS Inventoried CSV",
+            "public",
+            location_status="private",
+            well_inventory=False,
+        )
+        _add_inventory_event(session, csv_after_inventory.thing)
+        readings = [csv_after_inventory]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            plan = _planned_for(planned, csv_after_inventory)
+            assert (plan.source, plan.action) == (
+                "water_level_csv",
+                "abort_status_mismatch",
+            )
+
+            with pytest.raises(ValueError, match="WLRS Inventoried CSV"):
+                water_level_release_status.run(session)
+            session.rollback()
+
+            assert _reading_status(session, csv_after_inventory) == "draft"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_aborts_on_well_without_current_location(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        homeless = _make_imported_reading(
+            session, "WLRS No Location", "public", with_location=False
+        )
+        readings = [homeless]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            plan = _planned_for(planned, homeless)
+            assert plan.action == "abort_status_mismatch"
+            assert plan.location_release_status is None
+
+            with pytest.raises(ValueError, match="WLRS No Location"):
+                water_level_release_status.run(session)
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_ignores_mismatch_on_csv_and_draft_wells(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        # A never-inventoried well has no inventory answer to compare, and a
+        # draft well inventory well has no reading to change.
+        csv_only = _make_imported_reading(
+            session,
+            "WLRS CSV Mismatch",
+            "public",
+            location_status="private",
+            well_inventory=False,
+        )
+        draft_inventory = _make_imported_reading(
+            session, "WLRS Draft Mismatch", "draft", location_status="public"
+        )
+        readings = [csv_only, draft_inventory]
+        try:
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _reading_status(session, csv_only) == "public"
+            assert _reading_status(session, draft_inventory) == "draft"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_classifies_both_sources_on_a_mixed_well(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        # A private well inventory well, later measured through the CSV
+        # importer: each reading keeps its own source, and both take the
+        # well's status.
+        mixed = _make_imported_reading(session, "WLRS Mixed", "private")
+        csv_reading = _add_reading(
+            session,
+            mixed.thing,
+            well_inventory=False,
+            measured_at=datetime.now(timezone.utc) + timedelta(days=1),
+        )
+        readings = [mixed]
+        try:
+            planned = water_level_release_status.dry_run(session)
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _planned_for(planned, mixed).source == "well_inventory"
+            assert _plan_of(planned, csv_reading).source == "water_level_csv"
+            assert _reading_status(session, mixed) == "private"
+            assert _status_of(session, csv_reading) == "private"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_batches_large_id_lists(
+    water_level_release_status, monkeypatch
+):
+    monkeypatch.setattr(water_level_release_status, "ID_BATCH_SIZE", 1)
+    with session_ctx() as session:
+        readings = [
+            _make_imported_reading(session, f"WLRS Batch {n}", "public")
+            for n in range(3)
+        ]
+        set_back = _make_imported_reading(session, "WLRS Batch Set Back", "public")
+        readings.append(set_back)
+        try:
+            set_back.observation.release_status = "public"
+            session.commit()
+            set_back.observation.release_status = "draft"
+            session.commit()
+
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert [_reading_status(session, r) for r in readings[:3]] == ["public"] * 3
+            assert _reading_status(session, set_back) == "draft"
+        finally:
+            _cleanup_imported_readings(session, readings)
+
+
+def test_water_level_release_status_writes_an_observation_version(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        reading = _make_imported_reading(session, "WLRS Versioned", "public")
+        try:
+            # Created without an explicit status, as the importers do, and
+            # Continuum still records the default.
+            assert _observation_versions(session, reading.observation) == ["draft"]
+
+            water_level_release_status.run(session)
+            session.commit()
+
+            assert _observation_versions(session, reading.observation) == [
+                "draft",
+                "public",
+            ]
+        finally:
+            _cleanup_imported_readings(session, [reading])
+
+
+def test_water_level_release_status_dry_run_writes_nothing(
+    water_level_release_status, tmp_path
+):
+    with session_ctx() as session:
+        reading = _make_imported_reading(session, "WLRS Dry Run", "public")
+        try:
+            planned = water_level_release_status.dry_run(session)
+            session.rollback()
+
+            assert _planned_for(planned, reading).action == "change"
+            assert _reading_status(session, reading) == "draft"
+            assert _observation_versions(session, reading.observation) == ["draft"]
+            reports = list(tmp_path.glob("backfill_water_level_release_status_*.csv"))
+            with reports[0].open() as handle:
+                assert {row["mode"] for row in csv.DictReader(handle)} == {"dry_run"}
+        finally:
+            _cleanup_imported_readings(session, [reading])
+
+
+def test_water_level_release_status_second_run_plans_no_changes(
+    water_level_release_status,
+):
+    with session_ctx() as session:
+        reading = _make_imported_reading(session, "WLRS Rerun", "public")
+        try:
+            water_level_release_status.run(session)
+            session.commit()
+
+            planned = water_level_release_status.dry_run(session)
+
+            assert _reading_status(session, reading) == "public"
+            assert [p for p in planned if p.action == "change"] == []
+        finally:
+            _cleanup_imported_readings(session, [reading])
+
+
+# ==============================================================================
 # Group table parity with staging (20260905_0003)
 # ==============================================================================
 #
@@ -2484,3 +3164,266 @@ def test_olwc_corrections_refuse_unexpected_history(tmp_path, monkeypatch):
             )
         finally:
             _cleanup_wells(session, list(wells.values()))
+
+
+# --- backfill stratigraphic intervals --------------------------------------
+# Real formation codes, because geologic_formation.formation_code is a foreign
+# key to lexicon_term.
+STRAT_MIXED = "211DKOT"  # SNDS and SDSL intervals
+STRAT_KEPT = "110ALVM"  # formation lithology set; the view ignores it
+STRAT_NOCODE = "310GLOR"  # intervals but no lithology code
+
+
+def _strat_formations(session):
+    """Get or create the test formations; return them and the ones created."""
+    formations, created = {}, []
+    for code in (STRAT_MIXED, STRAT_KEPT, STRAT_NOCODE):
+        formation = session.scalars(
+            select(GeologicFormation).where(GeologicFormation.formation_code == code)
+        ).first()
+        if formation is None:
+            formation = GeologicFormation(formation_code=code)
+            session.add(formation)
+            created.append(code)
+        formations[code] = formation
+    session.flush()
+    originals = {code: f.lithology for code, f in formations.items()}
+    formations[STRAT_MIXED].lithology = None
+    formations[STRAT_NOCODE].lithology = None
+    formations[STRAT_KEPT].lithology = "Gravel"
+    session.commit()
+    return formations, created, originals
+
+
+def _strat_restore(session, formations, created, originals, things):
+    session.execute(
+        delete(Notes).where(
+            Notes.target_table == "stratigraphic_interval",
+            Notes.target_id.in_(
+                select(StratigraphicInterval.id).where(
+                    StratigraphicInterval.thing_id.in_([t.id for t in things])
+                )
+            ),
+        )
+    )
+    _cleanup_wells(session, things)
+    for code, formation in formations.items():
+        if code in created:
+            session.delete(formation)
+        else:
+            formation.lithology = originals[code]
+    session.commit()
+
+
+def _legacy(session, thing, unit, top, bottom, code=None, guid=True, **kw):
+    session.add(
+        NMA_Stratigraphy(
+            thing_id=thing.id,
+            nma_point_id=thing.name[:10],
+            nma_global_id=uuid.uuid4() if guid else None,
+            unit_identifier=unit,
+            strat_top=top,
+            strat_bottom=bottom,
+            lithology=code,
+            **kw,
+        )
+    )
+
+
+def _intervals(session, thing):
+    """(formation code, top, bottom, lithology) per interval, in depth order."""
+    return sorted(
+        session.execute(
+            select(
+                GeologicFormation.formation_code,
+                StratigraphicInterval.top_depth,
+                StratigraphicInterval.bottom_depth,
+                StratigraphicInterval.lithology,
+            )
+            .outerjoin(
+                GeologicFormation,
+                GeologicFormation.id == StratigraphicInterval.geologic_formation_id,
+            )
+            .where(StratigraphicInterval.thing_id == thing.id)
+        ).all(),
+        key=lambda r: (r[1], r[2], r[0] or "", r[3] or ""),
+    )
+
+
+def _interval(session, thing, top, bottom):
+    return session.scalars(
+        select(StratigraphicInterval).where(
+            StratigraphicInterval.thing_id == thing.id,
+            StratigraphicInterval.top_depth == top,
+            StratigraphicInterval.bottom_depth == bottom,
+        )
+    ).all()
+
+
+def _strat_fixture(session):
+    formations, created, originals = _strat_formations(session)
+    a = _make_thing(session, "STRAT-A")
+    b = _make_thing(session, "STRAT-B")
+    # Transferred rows: no legacy id, so the migration adopts them.
+    session.add(
+        StratigraphicInterval(
+            thing_id=a.id,
+            geologic_formation_id=formations[STRAT_MIXED].id,
+            top_depth=0.0,
+            bottom_depth=10.0,
+        )
+    )
+    session.add(
+        StratigraphicInterval(
+            thing_id=b.id,
+            geologic_formation_id=formations[STRAT_MIXED].id,
+            top_depth=0.0,
+            bottom_depth=5.0,
+            lithology="Shale",  # set by someone: kept
+        )
+    )
+    _legacy(
+        session,
+        a,
+        STRAT_MIXED,
+        0,
+        10,
+        "SNDS",
+        lithologic_modifier=" red ",
+        contributing_unit="Y",
+        strat_source="Driller log",
+        strat_notes="Cuttings only",
+    )
+    _legacy(session, a, " 211DKOT ", 10, 20, "snds")  # padded, lower case
+    _legacy(session, a, STRAT_MIXED, 20, 30, "SDSL", contributing_unit="n")
+    _legacy(session, a, STRAT_KEPT, 30, 40, "ALVM")
+    _legacy(session, a, STRAT_NOCODE, 40, 50)
+    _legacy(session, a, "NOTAFORMATION", 50, 60, "SHLE")  # unknown unit
+    _legacy(session, a, None, 60, 70, "BSLT")  # no UnitIdentifier
+    _legacy(session, a, None, 70, 80, contributing_unit="?")  # bare interval
+    _legacy(session, a, STRAT_KEPT, 80, 90)  # no code: not exported
+    _legacy(session, b, STRAT_MIXED, 0, 5, "SNDS")
+    _legacy(session, b, STRAT_MIXED, 9, 4, "SNDS")  # top below bottom: skipped
+    _legacy(session, b, STRAT_MIXED, 0, 0, "XXXX")  # both zero: kept; bad code
+    _legacy(session, b, STRAT_MIXED, 5, 9, "SDSL")
+    _legacy(session, b, STRAT_MIXED, 5, 9, "SNDS", guid=False)  # legacy repeat
+    session.commit()
+    return formations, created, originals, [a, b]
+
+
+def test_backfill_stratigraphic_intervals_inserts_and_adopts():
+    mod = backfill_stratigraphic_intervals
+    with session_ctx() as session:
+        formations, created, originals, (a, b) = _strat_fixture(session)
+        try:
+            mod.run(session)
+            session.commit()
+            session.expire_all()
+
+            assert _intervals(session, a) == [
+                (STRAT_MIXED, 0.0, 10.0, "Sandstone"),
+                (STRAT_MIXED, 10.0, 20.0, "Sandstone"),
+                (STRAT_MIXED, 20.0, 30.0, "Sandstone and shale"),
+                (STRAT_KEPT, 30.0, 40.0, "Alluvium"),
+                (STRAT_NOCODE, 40.0, 50.0, None),
+                (None, 50.0, 60.0, "Shale"),
+                (None, 60.0, 70.0, "Basalt"),
+                (None, 70.0, 80.0, None),
+                (STRAT_KEPT, 80.0, 90.0, None),
+            ]
+            assert _intervals(session, b) == [
+                (STRAT_MIXED, 0.0, 0.0, None),
+                (STRAT_MIXED, 0.0, 5.0, "Shale"),  # kept, not overwritten
+                (STRAT_MIXED, 5.0, 9.0, "Sandstone"),
+                (STRAT_MIXED, 5.0, 9.0, "Sandstone and shale"),
+            ]
+
+            (adopted,) = _interval(session, a, 0.0, 10.0)
+            assert adopted.nma_pk_stratigraphy is not None
+            assert adopted.lithologic_modifier == "red"
+            assert adopted.contributing_unit is True
+            assert adopted.source == "Driller log"
+            assert [(n.note_type, n.content) for n in adopted.notes] == [
+                ("General", "Cuttings only")
+            ]
+            assert _interval(session, a, 20.0, 30.0)[0].contributing_unit is False
+            assert _interval(session, a, 70.0, 80.0)[0].contributing_unit is None
+            assert _interval(session, b, 0.0, 5.0)[0].nma_pk_stratigraphy
+
+            # Formation lithology is not touched.
+            assert formations[STRAT_MIXED].lithology is None
+            assert formations[STRAT_KEPT].lithology == "Gravel"
+            assert formations[STRAT_NOCODE].lithology is None
+        finally:
+            _strat_restore(session, formations, created, originals, [a, b])
+
+
+def test_backfill_stratigraphic_intervals_feeds_ngwmn_lithology_view():
+    mod = backfill_stratigraphic_intervals
+    with session_ctx() as session:
+        formations, created, originals, (a, b) = _strat_fixture(session)
+        try:
+            mod.run(session)
+            session.commit()
+
+            rows = session.execute(
+                select(
+                    NGWMNLithology.strat_top,
+                    NGWMNLithology.strat_bottom,
+                    NGWMNLithology.lithology,
+                    NGWMNLithology.term,
+                    NGWMNLithology.strat_source,
+                )
+                .where(NGWMNLithology.point_id == a.name)
+                .order_by(NGWMNLithology.strat_top)
+            ).all()
+            assert rows == [
+                (0.0, 10.0, "Sandstone", "Sandstone", "Driller log"),
+                (10.0, 20.0, "Sandstone", "Sandstone", None),
+                # The interval's own code, not one value per formation.
+                (20.0, 30.0, "Sandstone and shale", "Sandstone and shale", None),
+                (30.0, 40.0, "Alluvium", "Alluvium", None),
+                # 40-50 and 70-80 have no lithology anywhere: not exported.
+                (50.0, 60.0, "Shale", "Shale", None),
+                (60.0, 70.0, "Basalt", "Basalt", None),
+                # 80-90 has no logged code. Its formation's lithology
+                # (Gravel) is not substituted, so it is not exported.
+            ]
+        finally:
+            _strat_restore(session, formations, created, originals, [a, b])
+
+
+def test_backfill_stratigraphic_intervals_is_idempotent_and_dry_run_writes_nothing():
+    mod = backfill_stratigraphic_intervals
+    with session_ctx() as session:
+        formations, created, originals, (a, b) = _strat_fixture(session)
+        try:
+            plan = mod.dry_run(session)
+            session.commit()
+            session.expire_all()
+            assert plan["inserted"] == 11
+            assert plan["updated"] == 2
+            assert plan["notes"] == 1
+            assert plan["stats"]["adopted"] == 2
+            assert plan["stats"]["skipped_depths"] == 1
+            assert plan["stats"]["inserted_without_formation"] == 3
+            assert plan["unmapped_lithology"] == {"XXXX": 1}
+            assert plan["unmapped_contributing_unit"] == {"?": 1}
+            assert plan["unknown_units"] == {"NOTAFORMATION": 1}
+            assert _intervals(session, a) == [(STRAT_MIXED, 0.0, 10.0, None)]
+
+            mod.run(session)
+            session.commit()
+            first = (_intervals(session, a), _intervals(session, b))
+
+            again = mod.dry_run(session)
+            assert again["inserted"] == 0
+            assert again["updated"] == 0
+            mod.run(session)
+            session.commit()
+            session.expire_all()
+            assert (_intervals(session, a), _intervals(session, b)) == first
+            (adopted,) = _interval(session, a, 0.0, 10.0)
+            assert len(adopted.notes) == 1
+        finally:
+            _strat_restore(session, formations, created, originals, [a, b])

@@ -1,5 +1,4 @@
 import os
-import socket
 
 import pytest
 from alembic import command
@@ -14,21 +13,7 @@ from db.initialization import (
     recreate_public_schema,
     sync_search_vector_triggers,
 )
-from tests import get_parameter_id
-
-
-def pytest_configure():
-    for env_name in ("POSTGRES_HOST", "PYGEOAPI_POSTGRES_HOST"):
-        host = (os.environ.get(env_name) or "").strip()
-        if host != "db":
-            continue
-        try:
-            socket.gethostbyname(host)
-        except OSError:
-            os.environ[env_name] = "localhost"
-    os.environ.setdefault("POSTGRES_PORT", "54321")
-    # Always use test database, never dev
-    os.environ["POSTGRES_DB"] = "ocotilloapi_test"
+from tests import get_parameter_id, assert_test_database
 
 
 def _alembic_config() -> Config:
@@ -94,9 +79,26 @@ def ogc_app():
     return create_api_app()
 
 
+@pytest.fixture(autouse=True)
+def _clear_edr_field_cache():
+    """Start each test with no cached EDR discovery.
+
+    StationEDRProvider caches what get_fields discovers per relation, so a
+    discovery one test stubs (or builds from its own table) would otherwise be
+    served to the next test reading the same relation.
+    """
+    # Imported here so collecting tests does not require pygeoapi.
+    from core.edr_provider import clear_field_cache
+
+    clear_field_cache()
+    yield
+    clear_field_cache()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _setup_test_db():
     """Reset schema once per session; tests share DB state, so keep isolation in fixtures."""
+    assert_test_database()
     _reset_schema()
     command.upgrade(_alembic_config(), "head")
     engine.dispose()
@@ -212,6 +214,7 @@ def water_well_thing(location):
             hole_depth=10,
             well_casing_diameter=5.0,
             well_casing_depth=10.0,
+            formation_completion_code="100QBAS",
         )
         session.add(water_well)
         session.commit()
@@ -1275,3 +1278,60 @@ def second_lexicon_triple(third_lexicon_term, fourth_lexicon_term):
         yield triple
         session.delete(triple)
         session.commit()
+
+
+# ============================================================ EDR providers
+
+
+@pytest.fixture()
+def edr_coverage_provider():
+    """Build a StationEDRProvider for one EDR collection, without a database.
+
+    StationEDRProvider.__init__ connects to Postgres to discover parameters,
+    which the CoverageJSON unit tests do not need, so this bypasses it and
+    sets the attributes __init__ would from the collection's EDR_COLLECTIONS
+    config. Keep in step with __init__: every attribute _coverage_collection
+    reads must be set here.
+
+    Usage: ``provider = edr_coverage_provider("manual_waterlevels")``
+    """
+    # Imported here so collecting tests does not require pygeoapi.
+    from datetime import date, datetime
+
+    from core.edr_provider import GEOGRAPHIC_CRS, TEMPORAL_RS, StationEDRProvider
+    from core.pygeoapi import EDR_COLLECTIONS
+
+    def build(collection_id: str) -> StationEDRProvider:
+        collection = next(c for c in EDR_COLLECTIONS if c["id"] == collection_id)
+
+        provider = object.__new__(StationEDRProvider)
+        # no database; get_fields keys its discovery cache on these
+        provider._conn_args = {}
+        provider.table = collection["table"]
+        provider.parameter_columns = collection["parameter_columns"]
+        provider.independent_axis = collection["independent_axis"]["axis"]
+        provider.independent_axis_column_name = collection["independent_axis"]["column"]
+        provider.independent_axis_type = collection["independent_axis"]["type"]
+        # as __init__ picks it from the axis type: manual_waterlevels is
+        # timestamped, water_chemistry is per date
+        provider.independent_axis_transformer = {
+            "date": date.isoformat,
+            "datetime": datetime.isoformat,
+        }[provider.independent_axis_type]
+        provider.domain_type = "PointSeries"
+        provider.referencing = [GEOGRAPHIC_CRS, TEMPORAL_RS]
+        # as get_fields leaves it when every parameter has a single unit
+        provider._kept_units = {}
+        # get_fields fills this with every parameter's published unit
+        provider._published_units = {}
+        # get_fields fills this from the lexicon during discovery, keyed by
+        # parameter name. Without a database nothing is discovered, so no
+        # parameter has categories; tests that need them set it by name, e.g.
+        # provider._lexicon_categories = {"groundwater level reason": [...]}.
+        provider._lexicon_categories = {}
+        # get_fields fills this with each parameter's published unit label;
+        # only get_parameters reads it.
+        provider._unit_labels = {}
+        return provider
+
+    return build
