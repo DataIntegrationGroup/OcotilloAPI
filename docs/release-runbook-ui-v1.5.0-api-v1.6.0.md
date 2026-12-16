@@ -506,6 +506,31 @@ through the Cloud SQL Python Connector, so no proxy or IP allowlist is needed.
    PY
    ```
 
+### 2.9 Check the third-party services the UI calls
+
+Added after Release 1.5 ([BDMS-1679](https://nmbgmr.atlassian.net/browse/BDMS-1679)):
+OSE renamed its ArcGIS Points of Diversion service, the old URL started
+answering HTTP 200 with an `error` body, and the well page's OSE POD card broke.
+No smoke test, Cypress run or click-through caught it, because none of them
+call anything outside our own API.
+
+From an OcotilloUI checkout of `staging` (needs OcotilloUI#445 or later):
+
+```bash
+git fetch origin && git checkout --detach origin/staging
+npm run check:external-services
+```
+
+Every **critical** line must read `PASS`. It checks the OSE POD layer, USGS
+water data (OGC API), USGS elevation, the National Map basemaps, OpenFreeMap
+styles and glyphs, and the ST2 FROST server. `WARN` lines (outbound links,
+keyed APIs) are worth a look but don't block. A `FAIL` means a page is broken
+for users right now, release or not: open a ticket, and if the fix is a URL
+change, most of these URLs can be overridden through a `VITE_*` variable
+without a code change.
+
+Run it again in 8.1.
+
 ---
 
 ## 3. Release day: verify staging
@@ -576,14 +601,19 @@ Open <https://ocotillo-staging.newmexicowaterdata.org> in a private window:
 - [ ] Wells list shows a **Drill Date** column (no "Completed"); sort and
       filter by site name work
 - [ ] A well detail page loads with its map
+- [ ] Well **AR-0102** (`/ocotillo/well/show/1443`): the **OSE POD
+      Information** card shows POD details for `SJ-03683`, not "Error fetching
+      OSE POD info." (BDMS-1679)
+- [ ] A well with a USGS site number: the **USGS** card shows site details
 - [ ] Side navigation **Projects** opens `/ocotillo/projects`, and a project
       detail page loads
 - [ ] Contacts list loads and filters
 - [ ] Address search with a street address (e.g. `1801 Mountain Rd NW
       Albuquerque`) returns a Census match
 - [ ] HydroSync opens
-- [ ] Settings → internal collections: CSV is disabled for water chemistry
-      and `manual_waterlevels` (#440)
+- [ ] **Collections** (`/ocotillo/collections`, not Settings), internal
+      collections: CSV is disabled for water chemistry and
+      `manual_waterlevels` (#440)
 - [ ] A Water Monitoring Report (formerly Water Quality Report) generates
 - [ ] A field compilation notes PDF generates and looks as before (#441)
 
@@ -660,6 +690,15 @@ As in the last release
 If the step warns `FORWARD_MERGE_TOKEN is not set`, merge the Release PR by
 hand, and then a **different** Deployer must approve 4.6. If no Release PR
 appears within about 5 minutes, stop. Never create the tag by hand.
+
+**What actually happened in Release 1.5:** the "Merge the Release PR" step
+failed with `the base branch policy prohibits the merge`. The `production`
+ruleset requires one approving review, and the workflow's `gh pr merge` can't
+supply it. The Release PR is authored by `github-actions[bot]`, so a Deployer
+can approve it themselves: approve, then **Squash and merge** by hand. Run 2
+(tag, deploy, back-merge) then starts normally. Jake also turned off
+`prevent_self_review` on the API `production` environment on 2026-12-16, so
+the person who merges the Release PR can approve 4.6.
 
 ### 4.5 Check the tag
 
@@ -837,8 +876,12 @@ fails, do not re-run it; post the log and stop.
    PY
    ```
 
-   All three numbers should rise sharply after the run. On staging the
-   intervals went from 993 to about 4,265.
+   All three numbers should rise from zero. Before the run they are
+   `(0, 0, 0)`: since `7480e4ee69dc` the view reads only
+   `stratigraphic_interval.lithology`, which is NULL until this backfill.
+   Don't compare them with the 4,265 intervals the migration touches: the view
+   only has intervals with a lithology on `public` wells. Production went to
+   `(416, 416, 324)`.
 
 Post "6 done". Imports can resume (2.5, point 2).
 
@@ -880,17 +923,28 @@ If **deploy** fails, check which version serves (2.2) before anything else.
 
 <https://ocotillo.newmexicowaterdata.org> in a private window:
 
-- [ ] Footer reads **v1.5.0**, environment badge reads production
+- [ ] Footer reads **v1.5.0**. There is **no** environment badge: the banner
+      is hidden on production by design (BDMS-587)
 - [ ] Sign-in works
 - [ ] Wells list shows **Drill Date**; filter by site name works
 - [ ] A well detail page loads with its map
+- [ ] Well AR-0102: the OSE POD card shows details for `SJ-03683`; a well
+      with a USGS site number shows its USGS card
+- [ ] `npm run check:external-services` (2.9) passes against production's
+      services
 - [ ] Projects opens at `/ocotillo/projects`
 - [ ] Address search with a street address returns a Census match
 - [ ] HydroSync opens
 - [ ] A Water Monitoring Report generates with drinking water standards
 - [ ] A field compilation notes PDF generates
-- [ ] Settings → internal collections loads, `manual_waterlevels` is listed
-- [ ] No red errors in the browser console on these pages
+- [ ] Collections (`/ocotillo/collections`) → internal collections loads,
+      `manual_waterlevels` is listed
+- [ ] No red errors in the browser console on these pages. Known and
+      pre-existing: two `gl-draw-lines … line-dasharray` errors on
+      `/ocotillo/map` (BDMS-1677)
+- [ ] If maps fail right after the UI deploy, hard-refresh after 10 minutes
+      before calling it a failure: a 500 served during the version switch is
+      cached for 10 minutes (BDMS-1678)
 
 ### 8.2 Production smoke test with credentials (optional)
 
@@ -1019,26 +1073,47 @@ change, Census address search, falls back to Photon without `/geocode/address`.
 
 ## Release log
 
+Filled in on release day (2026-12-16). The window was scheduled for 3:00–5:00 PM
+PST, and Jake opened it early, at about 1:07 PM. Times are PST. Also posted on
+[BDMS-1642](https://nmbgmr.atlassian.net/browse/BDMS-1642).
+
 | Step | Time | Who | Result / link |
 |---|---|---|---|
-| 2.2 API serving version | | | |
-| 2.2 UI serving version | | | |
-| 2.4 Pre-check (`OK: no blockers`) | | | |
-| 2.4 Row counts prod / staging | | | |
-| 2.4b review_state pre-check (`OK: no blockers`) | | | |
-| 3.1 UI bump PR merged | | | |
-| 3.3 Staging smoke test | | | |
-| 4.1 Backup id | | | |
-| 4.2 API promotion PR | | | |
-| 4.4 Release PR (1.6.0) | | | |
-| 4.6 Deploy approved by | | | |
-| 4.7 Alembic step duration | | | |
-| 4.7 Smoke test | | | |
-| 4.9 Back-merge PR | | | |
-| 5 initialize-lexicon | | | |
-| 6.1 Dry run go / no go | | | |
-| 6.3 Data migration run | | | |
-| 7.1 UI promotion PR | | | |
+| 2.2 API serving version | 12-16 11:21 | jake | `20261021t204501` (rollback target; not the oldest, safe from cleanup) |
+| 2.2 UI serving version | 12-16 11:21 | jake | `20261105t221750` (rollback target; not the oldest) |
+| 2.3 Data migrations status (prod) | 12-15 09:03 | jake | all 10 applied, last `20261002_0001` ([run 49596928351](https://github.com/DataIntegrationGroup/OcotilloAPI/actions/runs/49596928351)) |
+| 2.4 Pre-check (`OK: no blockers`) | 12-15 08:59 | jake | `OK: no blockers` on `ocotillo` and `ocotillo-staging` |
+| 2.4 Row counts prod / staging | 12-15 08:59 | jake | observation 13,494 / 13,346; transducer_observation 4,362,556 / 4,138,117 |
+| 2.4b review_state pre-check | 12-15 13:48 | jake | `OK: no blockers` on `ocotillo` |
+| 2.6 Staging smoke dry run | 12-15 09:11 | jake | 17 passed, 0 failed, 0 skipped (staging `4507a7b`) |
+| 2.7 Dagster schedule | 12-15 10:04 | jake | not stopped; next tick Mon 12-21 05:00, outside window |
+| 2.8 Production shell | 12-15 08:59 | jake | `Database: ocotillo`; owns tables `True` after grants |
+| 3.1 UI bump PR merged | 12-15 11:12 | jake | [OcotilloUI#439](https://github.com/DataIntegrationGroup/OcotilloUI/pull/439) |
+| 3.3 Staging smoke test | 12-16 11:28 | jake | 17 passed, 0 failed, 0 skipped (staging `f4f5b32`) |
+| 3.4 Staging API features | 12-16 11:27 | jake | `manual_waterlevels` alone listed; `limit=1001` -> `400` |
+| 3.5 Staging UI click-through | 12-16 11:29 | jake | all good |
+| BDMS-1642 extras | 12-16 | jake | Confirmed done: pre-cutover SQL export to GCS, Slack maintenance/write-freeze announcement, external maintenance notice (not in runbook) |
+| 4.1 Backup id | 12-16 13:09 | jake | `1797455361554` ("pre-release-1.5 (API v1.6.0) 2", SUCCESSFUL, 21:09:21Z). Earlier 12:11 backup also exists |
+| 4.2 API promotion PR | 12-16 13:11 | jake (merged) | [OcotilloAPI#1112](https://github.com/DataIntegrationGroup/OcotilloAPI/pull/1112), merge commit 59facc6. unit/bdd tests red on Docker Hub pull auth error (infra, same tree green on #1111); jake chose merge |
+| 4.4a Env policy change | 12-16 13:17 | jake (decision) | jake chose to turn off `prevent_self_review` on the `production` environment so he can merge #1113 and approve 4.6 himself; he is responsible for the deploy. The `production` ruleset (1 approving review) is unchanged; jake can approve #1113 because github-actions[bot] authored it |
+| 4.3 Dagster+ prod | 12-16 13:12 | auto | CD (Dagster+ prod) run 49906037789 success |
+| 4.4 Release PR (1.6.0) | 12-16 13:18 | jake (approved + squash-merged) | [OcotilloAPI#1113](https://github.com/DataIntegrationGroup/OcotilloAPI/pull/1113), merge 1fe0d4c; 1.6.0 in title/pyproject/manifest. Workflow auto-merge first failed (ruleset needs 1 approving review) |
+| 4.5 Tag | 12-16 13:19 | release-please | `v1.6.0` -> 1fe0d4c |
+| 4.6 Deploy approved by | 12-16 13:19 | jirhiker | run [49907261713](https://github.com/DataIntegrationGroup/OcotilloAPI/actions/runs/49907261713); API stall starts here |
+| 4.7 Deploy (Alembic + App Engine + smoke) | 12-16 13:39 | workflow | Alembic 11 revisions OK in 10m23s (21:25:37-21:36:00Z); App Engine version `20261216t213613`; smoke 11 passed / 0 failed / 6 skipped, version 1.6.0. Data migration report: 11 applied, 1 pending (20261105_0001) |
+| 4.7 Smoke test | 12-16 13:39 | workflow | 11 passed, 0 failed, 6 skipped (authenticated checks skip in CI), version 1.6.0 |
+| 4.8 Production checks | 12-16 14:38 | jake | /health ok, db ok, version 1.6.0; `manual_waterlevels` alone; `20261216t213613` at 1.00 |
+| 4.9 Back-merge | 12-16 14:36 | jake (merged) | [OcotilloAPI#1114](https://github.com/DataIntegrationGroup/OcotilloAPI/pull/1114), CI green |
+| 5 initialize-lexicon | 12-16 14:38 | jake | ran from v1.6.0 against `ocotillo`; 6/6 terms present |
+| 6.1 Dry run go / no go | 12-16 14:38 | jake ran, Claude: GO | 993 adopted, 3,272 inserted (335 without formation), up to 419 notes: identical to staging. NGWMN_Lithology before = (0, 0, 0), expected: since 7480e4ee69dc the view reads only `stratigraphic_interval.lithology`, which is NULL until this backfill |
+| 6.2 Status | 12-16 14:42 | workflow (Status before) | 20261105_0001 applied 0 times (pending); 20261110_0001 applied 1 time; all others applied |
+| 6.3 Data migration run | 12-16 14:44 | jake (workflow run [49923574076](https://github.com/DataIntegrationGroup/OcotilloAPI/actions/runs/49923574076)) | success in 1m40s: 993 updated (adopted), 3,272 inserted (335 without formation), up to 419 notes. Status after: applied 1 time, 22:44:25Z |
+| 6.4 Verify | 12-16 14:52 | jake | 20261105_0001 applied; NGWMN_Lithology (rows, with lithology, distinct PointID) 0,0,0 -> 416, 416, 324 (view = intervals with lithology on public wells only) |
+| 7.1 UI promotion PR | 12-16 14:51 | jake (merged) | [OcotilloUI#444](https://github.com/DataIntegrationGroup/OcotilloUI/pull/444), merge commit d6639f2, staging a3f4333, 118 files, package.json 1.5.0, all checks green |
+| 7.2 UI deploy | 12-16 14:54 | workflow | CD deploy production to GAE run 49925282278 success; ocotillo-ui@1.5.0 built with VITE_APP_ENV=production, deployed --promote; oldest version 20260923t205953 deleted |
+| 8.1 UI click-through | 12-16 15:06 | jake (Claude in Chrome) | 2-9 PASS. #1 env badge absent = by design (EnvironmentBanner hidden on production, BDMS-587); runbook wording wrong. #10 collections live at /ocotillo/collections, not Settings; runbook wording wrong, recheck there. #11 two red `gl-draw-lines.{cold,hot} line-dasharray` errors on /ocotillo/map: pre-existing (DrawControl unchanged since BDMS-811 MapLibre switch; no map deps changed in release). Also: a 500 on a JS asset during deploy was cached 10 min (`Cache-Control: public, max-age=600`), broke maps until 15:05 |
+| 8.1 follow-ups | 12-16 15:09 | Claude | Tickets [BDMS-1677](https://nmbgmr.atlassian.net/browse/BDMS-1677) (gl-draw dasharray) and [BDMS-1678](https://nmbgmr.atlassian.net/browse/BDMS-1678) (cached 500 on UI assets). /ocotillo/collections lists `manual_waterlevels` (jake, 15:09): item 10 PASS |
+| 8.1 OSE POD card | 12-16 15:17 | jake | Production OSE POD card broken: OSE renamed its ArcGIS service ([BDMS-1679](https://nmbgmr.atlassian.net/browse/BDMS-1679)). Not a release regression; staging was broken too and no check covered it. Fix + third-party services check in [OcotilloUI#445](https://github.com/DataIntegrationGroup/OcotilloUI/pull/445); runbook 2.9 added |
 | 8 Production verified | | | |
 
 ---

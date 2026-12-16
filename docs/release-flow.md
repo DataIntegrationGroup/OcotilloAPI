@@ -110,3 +110,10 @@ manifest is the only state that matters.
 - **Tag visibility:** release-please bounds its commit scan at the last tag it
   can see, so merge back-merge PRs promptly — a `staging` that has drifted far
   from the last release makes the next Release PR's changelog harder to read.
+- **Release PR auto-merge vs. the `production` ruleset:** the `production`
+  ruleset requires one approving review, so `release.yml`'s "Merge the Release
+  PR" step fails with `the base branch policy prohibits the merge` (first seen
+  in Release 1.5, 2026-12-16). Approve the bot-authored Release PR and
+  squash-merge it by hand; the tag, deploy and back-merge then run as normal.
+  The `production` environment no longer sets `prevent_self_review`, so the
+  person who merges can also approve the deploy.
