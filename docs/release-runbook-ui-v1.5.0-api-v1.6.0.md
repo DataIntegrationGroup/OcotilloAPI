@@ -1,6 +1,6 @@
 ---
 generated-by: claude-opus-5-5
-generated-on: 2026-12-15
+generated-on: 2026-12-16
 prompted-by: jakeross
 ---
 
@@ -133,7 +133,7 @@ CI and docs only (no runtime effect): rate-limiting options (#1078,
 BDMS-1610), ingestion guides (#1086, #1087), ADR6 and permission-grant
 vocabulary docs, Dagster+ runner pinning (#1045, #1065), dependency bumps.
 
-### UI changes (`staging` vs `production`: 106 files)
+### UI changes (`staging` vs `production`: 118 files)
 
 - The wells list column **"Completed" is renamed "Drill Date"** (#433,
   BDMS-1530), in the list and in the map CSV export.
@@ -152,6 +152,10 @@ vocabulary docs, Dagster+ runner pinning (#1045, #1065), dependency bumps.
   BDMS-1641).
 - A render-diff test harness for field compilation notes (#437, BDMS-1633a).
   Tests only.
+- Field compilation notes PDF split into modules (#441, BDMS-1633b), merged
+  2026-12-15 during the freeze. A refactor with no intended output change; the
+  #437 render-diff fixtures cover it. Generate one field compilation notes PDF
+  in 3.5 and 8.1.
 
 This is a much bigger UI release than the 12-14 draft of this runbook
 described. The API side is still the risky one.
@@ -397,10 +401,10 @@ no-go, handled like a 2.4 blocker.
 
 **1. Release channel.** "Merge freeze on `staging` in OcotilloUI and
 OcotilloAPI from `<time>` until Release 1.5 is done." Open PRs that are **not**
-in this release and must wait include API #1091 and UI #441. (API #1089
+in this release and must wait include API #1091. (API #1089
 and UI #427, #437 and #438 were on this list in the first draft; they merged on
-2026-12-14 and are now in the release. API #1090 merged on 2026-12-15 during
-the freeze and was kept.)
+2026-12-14 and are now in the release. API #1090 and UI #441 merged on
+2026-12-15 during the freeze and were kept.)
 
 **2. Imports.** Ask whoever runs the well-inventory and water-level CSV imports
 not to import into production between the promotion (4.2) and the end of
@@ -508,6 +512,9 @@ through the Cloud SQL Python Connector, so no proxy or IP allowlist is needed.
 
 ### 3.1 Merge the UI version bump
 
+> **Already done:** #439 merged on 2026-12-15 (UI `staging` `8554bdf`;
+> `package.json` reads `1.5.0`). Skip to 3.2.
+
 1. Open [OcotilloUI#439](https://github.com/DataIntegrationGroup/OcotilloUI/pull/439)
    (`chore(release): bump version to 1.5.0`, labelled `skip-bdms-check`).
 2. The diff must show **only** `package.json` and `package-lock.json`,
@@ -578,6 +585,7 @@ Open <https://ocotillo-staging.newmexicowaterdata.org> in a private window:
 - [ ] Settings → internal collections: CSV is disabled for water chemistry
       and `manual_waterlevels` (#440)
 - [ ] A Water Monitoring Report (formerly Water Quality Report) generates
+- [ ] A field compilation notes PDF generates and looks as before (#441)
 
 Do not publish HydroSync data on staging just to test it.
 
@@ -853,9 +861,9 @@ Start only after section 4 is done and the API is healthy.
    already live. Runbook: OcotilloAPI
    `docs/release-runbook-ui-v1.5.0-api-v1.6.0.md`."
 4. **Files changed**: `package.json` shows `"version": "1.5.0"` (if it says
-   `1.4.1`, go back to 3.1). Expect about 106 files (count at UI `staging`
-   `eff43081`, plus `package.json` and `package-lock.json` from 3.1). Most of
-   them are #427, #437 and #438.
+   `1.4.1`, go back to 3.1). Expect about 118 files (count at UI `staging`
+   `a3f4333`, which includes 3.1 and #441). Most of them are #427, #437, #438
+   and #441.
 5. Green checks, one approval, then merge with **Create a merge commit**.
 
 ### 7.2 Watch the deploy
@@ -880,6 +888,7 @@ If **deploy** fails, check which version serves (2.2) before anything else.
 - [ ] Address search with a street address returns a Census match
 - [ ] HydroSync opens
 - [ ] A Water Monitoring Report generates with drinking water standards
+- [ ] A field compilation notes PDF generates
 - [ ] Settings → internal collections loads, `manual_waterlevels` is listed
 - [ ] No red errors in the browser console on these pages
 
