@@ -271,13 +271,12 @@ Alembic changes schema. Anything that changes *rows* — a backfill, a
 re-parenting, a de-duplication — is a `DataMigration`
 ([data_migrations/base.py](../data_migrations/base.py)), one module per migration
 in `data_migrations/migrations/`, discovered by exporting a module-level
-`MIGRATION`. Start from `_template.py`.
-
-- Pin `alembic_revision` to the schema revision the migration assumes.
-- Anything that deletes rows or re-points foreign keys **must** supply
-  `dry_run` — a read-only preview that does not commit.
-- `is_repeatable=True` only if re-running is genuinely safe.
-- Use SQLAlchemy Core for large batches: `session.execute(insert(Model), rows)`.
+`MIGRATION`. Every new one is built with `planned_migration` from
+`data_migrations/scaffold.py`, starting from `_template.py` (a test enforces
+it). Read
+**[docs/data-migrations.md](data-migrations.md)** first: it covers the dry run
+every migration gets, why versioned tables such as `Thing` take attribute
+assignment and never Core DML, and why `run` must not commit.
 
 **They do not run on deploy.** CD runs `alembic upgrade head` and nothing else,
 so a registered data migration sits unapplied until someone runs it — locally

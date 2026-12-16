@@ -32,3 +32,9 @@ class DataMigration:
     # before anything is written. It must not commit. Any return value is for
     # the caller's own use -- the runner ignores it.
     dry_run: Optional[Callable[[Session], object]] = None
+    # Whether re-running after it has been applied is a no-op. The runner
+    # refuses --force on an applied migration unless this (or is_repeatable)
+    # is set, because a forced re-run of a non-idempotent migration changes
+    # data a second time. Set it only when the selection excludes rows the
+    # migration already changed.
+    rerun_safe: bool = False
