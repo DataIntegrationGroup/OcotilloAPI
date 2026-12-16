@@ -19,6 +19,7 @@ from data_migrations.scaffold import (
     apply_orm_updates,
     assert_not_versioned,
     batched,
+    is_scaffolded,
     is_versioned,
     planned_migration,
     write_change_report,
@@ -424,24 +425,47 @@ def test_run_all_force_refuses_before_running_anything(history_cleanup, monkeypa
 # Registry conventions
 # ==============================================================================
 
-# Registered before dry runs were expected of every migration. Do not add to
-# this list: a new migration gets a dry run for free from planned_migration.
-WITHOUT_DRY_RUN = {
-    "20260205_0001_move_nma_location_notes",
-    "20260714_0001_publish_project_areas",
-    "20260819_0001_drop_unknown_alternate_ids",
-    "20260820_0001_backfill_acoustic_data_maturity",
-    "20260901_0001_backfill_lexicon_category_descriptions",
-    "20260916_0001_seed_epa_regulatory_limits",
-}
+# Registered before the scaffold existed. Frozen: every migration added after
+# BDMS-1624 must be built with planned_migration, which also gives it a dry run.
+# Do not add to this set.
+BEFORE_SCAFFOLD = frozenset(
+    {
+        "20260205_0001_move_nma_location_notes",
+        "20260714_0001_publish_project_areas",
+        "20260819_0001_drop_unknown_alternate_ids",
+        "20260820_0001_backfill_acoustic_data_maturity",
+        "20260901_0001_backfill_lexicon_category_descriptions",
+        "20260905_0003_group_table_parity_with_staging",
+        "20260914_0001_convert_well_inventory_casing_diameter",
+        "20260916_0001_seed_epa_regulatory_limits",
+        "20261002_0001_correct_olwc_well_depth_and_mp_height",
+        "20261105_0001_backfill_stratigraphic_intervals",
+        "20261110_0001_backfill_imported_water_level_release_status",
+    }
+)
 
 
-def test_every_new_migration_has_a_dry_run():
-    missing = {m.id for m in list_migrations() if m.dry_run is None}
-    assert missing <= WITHOUT_DRY_RUN, (
-        f"Data migrations without a dry run: {sorted(missing - WITHOUT_DRY_RUN)}. "
-        "Build them with data_migrations.scaffold.planned_migration."
+def test_every_new_migration_uses_the_scaffold():
+    not_scaffolded = {
+        m.id
+        for m in list_migrations()
+        if m.id not in BEFORE_SCAFFOLD and not is_scaffolded(m)
+    }
+    assert not not_scaffolded, (
+        f"Data migrations not built with planned_migration: {sorted(not_scaffolded)}. "
+        "Start from data_migrations/migrations/_template.py; see "
+        "docs/data-migrations.md."
     )
+
+
+def test_scaffold_detection():
+    assert is_scaffolded(_fake_migration([], []))
+    assert not is_scaffolded(_migration("plain", lambda session: None))
+
+
+def test_before_scaffold_names_registered_migrations():
+    registered = {migration.id for migration in list_migrations()}
+    assert BEFORE_SCAFFOLD <= registered
 
 
 def test_migration_ids_match_their_module_names():

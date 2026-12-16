@@ -80,8 +80,11 @@ Core is fine and faster: `session.execute(update(Model), rows)`.
 versioned column on the row, not just the ones the migration changed. Undo with
 a second narrow migration.
 
-**Every migration has a dry run.** `planned_migration` gives you one. A test
-fails for any new migration without one.
+**Every new migration is built with `planned_migration`.** That is what gives
+it a dry run that runs the same code as the real run.
+`test_every_new_migration_uses_the_scaffold` fails for any migration that is
+not; the migrations registered before the scaffold are listed there as a frozen
+set, and nothing may be added to it.
 
 **`rerun_safe` only when a second run is a no-op.** The runner refuses
 `--force` on an applied migration unless it is `rerun_safe` (or
@@ -136,9 +139,11 @@ workflow (`.github/workflows/data_migrations.yml`), starting with
 `action = status`. Prefer `action = run` with one id over `run-all`, which
 applies every pending migration without a dry run.
 
-## When not to use `planned_migration`
+## Plans that are not a list of row updates
 
-A plain `DataMigration(run=..., dry_run=...)` is still allowed when the plan is
-not a list of rows: a multi-pass snapshot sync (20260905_0003), or a plan of
-heterogeneous operations across several tables (20261002_0001). It still needs
-a dry run, must not commit, and must follow the versioned-table rule.
+Every new migration uses `planned_migration`; there is no plain-`DataMigration`
+escape hatch. A plan's `rows` can be any dataclass, so a migration whose work is
+not "set these columns on these rows" models each operation as a row (an
+`action` field plus what it needs) and lets `_apply` dispatch on it. The report
+then lists every operation. The older multi-pass migrations (20260905_0003,
+20261002_0001) predate the scaffold and stay as they are.

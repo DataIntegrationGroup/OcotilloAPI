@@ -197,11 +197,13 @@ table, the view, or the `NMA_Stratigraphy` backfill.
 
 `data_migrations/migrations/` holds row-level fixes to data already in the
 database, recorded in `data_migration_history` and run by hand (`oco
-data-migrations`, or the Data Migrations workflow), never on deploy. Build new
-ones from `_template.py` on `planned_migration` (`data_migrations/scaffold.py`),
-which gives `run` and `dry_run` one code path. The runner refuses a commit
+data-migrations`, or the Data Migrations workflow), never on deploy. **Every new
+migration is built with `planned_migration`** (`data_migrations/scaffold.py`),
+starting from `_template.py`; a test fails otherwise. It gives `run` and
+`dry_run` one code path. The runner refuses a commit
 inside `run`, and refuses `--force` on an applied migration not marked
-`rerun_safe`. Read **`docs/data-migrations.md`** before adding or changing one.
+`rerun_safe`. Read **`docs/data-migrations.md`** and
+**`data_migrations/AGENTS.md`** before adding or changing one.
 
 ### Authentication & Authorization
 

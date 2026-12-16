@@ -295,6 +295,11 @@ def _log_plan(
         logger.info("%s - change report: %s", prefix, report)
 
 
+def is_scaffolded(migration: DataMigration) -> bool:
+    """True when ``migration`` was built by ``planned_migration``."""
+    return getattr(migration.run, "__module__", None) == __name__
+
+
 def planned_migration(
     *,
     id: str,
