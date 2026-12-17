@@ -335,6 +335,12 @@ def main() -> int:
     ap.add_argument("--amp-url", default=os.getenv("AMP_DB_URL"))
     ap.add_argument("--amp-schema", default=os.getenv("AMP_DB_SCHEMA") or None)
     ap.add_argument("--out", default="well_parity_out")
+    ap.add_argument(
+        "--amp-key",
+        choices=["location", "welldata"],
+        default="location",
+        help="which AMP PointID to match on (default: Location.PointID, as the API serves)",
+    )
     args = ap.parse_args()
     if not args.oco_url or not args.amp_url:
         ap.error("set --oco-url/--amp-url or OCO_DB_URL/AMP_DB_URL")
@@ -350,8 +356,22 @@ def main() -> int:
         amp_rows = [dict(r._mapping) for r in c.execute(amp_query(args.amp_schema))]
         rule_sets = amp_rule_pointids(c, args.amp_schema)
 
+    # Location.PointID is what the AMP API serves, so it is the key. Rows
+    # where WellData.PointID disagrees are written to pointid_mismatch.csv.
+    pointid_mismatch = []
     for r in amp_rows:
-        r["PointID"] = norm_str(r["PointID"]) or norm_str(r["LocPointID"])
+        wd_pid, loc_pid = norm_str(r["PointID"]), norm_str(r["LocPointID"])
+        if wd_pid and loc_pid and wd_pid != loc_pid:
+            pointid_mismatch.append(
+                {
+                    "wellid": r["WellID"],
+                    "location_id": r["LocationId"],
+                    "location_pointid": loc_pid,
+                    "welldata_pointid": wd_pid,
+                }
+            )
+        r["WellDataPointID"] = wd_pid
+        r["PointID"] = wd_pid if args.amp_key == "welldata" else (loc_pid or wd_pid)
     for r in oco_rows:
         r["pointid"] = norm_str(r["pointid"])
 
@@ -504,6 +524,11 @@ def main() -> int:
         diffs,
         ["pointid", "field", "amp_value", "ocotillo_value", "note"],
     )
+    write_csv(
+        out / "pointid_mismatch.csv",
+        pointid_mismatch,
+        ["wellid", "location_id", "location_pointid", "welldata_pointid"],
+    )
     write_csv(out / "duplicates.csv", duplicates, ["side", "pointid", "count"])
 
     field_counts = Counter(d["field"] for d in diffs)
@@ -526,6 +551,8 @@ def main() -> int:
         f"| Only in Ocotillo | {len(oco_only_rows)} |",
         f"| Renamed (same WellID) | {len(renamed)} |",
         f"| Duplicate PointIDs | {len(duplicates)} |",
+        f"| AMP rows where WellData.PointID != Location.PointID | {len(pointid_mismatch)} |",
+        f"| AMP key used | {args.amp_key} |",
         f"| Matched wells with field differences | {wells_with_diffs} |",
         "",
         "## Only in AMP, by likely reason",
