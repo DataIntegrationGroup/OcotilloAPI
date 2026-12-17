@@ -442,8 +442,13 @@ def main() -> int:
         if pid in renamed_oco:
             continue
         for o in oco_by[pid]:
-            if norm_guid(o["nma_pk_welldata"]):
-                reason = "has legacy WellID but PointID not in AMP"
+            a = amp_by_wellid.get(norm_guid(o["nma_pk_welldata"]))
+            if a:
+                reason = "legacy WellID now under another AMP PointID" + (
+                    " (also an Ocotillo well)" if a["PointID"] in oco_ids else ""
+                )
+            elif norm_guid(o["nma_pk_welldata"]):
+                reason = "legacy WellID not in AMP (deleted or re-keyed)"
             else:
                 reason = "created in Ocotillo (no legacy WellID)"
             oco_only_rows.append(
@@ -453,6 +458,7 @@ def main() -> int:
                     "nma_pk_welldata": o["nma_pk_welldata"],
                     "release_status": o["release_status"],
                     "created_at": o["created_at"],
+                    "amp_pointid_for_wellid": a["PointID"] if a else None,
                     "likely_reason": reason,
                 }
             )
@@ -484,6 +490,7 @@ def main() -> int:
             "nma_pk_welldata",
             "release_status",
             "created_at",
+            "amp_pointid_for_wellid",
             "likely_reason",
         ],
     )
