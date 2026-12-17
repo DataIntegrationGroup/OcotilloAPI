@@ -137,6 +137,40 @@ def amp_query(schema: str | None):
     )
 
 
+def amp_rule_pointids(conn, schema: str | None) -> dict[str, set[str]]:
+    """PointID sets behind the transfer's non-DataSource inclusion rules
+    (``transfers.util.get_transferable_wells``)."""
+    pl = table(
+        "ProjectLocations", column("PointID"), column("ProjectName"), schema=schema
+    )
+    wl = table(
+        "WaterLevels", column("PointID"), column("MeasuringAgency"), schema=schema
+    )
+    wp = table("WellPhotos", column("PointID"), schema=schema)
+    ol = table("OwnerLink", column("LocationId"), schema=schema)
+    loc = table("Location", column("LocationId"), column("PointID"), schema=schema)
+    queries = {
+        "Water Level Network project": select(pl.c.PointID)
+        .where(pl.c.ProjectName == "Water Level Network")
+        .distinct(),
+        "NMBGMR water levels": select(wl.c.PointID)
+        .where(wl.c.MeasuringAgency == "NMBGMR")
+        .distinct(),
+        "well photos": select(wp.c.PointID).distinct(),
+        "owner link": select(loc.c.PointID)
+        .select_from(ol.join(loc, ol.c.LocationId == loc.c.LocationId))
+        .distinct(),
+    }
+    out = {}
+    for name, q in queries.items():
+        try:
+            out[name] = {norm_str(r[0]) for r in conn.execute(q) if norm_str(r[0])}
+        except Exception as e:  # table missing or not readable
+            print(f"warning: could not read {name}: {e}", file=sys.stderr)
+            out[name] = set()
+    return out
+
+
 def load_datasources() -> dict[str, str]:
     if not DATASOURCES_CSV.exists():
         return {}
@@ -314,6 +348,7 @@ def main() -> int:
     print("Reading AMP wells ...", file=sys.stderr)
     with create_engine(args.amp_url).connect() as c:
         amp_rows = [dict(r._mapping) for r in c.execute(amp_query(args.amp_schema))]
+        rule_sets = amp_rule_pointids(c, args.amp_schema)
 
     for r in amp_rows:
         r["PointID"] = norm_str(r["PointID"]) or norm_str(r["LocPointID"])
@@ -369,24 +404,35 @@ def main() -> int:
             continue
         for a in amp_by[pid]:
             ds = norm_str(a["DataSource"])
+            ds_valid = datasources.get(ds, "").upper() == "YES" if ds else False
+            # Same inclusion rule as get_transferable_wells: a valid DataSource,
+            # or a PointID on one of its lists (USGS wells only count when they
+            # have NMBGMR water levels).
+            rules = [
+                name
+                for name, ids in rule_sets.items()
+                if pid in ids and (name != "NMBGMR water levels" or ds == "USGS")
+            ]
+            included = ds_valid or bool(rules)
             if a["Easting"] is None or a["Northing"] is None:
                 reason = "no Easting/Northing (transfer skips)"
             elif len(amp_by[pid]) > 1:
                 reason = "duplicate PointID in AMP (transfer skips)"
+            elif included:
+                reason = "transfer rules include it; missing from Ocotillo"
             elif ds is None:
-                reason = "no DataSource"
+                reason = "excluded: no DataSource and on no include list"
             elif datasources.get(ds, "").upper() == "NO":
-                reason = "DataSource marked not transferable"
-            elif ds not in datasources:
-                reason = "DataSource not in valid_welldata_datasources.csv"
+                reason = "excluded: DataSource marked NO"
             else:
-                reason = "transferable; missing from Ocotillo"
+                reason = "excluded: DataSource not in valid list, on no include list"
             amp_only_rows.append(
                 {
                     "pointid": pid,
                     "wellid": a["WellID"],
                     "public_release": a["PublicRelease"],
                     "data_source": ds,
+                    "include_rules_matched": "; ".join(rules),
                     "likely_reason": reason,
                 }
             )
@@ -420,7 +466,14 @@ def main() -> int:
     write_csv(
         out / "amp_only.csv",
         amp_only_rows,
-        ["pointid", "wellid", "public_release", "data_source", "likely_reason"],
+        [
+            "pointid",
+            "wellid",
+            "public_release",
+            "data_source",
+            "include_rules_matched",
+            "likely_reason",
+        ],
     )
     write_csv(
         out / "ocotillo_only.csv",
