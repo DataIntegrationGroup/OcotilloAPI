@@ -52,6 +52,12 @@ class ValidateGroup(BaseModel):
 
         return valid_wkt
 
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date")
+        return self
+
 
 # -------- CREATE ----------
 class CreateGroup(BaseCreateModel, ValidateGroup):
@@ -60,12 +66,6 @@ class CreateGroup(BaseCreateModel, ValidateGroup):
     """
 
     name: str
-
-    @model_validator(mode="after")
-    def validate_dates(self):
-        if self.start_date and self.end_date and self.end_date < self.start_date:
-            raise ValueError("end_date must be on or after start_date")
-        return self
 
 
 # -------- RESPONSE --------

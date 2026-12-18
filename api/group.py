@@ -14,7 +14,9 @@
 # limitations under the License.
 # ===============================================================================
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
 from starlette.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
 
 from api.pagination import CustomPage
@@ -25,7 +27,7 @@ from core.dependencies import (
     viewer_dependency,
 )
 from db.group import Group
-from schemas.group import UpdateGroup, CreateGroup, GroupResponse
+from schemas.group import UpdateGroup, CreateGroup, GroupResponse, ValidateGroup
 from services.crud_helper import model_patcher, model_deleter, model_adder
 from services.group_helper import (
     add_thing_to_group,
@@ -108,22 +110,20 @@ def update_group(
     Update a group by ID in the database.
     """
     fields = group_data.model_dump(exclude_unset=True)
-    if {"name", "group_type", "start_date", "end_date"} & fields.keys():
+    partial_dates = len({"start_date", "end_date"} & fields.keys()) == 1
+    if partial_dates or "name" in fields or "group_type" in fields:
         group = simple_get_by_id(session, Group, group_id)
-    if "start_date" in fields or "end_date" in fields:
-        start_date = fields.get("start_date", group.start_date)
-        end_date = fields.get("end_date", group.end_date)
-        if start_date and end_date and end_date < start_date:
-            raise HTTPException(
-                status_code=422,
-                detail=[
-                    {
-                        "loc": ["body", "end_date"],
-                        "msg": "end_date must be on or after start_date",
-                        "type": "value_error",
-                    }
-                ],
+    if partial_dates:
+        try:
+            ValidateGroup(
+                start_date=fields.get("start_date", group.start_date),
+                end_date=fields.get("end_date", group.end_date),
             )
+        except ValidationError as exc:
+            errors = exc.errors(include_url=False, include_context=False)
+            raise RequestValidationError(
+                [{**error, "loc": ("body", "end_date")} for error in errors]
+            ) from exc
     if "name" in fields or "group_type" in fields:
         assert_group_name_type_available(
             session,

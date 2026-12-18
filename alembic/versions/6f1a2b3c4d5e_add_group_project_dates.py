@@ -1,14 +1,14 @@
 """Add optional project dates to groups.
 
 Revision ID: 6f1a2b3c4d5e
-Revises: 469c72f7c334
+Revises: b1c2d3e4f5a6
 """
 
 from alembic import op
 import sqlalchemy as sa
 
 revision = "6f1a2b3c4d5e"
-down_revision = "469c72f7c334"
+down_revision = "b1c2d3e4f5a6"
 branch_labels = None
 depends_on = None
 
