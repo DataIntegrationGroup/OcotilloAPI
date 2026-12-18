@@ -2677,3 +2677,800 @@ manual_waterlevels:
     title: Groundwater level reason
     description: >-
       The reason/qualifier for the recorded groundwater level.
+
+water_chemistry:
+  # One entry per contract parameter, from the parameters block of
+  # docs/ogc-waterchemistry-data-contract.md: title is the observedProperty
+  # label, description the parameter description. Keep the two in step.
+  "3H":
+    title: "Tritium"
+    description: "Tritium"
+  "3H qualifier":
+    title: "Qualifier for each 3H observation"
+    description: "Qualifier for each 3H observation"
+  "3H:3He Age":
+    title: "Age of Water using dissolved gases"
+    description: "Age of Water using dissolved gases"
+  "3H:3He Age qualifier":
+    title: "Qualifier for each 3H:3He Age observation"
+    description: "Qualifier for each 3H:3He Age observation"
+  "Ag":
+    title: "Silver"
+    description: "Silver"
+  "Ag qualifier":
+    title: "Qualifier for each Ag observation"
+    description: "Qualifier for each Ag observation"
+  "Ag(total)":
+    title: "Silver, total, unfiltered"
+    description: "Silver, total, unfiltered"
+  "Ag(total) qualifier":
+    title: "Qualifier for each Ag(total) observation"
+    description: "Qualifier for each Ag(total) observation"
+  "Al":
+    title: "Aluminum"
+    description: "Aluminum"
+  "Al qualifier":
+    title: "Qualifier for each Al observation"
+    description: "Qualifier for each Al observation"
+  "Al(total)":
+    title: "Aluminum, total, unfiltered"
+    description: "Aluminum, total, unfiltered"
+  "Al(total) qualifier":
+    title: "Qualifier for each Al(total) observation"
+    description: "Qualifier for each Al(total) observation"
+  "ALK":
+    title: "Alkalinity, Total"
+    description: "Alkalinity, Total"
+  "ALK qualifier":
+    title: "Qualifier for each ALK observation"
+    description: "Qualifier for each ALK observation"
+  "As":
+    title: "Arsenic"
+    description: "Arsenic"
+  "As qualifier":
+    title: "Qualifier for each As observation"
+    description: "Qualifier for each As observation"
+  "As(total)":
+    title: "Arsenic, total, unfiltered"
+    description: "Arsenic, total, unfiltered"
+  "As(total) qualifier":
+    title: "Qualifier for each As(total) observation"
+    description: "Qualifier for each As(total) observation"
+  "AsIII":
+    title: "Arsenite (arsenic species)"
+    description: "Arsenite (arsenic species)"
+  "AsIII qualifier":
+    title: "Qualifier for each AsIII observation"
+    description: "Qualifier for each AsIII observation"
+  "AsV":
+    title: "Arsenate (arsenic species)"
+    description: "Arsenate (arsenic species)"
+  "AsV qualifier":
+    title: "Qualifier for each AsV observation"
+    description: "Qualifier for each AsV observation"
+  "B":
+    title: "Boron"
+    description: "Boron"
+  "B qualifier":
+    title: "Qualifier for each B observation"
+    description: "Qualifier for each B observation"
+  "B(total)":
+    title: "Boron, total, unfiltered"
+    description: "Boron, total, unfiltered"
+  "B(total) qualifier":
+    title: "Qualifier for each B(total) observation"
+    description: "Qualifier for each B(total) observation"
+  "Ba":
+    title: "Barium"
+    description: "Barium"
+  "Ba qualifier":
+    title: "Qualifier for each Ba observation"
+    description: "Qualifier for each Ba observation"
+  "Ba(total)":
+    title: "Barium, total, unfiltered"
+    description: "Barium, total, unfiltered"
+  "Ba(total) qualifier":
+    title: "Qualifier for each Ba(total) observation"
+    description: "Qualifier for each Ba(total) observation"
+  "Be":
+    title: "Beryllium"
+    description: "Beryllium"
+  "Be qualifier":
+    title: "Qualifier for each Be observation"
+    description: "Qualifier for each Be observation"
+  "Be(total)":
+    title: "Beryllium, total, unfiltered"
+    description: "Beryllium, total, unfiltered"
+  "Be(total) qualifier":
+    title: "Qualifier for each Be(total) observation"
+    description: "Qualifier for each Be(total) observation"
+  "Br":
+    title: "Bromide"
+    description: "Bromide"
+  "Br qualifier":
+    title: "Qualifier for each Br observation"
+    description: "Qualifier for each Br observation"
+  "C13r":
+    title: "13C:12C ratio"
+    description: "13C:12C ratio"
+  "C13r qualifier":
+    title: "Qualifier for each C13r observation"
+    description: "Qualifier for each C13r observation"
+  "C14":
+    title: "14C content, pmc"
+    description: "14C content, pmc"
+  "C14 qualifier":
+    title: "Qualifier for each C14 observation"
+    description: "Qualifier for each C14 observation"
+  "C14_corrected":
+    title: "Corrected C14 in years"
+    description: "Corrected C14 in years"
+  "C14_corrected qualifier":
+    title: "Qualifier for each C14_corrected observation"
+    description: "Qualifier for each C14_corrected observation"
+  "C14_years":
+    title: "Uncorrected C14 age"
+    description: "Uncorrected C14 age"
+  "C14_years qualifier":
+    title: "Qualifier for each C14_years observation"
+    description: "Qualifier for each C14_years observation"
+  "Ca":
+    title: "Calcium"
+    description: "Calcium"
+  "Ca qualifier":
+    title: "Qualifier for each Ca observation"
+    description: "Qualifier for each Ca observation"
+  "Ca(total)":
+    title: "Calcium, total, unfiltered"
+    description: "Calcium, total, unfiltered"
+  "Ca(total) qualifier":
+    title: "Qualifier for each Ca(total) observation"
+    description: "Qualifier for each Ca(total) observation"
+  "Cd":
+    title: "Cadmium"
+    description: "Cadmium"
+  "Cd qualifier":
+    title: "Qualifier for each Cd observation"
+    description: "Qualifier for each Cd observation"
+  "Cd(total)":
+    title: "Cadmium, total, unfiltered"
+    description: "Cadmium, total, unfiltered"
+  "Cd(total) qualifier":
+    title: "Qualifier for each Cd(total) observation"
+    description: "Qualifier for each Cd(total) observation"
+  "CF":
+    title: "Conductivity, field"
+    description: "Conductivity, field"
+  "CF qualifier":
+    title: "Qualifier for each CF observation"
+    description: "Qualifier for each CF observation"
+  "CFC11":
+    title: "Chlorofluorocarbon-11 avg age"
+    description: "Chlorofluorocarbon-11 avg age"
+  "CFC11 qualifier":
+    title: "Qualifier for each CFC11 observation"
+    description: "Qualifier for each CFC11 observation"
+  "CFC113":
+    title: "Chlorofluorocarbon-113 avg age"
+    description: "Chlorofluorocarbon-113 avg age"
+  "CFC113 qualifier":
+    title: "Qualifier for each CFC113 observation"
+    description: "Qualifier for each CFC113 observation"
+  "CFC113_12":
+    title: "Chlorofluorocarbon-113/12 avg RATIO age"
+    description: "Chlorofluorocarbon-113/12 avg RATIO age"
+  "CFC113_12 qualifier":
+    title: "Qualifier for each CFC113_12 observation"
+    description: "Qualifier for each CFC113_12 observation"
+  "CFC12":
+    title: "Chlorofluorocarbon-12 avg age"
+    description: "Chlorofluorocarbon-12 avg age"
+  "CFC12 qualifier":
+    title: "Qualifier for each CFC12 observation"
+    description: "Qualifier for each CFC12 observation"
+  "Cl":
+    title: "Chloride"
+    description: "Chloride"
+  "Cl qualifier":
+    title: "Qualifier for each Cl observation"
+    description: "Qualifier for each Cl observation"
+  "CN6":
+    title: "Cyanide"
+    description: "Cyanide"
+  "CN6 qualifier":
+    title: "Qualifier for each CN6 observation"
+    description: "Qualifier for each CN6 observation"
+  "Co":
+    title: "Cobalt"
+    description: "Cobalt"
+  "Co qualifier":
+    title: "Qualifier for each Co observation"
+    description: "Qualifier for each Co observation"
+  "Co(total)":
+    title: "Cobalt, total, unfiltered"
+    description: "Cobalt, total, unfiltered"
+  "Co(total) qualifier":
+    title: "Qualifier for each Co(total) observation"
+    description: "Qualifier for each Co(total) observation"
+  "CO3":
+    title: "Carbonate"
+    description: "Carbonate"
+  "CO3 qualifier":
+    title: "Qualifier for each CO3 observation"
+    description: "Qualifier for each CO3 observation"
+  "CONDLAB":
+    title: "Conductivity, laboratory (µS)"
+    description: "Conductivity, laboratory (µS)"
+  "CONDLAB qualifier":
+    title: "Qualifier for each CONDLAB observation"
+    description: "Qualifier for each CONDLAB observation"
+  "Cr":
+    title: "Chromium"
+    description: "Chromium"
+  "Cr qualifier":
+    title: "Qualifier for each Cr observation"
+    description: "Qualifier for each Cr observation"
+  "Cr(total)":
+    title: "Chromium, total, unfiltered"
+    description: "Chromium, total, unfiltered"
+  "Cr(total) qualifier":
+    title: "Qualifier for each Cr(total) observation"
+    description: "Qualifier for each Cr(total) observation"
+  "Cu":
+    title: "Copper"
+    description: "Copper"
+  "Cu qualifier":
+    title: "Qualifier for each Cu observation"
+    description: "Qualifier for each Cu observation"
+  "Cu(total)":
+    title: "Copper, total, unfiltered"
+    description: "Copper, total, unfiltered"
+  "Cu(total) qualifier":
+    title: "Qualifier for each Cu(total) observation"
+    description: "Qualifier for each Cu(total) observation"
+  "d13C-DIC":
+    title: "delta C13 of dissolved inorganic carbon"
+    description: "delta C13 of dissolved inorganic carbon"
+  "d13C-DIC qualifier":
+    title: "Qualifier for each d13C-DIC observation"
+    description: "Qualifier for each d13C-DIC observation"
+  "d18O-SO4":
+    title: "delta O18 sulfate"
+    description: "delta O18 sulfate"
+  "d18O-SO4 qualifier":
+    title: "Qualifier for each d18O-SO4 observation"
+    description: "Qualifier for each d18O-SO4 observation"
+  "d34S-SO4":
+    title: "Sulfate 34 isotope ratio"
+    description: "Sulfate 34 isotope ratio"
+  "d34S-SO4 qualifier":
+    title: "Qualifier for each d34S-SO4 observation"
+    description: "Qualifier for each d34S-SO4 observation"
+  "DO":
+    title: "Dissolved Oxygen, field"
+    description: "Dissolved Oxygen, field"
+  "DO qualifier":
+    title: "Qualifier for each DO observation"
+    description: "Qualifier for each DO observation"
+  "DOC":
+    title: "Dissolved organic carbon"
+    description: "Dissolved organic carbon"
+  "DOC qualifier":
+    title: "Qualifier for each DOC observation"
+    description: "Qualifier for each DOC observation"
+  "ERT":
+    title: "Estimated recharge temperature"
+    description: "Estimated recharge temperature"
+  "ERT qualifier":
+    title: "Qualifier for each ERT observation"
+    description: "Qualifier for each ERT observation"
+  "F":
+    title: "Fluoride"
+    description: "Fluoride"
+  "F qualifier":
+    title: "Qualifier for each F observation"
+    description: "Qualifier for each F observation"
+  "Fe":
+    title: "Iron"
+    description: "Iron"
+  "Fe qualifier":
+    title: "Qualifier for each Fe observation"
+    description: "Qualifier for each Fe observation"
+  "Fe(total)":
+    title: "Iron, total, unfiltered"
+    description: "Iron, total, unfiltered"
+  "Fe(total) qualifier":
+    title: "Qualifier for each Fe(total) observation"
+    description: "Qualifier for each Fe(total) observation"
+  "GA":
+    title: "Gross Alpha"
+    description: "Gross Alpha"
+  "GA qualifier":
+    title: "Qualifier for each GA observation"
+    description: "Qualifier for each GA observation"
+  "GB":
+    title: "Gross Beta"
+    description: "Gross Beta"
+  "GB qualifier":
+    title: "Qualifier for each GB observation"
+    description: "Qualifier for each GB observation"
+  "H2r":
+    title: "Deuterium:Hydrogen ratio"
+    description: "Deuterium:Hydrogen ratio"
+  "H2r qualifier":
+    title: "Qualifier for each H2r observation"
+    description: "Qualifier for each H2r observation"
+  "H2S":
+    title: "Hydrogen sulfide"
+    description: "Hydrogen sulfide"
+  "H2S qualifier":
+    title: "Qualifier for each H2S observation"
+    description: "Qualifier for each H2S observation"
+  "HCO3":
+    title: "Bicarbonate"
+    description: "Bicarbonate"
+  "HCO3 qualifier":
+    title: "Qualifier for each HCO3 observation"
+    description: "Qualifier for each HCO3 observation"
+  "Hg":
+    title: "Mercury"
+    description: "Mercury"
+  "Hg qualifier":
+    title: "Qualifier for each Hg observation"
+    description: "Qualifier for each Hg observation"
+  "Hg(total)":
+    title: "Mercury, total, unfiltered"
+    description: "Mercury, total, unfiltered"
+  "Hg(total) qualifier":
+    title: "Qualifier for each Hg(total) observation"
+    description: "Qualifier for each Hg(total) observation"
+  "HRD":
+    title: "Hardness (CaCO3)"
+    description: "Hardness (CaCO3)"
+  "HRD qualifier":
+    title: "Qualifier for each HRD observation"
+    description: "Qualifier for each HRD observation"
+  "IONBAL":
+    title: "Ion Balance"
+    description: "Ion Balance"
+  "IONBAL qualifier":
+    title: "Qualifier for each IONBAL observation"
+    description: "Qualifier for each IONBAL observation"
+  "K":
+    title: "Potassium"
+    description: "Potassium"
+  "K qualifier":
+    title: "Qualifier for each K observation"
+    description: "Qualifier for each K observation"
+  "K(total)":
+    title: "Potassium, total, unfiltered"
+    description: "Potassium, total, unfiltered"
+  "K(total) qualifier":
+    title: "Qualifier for each K(total) observation"
+    description: "Qualifier for each K(total) observation"
+  "Li":
+    title: "Lithium"
+    description: "Lithium"
+  "Li qualifier":
+    title: "Qualifier for each Li observation"
+    description: "Qualifier for each Li observation"
+  "Li(total)":
+    title: "Lithium, total, unfiltered"
+    description: "Lithium, total, unfiltered"
+  "Li(total) qualifier":
+    title: "Qualifier for each Li(total) observation"
+    description: "Qualifier for each Li(total) observation"
+  "Mg":
+    title: "Magnesium"
+    description: "Magnesium"
+  "Mg qualifier":
+    title: "Qualifier for each Mg observation"
+    description: "Qualifier for each Mg observation"
+  "Mg(total)":
+    title: "Magnesium, total, unfiltered"
+    description: "Magnesium, total, unfiltered"
+  "Mg(total) qualifier":
+    title: "Qualifier for each Mg(total) observation"
+    description: "Qualifier for each Mg(total) observation"
+  "Mn":
+    title: "Manganese"
+    description: "Manganese"
+  "Mn qualifier":
+    title: "Qualifier for each Mn observation"
+    description: "Qualifier for each Mn observation"
+  "Mn(total)":
+    title: "Manganese, total, unfiltered"
+    description: "Manganese, total, unfiltered"
+  "Mn(total) qualifier":
+    title: "Qualifier for each Mn(total) observation"
+    description: "Qualifier for each Mn(total) observation"
+  "Mo":
+    title: "Molybdenum"
+    description: "Molybdenum"
+  "Mo qualifier":
+    title: "Qualifier for each Mo observation"
+    description: "Qualifier for each Mo observation"
+  "Mo(total)":
+    title: "Molybdenum, total, unfiltered"
+    description: "Molybdenum, total, unfiltered"
+  "Mo(total) qualifier":
+    title: "Qualifier for each Mo(total) observation"
+    description: "Qualifier for each Mo(total) observation"
+  "Na":
+    title: "Sodium"
+    description: "Sodium"
+  "Na qualifier":
+    title: "Qualifier for each Na observation"
+    description: "Qualifier for each Na observation"
+  "Na(total)":
+    title: "Sodium, total, unfiltered"
+    description: "Sodium, total, unfiltered"
+  "Na(total) qualifier":
+    title: "Qualifier for each Na(total) observation"
+    description: "Qualifier for each Na(total) observation"
+  "Na+K":
+    title: "Sodium and Potassium combined"
+    description: "Sodium and Potassium combined"
+  "Na+K qualifier":
+    title: "Qualifier for each Na+K observation"
+    description: "Qualifier for each Na+K observation"
+  "NH3":
+    title: "Ammonia"
+    description: "Ammonia"
+  "NH3 qualifier":
+    title: "Qualifier for each NH3 observation"
+    description: "Qualifier for each NH3 observation"
+  "NH4":
+    title: "Ammonium"
+    description: "Ammonium"
+  "NH4 qualifier":
+    title: "Qualifier for each NH4 observation"
+    description: "Qualifier for each NH4 observation"
+  "Ni":
+    title: "Nickel"
+    description: "Nickel"
+  "Ni qualifier":
+    title: "Qualifier for each Ni observation"
+    description: "Qualifier for each Ni observation"
+  "Ni(total)":
+    title: "Nickel, total, unfiltered"
+    description: "Nickel, total, unfiltered"
+  "Ni(total) qualifier":
+    title: "Qualifier for each Ni(total) observation"
+    description: "Qualifier for each Ni(total) observation"
+  "NO2":
+    title: "Nitrite (as NO2)"
+    description: "Nitrite (as NO2)"
+  "NO2 qualifier":
+    title: "Qualifier for each NO2 observation"
+    description: "Qualifier for each NO2 observation"
+  "NO2(N)":
+    title: "Nitrite (as N)"
+    description: "Nitrite (as N)"
+  "NO2(N) qualifier":
+    title: "Qualifier for each NO2(N) observation"
+    description: "Qualifier for each NO2(N) observation"
+  "NO3":
+    title: "Nitrate (as NO3)"
+    description: "Nitrate (as NO3)"
+  "NO3 qualifier":
+    title: "Qualifier for each NO3 observation"
+    description: "Qualifier for each NO3 observation"
+  "NO3(N)":
+    title: "Nitrate (as N)"
+    description: "Nitrate (as N)"
+  "NO3(N) qualifier":
+    title: "Qualifier for each NO3(N) observation"
+    description: "Qualifier for each NO3(N) observation"
+  "NO3+NO2(N)":
+    title: "Nitrate and Nitrite (as N)"
+    description: "Nitrate and Nitrite (as N)"
+  "NO3+NO2(N) qualifier":
+    title: "Qualifier for each NO3+NO2(N) observation"
+    description: "Qualifier for each NO3+NO2(N) observation"
+  "O18r":
+    title: "18O:16O ratio"
+    description: "18O:16O ratio"
+  "O18r qualifier":
+    title: "Qualifier for each O18r observation"
+    description: "Qualifier for each O18r observation"
+  "OH":
+    title: "Alkalinity as OH-"
+    description: "Alkalinity as OH-"
+  "OH qualifier":
+    title: "Qualifier for each OH observation"
+    description: "Qualifier for each OH observation"
+  "ORP":
+    title: "Oxidation-Reduction Potential"
+    description: "Oxidation-Reduction Potential"
+  "ORP qualifier":
+    title: "Qualifier for each ORP observation"
+    description: "Qualifier for each ORP observation"
+  "Pb":
+    title: "Lead"
+    description: "Lead"
+  "Pb qualifier":
+    title: "Qualifier for each Pb observation"
+    description: "Qualifier for each Pb observation"
+  "Pb(total)":
+    title: "Lead, total, unfiltered"
+    description: "Lead, total, unfiltered"
+  "Pb(total) qualifier":
+    title: "Qualifier for each Pb(total) observation"
+    description: "Qualifier for each Pb(total) observation"
+  "pHf":
+    title: "pH, field"
+    description: "pH, field"
+  "pHf qualifier":
+    title: "Qualifier for each pHf observation"
+    description: "Qualifier for each pHf observation"
+  "pHL":
+    title: "pH,laboratory"
+    description: "pH,laboratory"
+  "pHL qualifier":
+    title: "Qualifier for each pHL observation"
+    description: "Qualifier for each pHL observation"
+  "PO4":
+    title: "Phosphate"
+    description: "Phosphate"
+  "PO4 qualifier":
+    title: "Qualifier for each PO4 observation"
+    description: "Qualifier for each PO4 observation"
+  "Ra226":
+    title: "Radium 226"
+    description: "Radium 226"
+  "Ra226 qualifier":
+    title: "Qualifier for each Ra226 observation"
+    description: "Qualifier for each Ra226 observation"
+  "Ra228":
+    title: "Radium 228"
+    description: "Radium 228"
+  "Ra228 qualifier":
+    title: "Qualifier for each Ra228 observation"
+    description: "Qualifier for each Ra228 observation"
+  "Rn":
+    title: "Radon"
+    description: "Radon"
+  "Rn qualifier":
+    title: "Qualifier for each Rn observation"
+    description: "Qualifier for each Rn observation"
+  "Sb":
+    title: "Antimony"
+    description: "Antimony"
+  "Sb qualifier":
+    title: "Qualifier for each Sb observation"
+    description: "Qualifier for each Sb observation"
+  "Sb(total)":
+    title: "Antimony, total, unfiltered"
+    description: "Antimony, total, unfiltered"
+  "Sb(total) qualifier":
+    title: "Qualifier for each Sb(total) observation"
+    description: "Qualifier for each Sb(total) observation"
+  "Se":
+    title: "Selenium"
+    description: "Selenium"
+  "Se qualifier":
+    title: "Qualifier for each Se observation"
+    description: "Qualifier for each Se observation"
+  "Se(total)":
+    title: "Selenium, total, unfiltered"
+    description: "Selenium, total, unfiltered"
+  "Se(total) qualifier":
+    title: "Qualifier for each Se(total) observation"
+    description: "Qualifier for each Se(total) observation"
+  "Sf6":
+    title: "Sulfur hexafluoride"
+    description: "Sulfur hexafluoride"
+  "Sf6 qualifier":
+    title: "Qualifier for each Sf6 observation"
+    description: "Qualifier for each Sf6 observation"
+  "Si":
+    title: "Silicon"
+    description: "Silicon"
+  "Si qualifier":
+    title: "Qualifier for each Si observation"
+    description: "Qualifier for each Si observation"
+  "Si(total)":
+    title: "Silicon, total, unfiltered"
+    description: "Silicon, total, unfiltered"
+  "Si(total) qualifier":
+    title: "Qualifier for each Si(total) observation"
+    description: "Qualifier for each Si(total) observation"
+  "SiO2":
+    title: "Silica"
+    description: "Silica"
+  "SiO2 qualifier":
+    title: "Qualifier for each SiO2 observation"
+    description: "Qualifier for each SiO2 observation"
+  "Sn":
+    title: "Tin"
+    description: "Tin"
+  "Sn qualifier":
+    title: "Qualifier for each Sn observation"
+    description: "Qualifier for each Sn observation"
+  "Sn(total)":
+    title: "Tin, total, unfiltered"
+    description: "Tin, total, unfiltered"
+  "Sn(total) qualifier":
+    title: "Qualifier for each Sn(total) observation"
+    description: "Qualifier for each Sn(total) observation"
+  "SO4":
+    title: "Sulfate"
+    description: "Sulfate"
+  "SO4 qualifier":
+    title: "Qualifier for each SO4 observation"
+    description: "Qualifier for each SO4 observation"
+  "Sr":
+    title: "Strontium"
+    description: "Strontium"
+  "Sr qualifier":
+    title: "Qualifier for each Sr observation"
+    description: "Qualifier for each Sr observation"
+  "Sr(total)":
+    title: "Strontium, total, unfiltered"
+    description: "Strontium, total, unfiltered"
+  "Sr(total) qualifier":
+    title: "Qualifier for each Sr(total) observation"
+    description: "Qualifier for each Sr(total) observation"
+  "Sr87:Sr86":
+    title: "Strontium 87:86 ratio"
+    description: "Strontium 87:86 ratio"
+  "Sr87:Sr86 qualifier":
+    title: "Qualifier for each Sr87:Sr86 observation"
+    description: "Qualifier for each Sr87:Sr86 observation"
+  "Sr90":
+    title: "Strontium 90"
+    description: "Strontium 90"
+  "Sr90 qualifier":
+    title: "Qualifier for each Sr90 observation"
+    description: "Qualifier for each Sr90 observation"
+  "T":
+    title: "Temperature, field"
+    description: "Temperature, field"
+  "T qualifier":
+    title: "Qualifier for each T observation"
+    description: "Qualifier for each T observation"
+  "TAn":
+    title: "Total Anions"
+    description: "Total Anions"
+  "TAn qualifier":
+    title: "Qualifier for each TAn observation"
+    description: "Qualifier for each TAn observation"
+  "TCat":
+    title: "Total Cations"
+    description: "Total Cations"
+  "TCat qualifier":
+    title: "Qualifier for each TCat observation"
+    description: "Qualifier for each TCat observation"
+  "TDS":
+    title: "Total Dissolved Solids"
+    description: "Total Dissolved Solids"
+  "TDS qualifier":
+    title: "Qualifier for each TDS observation"
+    description: "Qualifier for each TDS observation"
+  "Th":
+    title: "Thorium"
+    description: "Thorium"
+  "Th qualifier":
+    title: "Qualifier for each Th observation"
+    description: "Qualifier for each Th observation"
+  "Th(total)":
+    title: "Thorium, total, unfiltered"
+    description: "Thorium, total, unfiltered"
+  "Th(total) qualifier":
+    title: "Qualifier for each Th(total) observation"
+    description: "Qualifier for each Th(total) observation"
+  "Ti":
+    title: "Titanium"
+    description: "Titanium"
+  "Ti qualifier":
+    title: "Qualifier for each Ti observation"
+    description: "Qualifier for each Ti observation"
+  "Ti(total)":
+    title: "Titanium, total, unfiltered"
+    description: "Titanium, total, unfiltered"
+  "Ti(total) qualifier":
+    title: "Qualifier for each Ti(total) observation"
+    description: "Qualifier for each Ti(total) observation"
+  "TKN":
+    title: "Total Kjeldahl nitrogen"
+    description: "Total Kjeldahl nitrogen"
+  "TKN qualifier":
+    title: "Qualifier for each TKN observation"
+    description: "Qualifier for each TKN observation"
+  "Tl":
+    title: "Thallium"
+    description: "Thallium"
+  "Tl qualifier":
+    title: "Qualifier for each Tl observation"
+    description: "Qualifier for each Tl observation"
+  "Tl(total)":
+    title: "Thallium, total, unfiltered"
+    description: "Thallium, total, unfiltered"
+  "Tl(total) qualifier":
+    title: "Qualifier for each Tl(total) observation"
+    description: "Qualifier for each Tl(total) observation"
+  "TN":
+    title: "Total nitrogen"
+    description: "Total nitrogen"
+  "TN qualifier":
+    title: "Qualifier for each TN observation"
+    description: "Qualifier for each TN observation"
+  "TOC":
+    title: "Total organic carbon"
+    description: "Total organic carbon"
+  "TOC qualifier":
+    title: "Qualifier for each TOC observation"
+    description: "Qualifier for each TOC observation"
+  "U":
+    title: "Uranium (total, by ICP-MS)"
+    description: "Uranium (total, by ICP-MS)"
+  "U qualifier":
+    title: "Qualifier for each U observation"
+    description: "Qualifier for each U observation"
+  "U(total)":
+    title: "Uranium, total, unfiltered"
+    description: "Uranium, total, unfiltered"
+  "U(total) qualifier":
+    title: "Qualifier for each U(total) observation"
+    description: "Qualifier for each U(total) observation"
+  "U233":
+    title: "Uranium 233"
+    description: "Uranium 233"
+  "U233 qualifier":
+    title: "Qualifier for each U233 observation"
+    description: "Qualifier for each U233 observation"
+  "U233-234":
+    title: "Uranium 233-234"
+    description: "Uranium 233-234"
+  "U233-234 qualifier":
+    title: "Qualifier for each U233-234 observation"
+    description: "Qualifier for each U233-234 observation"
+  "U235":
+    title: "Uranium 235"
+    description: "Uranium 235"
+  "U235 qualifier":
+    title: "Qualifier for each U235 observation"
+    description: "Qualifier for each U235 observation"
+  "U235-236":
+    title: "Uranium 235-236"
+    description: "Uranium 235-236"
+  "U235-236 qualifier":
+    title: "Qualifier for each U235-236 observation"
+    description: "Qualifier for each U235-236 observation"
+  "U238":
+    title: "Uranium 238"
+    description: "Uranium 238"
+  "U238 qualifier":
+    title: "Qualifier for each U238 observation"
+    description: "Qualifier for each U238 observation"
+  "Uc":
+    title: "Uranium (combined)"
+    description: "Uranium (combined)"
+  "Uc qualifier":
+    title: "Qualifier for each Uc observation"
+    description: "Qualifier for each Uc observation"
+  "V":
+    title: "Vanadium"
+    description: "Vanadium"
+  "V qualifier":
+    title: "Qualifier for each V observation"
+    description: "Qualifier for each V observation"
+  "V(total)":
+    title: "Vanadium, total, unfiltered"
+    description: "Vanadium, total, unfiltered"
+  "V(total) qualifier":
+    title: "Qualifier for each V(total) observation"
+    description: "Qualifier for each V(total) observation"
+  "Zn":
+    title: "Zinc"
+    description: "Zinc"
+  "Zn qualifier":
+    title: "Qualifier for each Zn observation"
+    description: "Qualifier for each Zn observation"
+  "Zn(total)":
+    title: "Zinc, total, unfiltered"
+    description: "Zinc, total, unfiltered"
+  "Zn(total) qualifier":
+    title: "Qualifier for each Zn(total) observation"
+    description: "Qualifier for each Zn(total) observation"

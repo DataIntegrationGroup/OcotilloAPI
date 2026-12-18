@@ -278,7 +278,7 @@ def test_ogc_manual_waterlevel_coverage_collection_shape(
         == "Groundwater level below ground surface"
     )
     assert level["unit"]["symbol"] == "ft"
-    assert level["unit"]["label"]["en"] == "ft"
+    assert level["unit"]["label"]["en"] == "feet"
 
     reason = parameters["groundwater level reason"]
     assert reason["type"] == "Parameter"
@@ -377,7 +377,7 @@ def test_ogc_manual_waterlevels_collection_lists_parameters(
         "groundwater level reason",
     }
     level = parameter_names["groundwater level below ground surface"]
-    assert level["unit"]["symbol"]["value"] == "ft"
+    assert level["unit"]["symbol"] == "ft"
     assert "categories" not in level["observedProperty"]
 
     reason = parameter_names["groundwater level reason"]
@@ -444,7 +444,8 @@ def test_ogc_manual_waterlevels_view(
     Parameter columns (core/pygeoapi.py, parameter_columns):
         - observation_parameter_name <- "groundwater level below ground surface"
         - observation_value <- observation.value - measuring_point_height
-        - observation_unit <- "ft"
+        - observation_unit_symbol <- "ft"
+        - observation_unit_label <- "feet"
         - qualifier_parameter_name <- "groundwater level reason"
         - qualifier_value <- observation.groundwater level reason
 
@@ -508,7 +509,8 @@ def test_ogc_manual_waterlevels_view(
         groundwater_level_observation.value
         - groundwater_level_observation.measuring_point_height
     )
-    assert row["observation_unit"] == "ft"
+    assert row["observation_unit_symbol"] == "ft"
+    assert row["observation_unit_label"] == "feet"
     assert row["qualifier_parameter_name"] == "groundwater level reason"
     assert (
         row["qualifier_value"] == groundwater_level_observation.groundwater_level_reason
@@ -620,7 +622,8 @@ def test_ogc_manual_waterlevels_view_publishes_levels_in_feet(
 
     assert len(rows) == 1
     row = rows[0]
-    assert row["observation_unit"] == "ft"
+    assert row["observation_unit_symbol"] == "ft"
+    assert row["observation_unit_label"] == "feet"
     if expected_value is None:
         assert row["observation_value"] is None
     else:

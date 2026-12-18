@@ -328,7 +328,8 @@ def test_edr_independent_axis_documents_its_parameters(edr_coverage_provider):
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 1),
                 "observation_value": 42.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level below ground surface",
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -365,7 +366,8 @@ def test_edr_coveragejson_carries_the_parameter_description(edr_coverage_provide
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 1),
                 "observation_value": 42.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level below ground surface",
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -416,7 +418,8 @@ def test_edr_coveragejson_parameter_description_fallback(edr_coverage_provider):
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 1),
                 "observation_value": 42.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": undocumented_parameter,
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -453,7 +456,8 @@ def test_warning_log_if_parameter_not_in_yaml(edr_coverage_provider, caplog):
                     "latitude": 34.0,
                     "datetime": datetime(2024, 1, 1),
                     "observation_value": 42.0,
-                    "observation_unit": "ft",
+                    "observation_unit_symbol": "ft",
+                    "observation_unit_label": "feet",
                     "observation_parameter_name": undocumented_parameter,
                     "qualifier_value": "test qualifier",
                     "qualifier_parameter_name": "groundwater level reason",
@@ -490,7 +494,8 @@ def test_edr_coveragejson_includes_datatype(edr_coverage_provider):
                 "latitude": 34.0,
                 "datetime": datetime(2024, 1, 1),
                 "observation_value": 42.0,
-                "observation_unit": "ft",
+                "observation_unit_symbol": "ft",
+                "observation_unit_label": "feet",
                 "observation_parameter_name": "groundwater level below ground surface",
                 "qualifier_value": "test qualifier",
                 "qualifier_parameter_name": "groundwater level reason",
@@ -515,20 +520,22 @@ def test_edr_falls_back_for_an_undocumented_analyte(edr_coverage_provider):
                 "name": "Test well",
                 "longitude": -106.0,
                 "latitude": 34.0,
-                "datetime": datetime(2024, 1, 1),
-                "value": 1.0,
-                "unit": "mg/L",
-                "parameter_name": "Some Unmapped Analyte",
+                "collection_date": datetime(2024, 1, 1),
+                "observation_parameter_name": "Some Unmapped Analyte",
+                "observation_value": 1.0,
+                "observation_unit_symbol": "mg/L",
+                "observation_unit_label": "milligrams per liter",
+                "observation_qualifier_name": "Some Unmapped Analyte qualifier",
+                "observation_qualifier_value": None,
             }
         ]
     )
 
-    # TODO: update this test to handle qualifiers if needed, such as when making
-    # the updated water chemistry view that includes qualifiers
-    p = "Some Unmapped Analyte"
-    parameter = coverage["parameters"][p]
-    assert parameter["observedProperty"]["label"]["en"] == p
-    assert parameter["description"]["en"] == p
+    # the analyte and its qualifier both fall back to their own names
+    for p in ("Some Unmapped Analyte", "Some Unmapped Analyte qualifier"):
+        parameter = coverage["parameters"][p]
+        assert parameter["observedProperty"]["label"]["en"] == p
+        assert parameter["description"]["en"] == p
 
 
 # ---------------------------------------------------------- enumerated values

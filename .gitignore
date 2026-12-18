@@ -62,3 +62,10 @@ mise.toml
 
 # Data migration change reports (run artifacts, not source)
 reports/
+
+# Local performance runs (BDMS-1612): dumps hold PII.
+/benchmark-results/
+
+# Local release helpers (gcloud/DB check scripts run by the release driver).
+# Kept out of git: they are per-release and per-person.
+/release_scripts/

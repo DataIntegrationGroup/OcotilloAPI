@@ -26,6 +26,7 @@ from sqlalchemy import (
     Date,
     func,
     Text,
+    Index,
 )
 from sqlalchemy.ext.associationproxy import association_proxy, AssociationProxy
 from sqlalchemy.orm import relationship, Mapped, mapped_column
@@ -101,6 +102,11 @@ class Location(Base, AutoBaseMixin, ReleaseMixin, NotesMixin, DataProvenanceMixi
 
 
 class LocationThingAssociation(Base, AutoBaseMixin):
+    # The primary key leads with location_id, so it cannot serve a lookup by
+    # thing_id alone -- which is how the OGC views find a well's current
+    # location (migration 1c2af6c27829).
+    __table_args__ = (Index("ix_location_thing_association_thing_id", "thing_id"),)
+
     location_id: Mapped[int] = mapped_column(
         ForeignKey("location.id", ondelete="CASCADE"), primary_key=True
     )

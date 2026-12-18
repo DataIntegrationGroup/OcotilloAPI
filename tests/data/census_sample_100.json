@@ -1,0 +1,1342 @@
+[
+  {
+    "address": "1400 N AVENUE A, Portales, NM 88130",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1400 N AVE A, PORTALES, NM, 88130",
+          "coordinates": {
+            "x": -103.341593652438,
+            "y": 34.194546230587
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "665 NM HIGHWAY 467, Portales, NM 88130",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "665 STATE HWY 467, PORTALES, NM, 88130",
+          "coordinates": {
+            "x": -103.31950482557,
+            "y": 34.298284439284
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "22 TIMBER RIDGE RD, Los Alamos, NM 87544",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "22 TIMBER RIDGE RD, LOS ALAMOS, NM, 87544",
+          "coordinates": {
+            "x": -106.308112161547,
+            "y": 35.881219963719
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "9 SOARING EAGLE CT, Santa Fe, NM",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "9 SOARING EAGLE CT, SANTA FE, NM, 87506",
+          "coordinates": {
+            "x": -105.990352377432,
+            "y": 35.729480494452
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "35 AVENIDA COLIBRI, Santa Fe, NM",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "35 CAMINO BAJO, Santa Fe, NM",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "35 CAM BAJO, SANTA FE, NM, 87508",
+          "coordinates": {
+            "x": -106.047604411735,
+            "y": 35.584837022605
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "3321 JUPITER RD, Las Cruces, NM 88012",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "3321 JUPITER RD, LAS CRUCES, NM, 88012",
+          "coordinates": {
+            "x": -106.765550821595,
+            "y": 32.35786931961
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2085 CHISHOLM TRL, Las Cruces, NM 88005",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2085 CHISHOLM TRL, LAS CRUCES, NM, 88005",
+          "coordinates": {
+            "x": -106.767864757986,
+            "y": 32.286254007324
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "5804 LEASBURG DR, Dona Ana, NM 88007",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "5804 LEASBURG DR, LAS CRUCES, NM, 88007",
+          "coordinates": {
+            "x": -106.83322776885,
+            "y": 32.388125421102
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "4009 PORCUPINE CT, Fairacres, NM 88007",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "4009 PORCUPINE CT, LAS CRUCES, NM, 88007",
+          "coordinates": {
+            "x": -106.849514403101,
+            "y": 32.349428783202
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2648 POCO LOMAS CT, Las Cruces, NM 88011",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2648 POCO LOMAS CT, LAS CRUCES, NM, 88011",
+          "coordinates": {
+            "x": -106.747318422325,
+            "y": 32.35097821616
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "5707 PECAN LN, Las Cruces, NM 88011",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "5707 PECAN LN, LAS CRUCES, NM, 88011",
+          "coordinates": {
+            "x": -106.704214134108,
+            "y": 32.385091982617
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "3901710 SONOMA SPRINGS AVE, Las Cruces, NM 88011",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "4362 PURPLE SAGE DR, Las Cruces, NM 88011",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "4362 PURPLE SAGE DR, LAS CRUCES, NM, 88011",
+          "coordinates": {
+            "x": -106.731996543945,
+            "y": 32.369691115417
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1155 JAIME J ZAPATA ST, Anthony, NM 88021",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1155 JAIME J ZAPATA ST, ANTHONY, NM, 88021",
+          "coordinates": {
+            "x": -106.59694074116,
+            "y": 32.012902156622
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1013B AIRPORT AVE, Carlsbad, NM 88220",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "307 W AVENUE L, Lovington, NM 88260",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "307 W AVE L, LOVINGTON, NM, 88260",
+          "coordinates": {
+            "x": -103.352597950453,
+            "y": 32.93578737908
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "9008101 CANNERY CT, Farmington, NM 87401",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "4547 BARCELONA CIR, Farmington, NM 87401",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "4547 BARCELONA CR, FARMINGTON, NM, 87401",
+          "coordinates": {
+            "x": -108.150860995969,
+            "y": 36.721934147346
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1932B E MAIN ST, Farmington, NM 87401",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1932B E MAIN ST, FARMINGTON, NM, 87401",
+          "coordinates": {
+            "x": -108.182907489222,
+            "y": 36.737760237041
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2403 CAMBRIDGE AVE, Alamogordo, NM 88310",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2403 CAMBRIDGE AVE, ALAMOGORDO, NM, 88310",
+          "coordinates": {
+            "x": -105.941040992296,
+            "y": 32.919453154091
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2408 IOWA AVE, Alamogordo, NM 88310",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2408 IOWA AVE, ALAMOGORDO, NM, 88310",
+          "coordinates": {
+            "x": -105.949062032929,
+            "y": 32.91976663834
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1318 LILAC LN, Alamogordo, NM 88310",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1318 LILAC LN, ALAMOGORDO, NM, 88310",
+          "coordinates": {
+            "x": -105.951379331875,
+            "y": 32.876902032982
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "351 OTTAWA RD, Hagerman, NM 88232",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "351 E OTTAWA RD, HAGERMAN, NM, 88232",
+          "coordinates": {
+            "x": -104.378918276949,
+            "y": 33.095836824424
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "331 JAMES CIR, Bloomfield, NM 87413",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "331 JAMES CIR, BLOOMFIELD, NM, 87413",
+          "coordinates": {
+            "x": -107.990723446246,
+            "y": 36.70925857436
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "133 EL VALLE RD, El Valle, NM 87521",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "133 EL VALLE RD, CHAMISAL, NM, 87521",
+          "coordinates": {
+            "x": -105.736154863849,
+            "y": 36.116815663408
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "653 DON NICOLAS RD, Canon, NM 87571",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "653 DON NICHOLAS RD, TAOS, NM, 87571",
+          "coordinates": {
+            "x": -105.557065037938,
+            "y": 36.39979697007
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "240 MOONSTONE DR NE, Rio Rancho, NM 87124",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "240 MOONSTONE DR NE, RIO RANCHO, NM, 87124",
+          "coordinates": {
+            "x": -106.646963082725,
+            "y": 35.260731321912
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2803 MARKSBURG AVE NE, Rio Rancho, NM 87144",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "3820 GORDIAN CT NE, Rio Rancho, NM 87144",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "1600 TERRA DE SOL DR SE, Rio Rancho, NM 87124",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1600 TERRA DE SOL DR SE, RIO RANCHO, NM, 87124",
+          "coordinates": {
+            "x": -106.693630309934,
+            "y": 35.230879337509
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "60 COUNTY ROAD 2, Guachupangue, NM 87532",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "60 CO RD 2, ESPANOLA, NM, 87532",
+          "coordinates": {
+            "x": -106.084911595456,
+            "y": 35.98295411756
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "20 PRIVATE DRIVE 1320, Cordova, NM 87523",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "198 STATE ROAD 75, Dixon, NM 87527",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "198 STATE HWY 75, DIXON, NM, 87527",
+          "coordinates": {
+            "x": -105.88910232149,
+            "y": 36.199656031816
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "60 PRIVATE DRIVE 1014, Alcalde, NM 87511",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "633 NATHAN ST SE, Albuquerque, NM 87123",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "633 NATHAN ST SE, ALBUQUERQUE, NM, 87123",
+          "coordinates": {
+            "x": -106.504476652249,
+            "y": 35.062655866536
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "611 PARKLAND CIR SE, Albuquerque, NM 87108",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "611 PARKLAND CIR SE, ALBUQUERQUE, NM, 87108",
+          "coordinates": {
+            "x": -106.60330233285,
+            "y": 35.071313051237
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "321 TENNESSEE ST SE, Albuquerque, NM 87108",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "321 TENNESSEE ST SE, ALBUQUERQUE, NM, 87108",
+          "coordinates": {
+            "x": -106.557250207204,
+            "y": 35.071664436379
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "6321 LINN AVE NE, Albuquerque, NM 87108",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "6321 LINN AVE NE, ALBUQUERQUE, NM, 87108",
+          "coordinates": {
+            "x": -106.576962383318,
+            "y": 35.077890079562
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "210 55TH ST SW, Albuquerque, NM 87121",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "210 55TH ST SW, ALBUQUERQUE, NM, 87121",
+          "coordinates": {
+            "x": -106.698411872393,
+            "y": 35.080306749976
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "809 SAN MATEO BLVD NE, Albuquerque, NM 87108",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "809 SAN MATEO BLVD NE, ALBUQUERQUE, NM, 87108",
+          "coordinates": {
+            "x": -106.586268381533,
+            "y": 35.085087015743
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "4904 LAURENE CT NW, Albuquerque, NM 87120",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "4904 LAURENE CT NW, ALBUQUERQUE, NM, 87120",
+          "coordinates": {
+            "x": -106.694879644022,
+            "y": 35.110895779579
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "7404 PRAIRIE RD NE, Albuquerque, NM 87109",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "7404 PRAIRIE RD NE, ALBUQUERQUE, NM, 87109",
+          "coordinates": {
+            "x": -106.563475069876,
+            "y": 35.133797932751
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "5709 TIERRA VIVA PL NW, Albuquerque, NM 87107",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "5709 TIERRA VIVA PL NW, ALBUQUERQUE, NM, 87107",
+          "coordinates": {
+            "x": -106.656370951459,
+            "y": 35.142419367686
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "7305 CHRISTY AVE NE, Albuquerque, NM 87109",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "7305 CHRISTY AVE NE, ALBUQUERQUE, NM, 87109",
+          "coordinates": {
+            "x": -106.565234726493,
+            "y": 35.153884234067
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "7005 4TH ST NW, Los Ranchos De Albuquerque, NM 87107",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "7005 4TH ST NW, LOS RANCHOS DE ALBUQUERQUE, NM, 87107",
+          "coordinates": {
+            "x": -106.63658798907,
+            "y": 35.163174710462
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "8309 BLUFFS EDGE PL NW, Albuquerque, NM 87120",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "8309 BLUFFS EDGE ST NW, ALBUQUERQUE, NM, 87120",
+          "coordinates": {
+            "x": -106.672031830646,
+            "y": 35.178257971882
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "315 E HUMBLE ST, Hobbs, NM 88240",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "315 E HUMBLE ST, HOBBS, NM, 88240",
+          "coordinates": {
+            "x": -103.133529992817,
+            "y": 32.693400148144
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1625 TIERRA ALTA CT NW, Los Lunas, NM 87031",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "218 SALT CEDAR DR, Fort Sumner, NM 88119",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "11 MARTINEZ WAY, Cimarron, NM",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "1735 S ROOSEVELT ROAD 8, Portales, NM 88130",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1735 S ROOSEVELT ROAD 8, PORTALES, NM, 88130",
+          "coordinates": {
+            "x": -103.3241705111,
+            "y": 34.1423260097
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "14506-H STATE ST, Raton, NM 87740",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "490 LOUISE AVE, Los Alamos, NM 87547",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "490 LOUISE AVE, LOS ALAMOS, NM, 87547",
+          "coordinates": {
+            "x": -106.200537405256,
+            "y": 35.823470614002
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "38 FRONTAGE ROAD 2146, Las Vegas, NM 87701",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "35 TERLIN DR, Stanley, NM",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "35 TERLIN DR, STANLEY, NM, 87056",
+          "coordinates": {
+            "x": -106.035049189281,
+            "y": 35.118718276513
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "112 W WILDFLOWER, Santa Fe, NM",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "112 W WILDFLOWER DR, SANTA FE, NM, 87506",
+          "coordinates": {
+            "x": -106.011233053462,
+            "y": 35.705068294828
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2105 PASEO PRIMERO, Santa Fe, NM",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2105 PSO PRIMERO, SANTA FE, NM, 87501",
+          "coordinates": {
+            "x": -105.885133374032,
+            "y": 35.711281424209
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1709 ANITA DR, Las Cruces, NM 88001",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1709 ANITA DR, LAS CRUCES, NM, 88001",
+          "coordinates": {
+            "x": -106.758930888974,
+            "y": 32.33081017036
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "5062 WILD BILL LN, Las Cruces, NM 88011",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "5062 WILD BILL LN, LAS CRUCES, NM, 88011",
+          "coordinates": {
+            "x": -106.684323803379,
+            "y": 32.390716512715
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "208 S LOPEZ RD, Chamberino, NM 88044",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "208 LOPEZ RD, CHAMBERINO, NM, 88027",
+          "coordinates": {
+            "x": -106.684558977961,
+            "y": 32.038347978196
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1091 S WALNUT ST, Las Cruces, NM 88001",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1091 S WALNUT ST, LAS CRUCES, NM, 88001",
+          "coordinates": {
+            "x": -106.750328370293,
+            "y": 32.305408897491
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "435L5 ITHACA CT, Las Cruces, NM 88011",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "5 ITHACA CT, LAS CRUCES, NM, 88011",
+          "coordinates": {
+            "x": -106.731379727361,
+            "y": 32.326478324517
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "36051 LOST LN, Dona Ana, NM 88007",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "129 HIGH ST, Ruidoso, NM 88345",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "129 HIGH ST, RUIDOSO, NM, 88345",
+          "coordinates": {
+            "x": -105.664801193227,
+            "y": 33.327894519371
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "219 N RIVERSIDE DR, Truth Or Consequences, NM 87901",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "219 N RIVERSIDE DR, TRUTH OR CONSEQUENCES, NM, 87901",
+          "coordinates": {
+            "x": -107.229330439493,
+            "y": 33.132105073131
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "312 SOPER ST, Carlsbad, NM 88220",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "312 SOPER ST, CARLSBAD, NM, 88220",
+          "coordinates": {
+            "x": -104.221590580695,
+            "y": 32.416019399986
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1501 MAUI CT, Carlsbad, NM 88220",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1501 MAUI CT, CARLSBAD, NM, 88220",
+          "coordinates": {
+            "x": -104.231156104948,
+            "y": 32.442865075601
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1006 SENA ST, Carlsbad, NM 88220",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1006 SENA ST, CARLSBAD, NM, 88220",
+          "coordinates": {
+            "x": -104.249999140334,
+            "y": 32.432406639054
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "3905 S THOMASON RD, Carlsbad, NM 88220",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "3905 S THOMASON RD, CARLSBAD, NM, 88220",
+          "coordinates": {
+            "x": -104.2030656544,
+            "y": 32.373430315726
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1506B CHERRY LN, Farmington, NM 87401",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1506B CHERRY LN, FARMINGTON, NM, 87401",
+          "coordinates": {
+            "x": -108.183045894187,
+            "y": 36.744718321023
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "3740 CURRY ROAD C, Texico, NM 88112",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "3740 CURRY ROAD C, BROADVIEW, NM, 88112",
+          "coordinates": {
+            "x": -103.07358268489,
+            "y": 34.798148396566
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1222 ADAMS AVE, Alamogordo, NM 88310",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1222 ADAMS AVE, ALAMOGORDO, NM, 88310",
+          "coordinates": {
+            "x": -105.939471686784,
+            "y": 32.902184519824
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "14088 STATE HWY 75, Penasco, NM 87553",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "14088 STATE HWY 75, PENASCO, NM, 87553",
+          "coordinates": {
+            "x": -105.699048500072,
+            "y": 36.178878833386
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "66 STATE HWY 73, Penasco, NM 87579",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "66 STATE HWY 73, VADITO, NM, 87579",
+          "coordinates": {
+            "x": -105.680110064925,
+            "y": 36.160640041252
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "7068 GLEN HILLS DR NE, Rio Rancho, NM 87144",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "7068 GLEN HILLS DR NE, RIO RANCHO, NM, 87144",
+          "coordinates": {
+            "x": -106.590804345418,
+            "y": 35.336235983617
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "295 VANCOUVER RD SE, Rio Rancho, NM 87124",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "295 VANCOUVER RD SE, RIO RANCHO, NM, 87124",
+          "coordinates": {
+            "x": -106.722702395604,
+            "y": 35.25293170776
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "5735 MOON RD NE, Rio Rancho, NM 87144",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "1007 PANTADELEON DR NE, Rio Rancho, NM 87144",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "2321 SOLARA LOOP NE, Rio Rancho, NM 87144",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2321 SOLARA LOOP NE, RIO RANCHO, NM, 87144",
+          "coordinates": {
+            "x": -106.681572777861,
+            "y": 35.278618581984
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "9999 PARADISE WEST BC NW, Rio Rancho, NM 87114",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "1293 COUNTY ROAD 41, Velarde, NM 87582",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1293 CO RD 41, VELARDE, NM, 87582",
+          "coordinates": {
+            "x": -105.974701644228,
+            "y": 36.158886508594
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "22 PRIVATE DRIVE 1659, Chamita, NM 87566",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "1068 LURA PL SW, Albuquerque, NM 87105",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "3001 SAN JOAQUIN AVE SE, Albuquerque, NM 87106",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "3001 SAN JOAQUIN AVE SE, ALBUQUERQUE, NM, 87106",
+          "coordinates": {
+            "x": -106.610720772271,
+            "y": 35.066117087163
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "513 FLORIDA ST SE, Albuquerque, NM 87108",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "513 FLORIDA ST SE, ALBUQUERQUE, NM, 87108",
+          "coordinates": {
+            "x": -106.573127405865,
+            "y": 35.070654767011
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "322 DARTMOUTH DR SE, Albuquerque, NM 87106",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "322 DARTMOUTH DR SE, ALBUQUERQUE, NM, 87106",
+          "coordinates": {
+            "x": -106.611963044759,
+            "y": 35.07685664892
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "4813 CENTRAL AVE NW, Albuquerque, NM 87105",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "4813 CENTRAL AVE, ALBUQUERQUE, NM, 87105",
+          "coordinates": {
+            "x": -106.691930870491,
+            "y": 35.084199359756
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "10912 ELVIN AVE NE, Albuquerque, NM 87112",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "10912 ELVIN AVE NE, ALBUQUERQUE, NM, 87112",
+          "coordinates": {
+            "x": -106.520265971318,
+            "y": 35.106417508399
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2104 CAMPBELL RD NW, Albuquerque, NM 87107",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2104 CAMPBELL RD NW, ALBUQUERQUE, NM, 87104",
+          "coordinates": {
+            "x": -106.670501051722,
+            "y": 35.122265346019
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "723 CHAVEZ RD NW, Los Ranchos De Albuquerque, NM 87107",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "723 CHAVEZ RD NW, LOS RANCHOS DE ALBUQUERQUE, NM, 87107",
+          "coordinates": {
+            "x": -106.646794481358,
+            "y": 35.154561855481
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "8035 BLUFFS EDGE PL NW, Albuquerque, NM 87120",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "8035 BLUFFS EDGE ST NW, ALBUQUERQUE, NM, 87120",
+          "coordinates": {
+            "x": -106.674122709878,
+            "y": 35.17577517351
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "9957 CLEARWATER ST NW, Paradise Hills, NM 87114",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "9957 CLEARWATER ST NW, ALBUQUERQUE, NM, 87114",
+          "coordinates": {
+            "x": -106.672327254981,
+            "y": 35.193940460772
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "9115 RETABLO RD NW, Albuquerque, NM 87120",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "9115 RETABLO RD NW, ALBUQUERQUE, NM, 87120",
+          "coordinates": {
+            "x": -106.742565408763,
+            "y": 35.162858920074
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "2510 TORTUGA WAY SW, Albuquerque, NM 87121",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "2510 TORTUGA WAY SW, ALBUQUERQUE, NM, 87121",
+          "coordinates": {
+            "x": -106.722602078515,
+            "y": 35.042833942063
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "210 W SHIPP DR, Hobbs, NM 88240",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "210 W SHIPP DR, HOBBS, NM, 88240",
+          "coordinates": {
+            "x": -103.138026045783,
+            "y": 32.68696368444
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "3306 E HISTORIC HIGHWAY 66, Gallup, NM 87301",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "3306 W HISTORIC HWY 66, GALLUP, NM, 87301",
+          "coordinates": {
+            "x": -108.838929098035,
+            "y": 35.504253784755
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "510 NM HIGHWAY 116, Bosque, NM 87006",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "510 STATE HWY 116, BOSQUE, NM, 87006",
+          "coordinates": {
+            "x": -106.805841508078,
+            "y": 34.497305528778
+          }
+        }
+      ]
+    }
+  },
+  {
+    "address": "1831 CAMINO RINCON SW, Los Lunas, NM 87031",
+    "csv_census_match": false,
+    "result": {
+      "addressMatches": []
+    }
+  },
+  {
+    "address": "1129 CARMEL DR, Rio Communities, NM 87002",
+    "csv_census_match": true,
+    "result": {
+      "addressMatches": [
+        {
+          "matchedAddress": "1129 CARMEL DR, RIO COMMUNITIES, NM, 87002",
+          "coordinates": {
+            "x": -106.724387221555,
+            "y": 34.635547608122
+          }
+        }
+      ]
+    }
+  }
+]

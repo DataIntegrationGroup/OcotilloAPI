@@ -641,12 +641,6 @@ def add_edr_water_data(context, session, well, deployment):
 
     session.commit()
 
-    # Materialized view: without a refresh the rows just inserted are
-    # invisible to every chemistry query.
-    session.execute(text("REFRESH MATERIALIZED VIEW ogc_water_chemistry"))
-    session.execute(text("REFRESH MATERIALIZED VIEW ogc_internal_water_chemistry"))
-    session.commit()
-
 
 def _alembic_config() -> Config:
     root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))

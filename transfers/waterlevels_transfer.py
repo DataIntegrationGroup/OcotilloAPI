@@ -569,6 +569,7 @@ class WaterLevelTransferer(Transferer):
             "groundwater_level_reason": glv,
             "nma_data_quality": data_quality,
             "release_status": release_status,
+            "review_state": "approved" if release_status == "public" else "provisional",
         }
 
     def _make_sample(self, row, field_activity, dt_utc, sampler) -> Sample:
