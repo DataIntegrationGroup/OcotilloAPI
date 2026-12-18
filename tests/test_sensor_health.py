@@ -32,6 +32,7 @@ from services.sensor_health import (
     SourceSensor,
     active_deployments,
     build_report,
+    diverhub,
     wellntel,
 )
 from tests import client, override_authentication
@@ -79,6 +80,59 @@ def test_wellntel_without_a_key_is_not_configured(monkeypatch):
     monkeypatch.delenv("WELLNTEL_API_KEY", raising=False)
     with pytest.raises(SourceNotConfigured):
         run(wellntel.fetch_readings(NOW))
+
+
+class FakeDiverHub:
+    """Stands in for DiverHubClient: two projects' points, levels in cm."""
+
+    def __init__(self, levels):
+        self.levels = levels
+        self.calls = []
+
+    def projects(self):
+        return [{"id": 1, "name": "San Acacia"}]
+
+    def monitoring_points(self, project_id):
+        return [{"id": 11, "name": "SO-0125"}, {"id": 12, "name": "SO 0999"}]
+
+    def water_levels(self, point_id, start, end, reference):
+        self.calls.append((point_id, start, end, reference))
+        return iter(self.levels.get(point_id, []))
+
+
+def test_diverhub_reads_every_point_in_feet_on_the_ground_datum():
+    fake = FakeDiverHub({11: [{"dateAndTime": "2026-12-17T11:00:00", "level": 304.8}]})
+    points = diverhub.fetch_points(NOW, fake)
+    assert [p["name"] for p in points] == ["SO-0125", "SO 0999"]
+    assert points[0]["readings"] == [(NOW - timedelta(hours=1), 10.0)]
+    assert {c[3] for c in fake.calls} == {3}  # ground surface
+    assert fake.calls[0][2] - fake.calls[0][1] == 14 * 86400
+
+
+def test_diverhub_matches_points_to_deployments_by_point_id():
+    points = [
+        {"id": 11, "name": "so 0125", "readings": [(NOW, 10.0)]},
+        {"id": 12, "name": "SO-0999", "readings": []},
+    ]
+    sensors = diverhub.sensors_from_points(
+        points, [deployed("SO-0125", "DI801-77", thing_id=125, interval=60)]
+    )
+    linked, unlinked = sensors
+    assert (linked.point_id, linked.serial_no, linked.thing_id) == (
+        "SO-0125",
+        "DI801-77",
+        125,
+    )
+    assert linked.interval_minutes == 60
+    assert linked.battery_percent is None
+    assert unlinked.thing_id is None
+    assert unlinked.next_step == diverhub.UNLINKED_STEP
+
+
+def test_diverhub_without_credentials_is_not_configured(monkeypatch):
+    monkeypatch.delenv("DIVERHUB_USERNAME", raising=False)
+    with pytest.raises(SourceNotConfigured):
+        run(diverhub.fetch(NOW, []))
 
 
 def deployed(point_id, serial_no, thing_id=1, interval=None):
@@ -229,6 +283,8 @@ def test_report_evaluates_every_source_the_same_way_and_isolates_failures():
 
 def test_route_answers_with_unconfigured_sources(monkeypatch):
     monkeypatch.delenv("WELLNTEL_API_KEY", raising=False)
+    monkeypatch.delenv("DIVERHUB_USERNAME", raising=False)
+    monkeypatch.delenv("DIVERHUB_PASSWORD", raising=False)
     app.dependency_overrides[amp_viewer_function] = override_authentication()
     try:
         response = client.get("/sensor-health")
@@ -237,6 +293,7 @@ def test_route_answers_with_unconfigured_sources(monkeypatch):
     assert response.status_code == 200
     body = response.json()
     assert body["sensors"] == []
-    assert {"id": "wellntel", "status": "not_configured"}.items() <= {
-        k: v for k, v in body["sources"][0].items() if k in ("id", "status")
-    }.items()
+    assert {s["id"]: s["status"] for s in body["sources"]} == {
+        "diverhub": "not_configured",
+        "wellntel": "not_configured",
+    }

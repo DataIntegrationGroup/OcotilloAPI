@@ -93,9 +93,15 @@ class Source:
 
 
 def _sources() -> list[Source]:
-    from services.sensor_health import wellntel
+    from services.sensor_health import diverhub, wellntel
 
     return [
+        Source(
+            id="diverhub",
+            label="Van Essen Diver-HUB",
+            fetch=diverhub.fetch,
+            sensor_types=diverhub.SENSOR_TYPES,
+        ),
         Source(
             id="wellntel",
             label="Wellntel",
