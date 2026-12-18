@@ -12,7 +12,10 @@ from urllib.parse import urlparse
 import yaml
 from fastapi import FastAPI
 
-from core.pygeoapi_patches import apply_queryables_patch
+from core.pygeoapi_patches import (
+    apply_queryables_patch,
+    apply_translated_config_cache_patch,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -869,6 +872,8 @@ def _load_pygeoapi_app(instance: str, config_path: Path, openapi_path: Path):
     # patched queryables function. Idempotent and process-wide by nature:
     # pygeoapi.api.itemtypes is one module object shared by both mounts.
     apply_queryables_patch()
+    # Process-wide for the same reason: pygeoapi.l10n is shared by both mounts.
+    apply_translated_config_cache_patch()
 
     module_name = "pygeoapi.starlette_app"
     spec = find_spec(module_name)
