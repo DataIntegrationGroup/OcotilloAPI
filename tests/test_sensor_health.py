@@ -106,7 +106,7 @@ def test_diverhub_reads_every_point_in_feet_on_the_ground_datum():
     assert [p["name"] for p in points] == ["SO-0125", "SO 0999"]
     assert points[0]["readings"] == [(NOW - timedelta(hours=1), 10.0)]
     assert {c[3] for c in fake.calls} == {3}  # ground surface
-    assert fake.calls[0][2] - fake.calls[0][1] == 14 * 86400
+    assert fake.calls[0][2] - fake.calls[0][1] == diverhub.FETCH_DAYS * 86400
 
 
 def test_diverhub_matches_points_to_deployments_by_point_id():
@@ -124,6 +124,7 @@ def test_diverhub_matches_points_to_deployments_by_point_id():
         125,
     )
     assert linked.interval_minutes == 60
+    assert linked.delivery_minutes == 7 * 24 * 60
     assert linked.battery_percent is None
     assert unlinked.thing_id is None
     assert unlinked.next_step == diverhub.UNLINKED_STEP

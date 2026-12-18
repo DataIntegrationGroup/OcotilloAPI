@@ -134,3 +134,25 @@ def test_battery_shows_voltage_and_judges_it_only_with_thresholds():
     assert rules.check_battery(None, 3.1, 3.4, 3.2)["status"] == rules.CRITICAL
     # Charge wins when a sensor reports both.
     assert rules.check_battery(80, 3.1, 3.4, 3.2)["status"] == rules.OK
+
+
+def test_batched_sources_are_judged_by_delivery_not_recording_interval():
+    week = 7 * 24 * 60
+
+    def hours_ago(h):
+        return NOW - timedelta(hours=h)
+
+    # Hourly readings, but delivered weekly: 5 days old is on schedule.
+    ok = rules.check_reporting(hours_ago(5 * 24), 60, NOW, week)
+    assert ok["status"] == rules.OK
+    assert "data arrives every week" in ok["message"]
+    assert rules.check_reporting(hours_ago(12 * 24), 60, NOW, week)["status"] == (
+        rules.WARNING
+    )
+    assert rules.check_reporting(hours_ago(22 * 24), 60, NOW, week)["status"] == (
+        rules.CRITICAL
+    )
+    # Without a delivery cadence the same 5 days is far overdue.
+    assert rules.check_reporting(hours_ago(5 * 24), 60, NOW)["status"] == (
+        rules.CRITICAL
+    )

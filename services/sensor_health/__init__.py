@@ -76,6 +76,8 @@ class SourceSensor:
     voltage_critical: float | None = None
     interval_minutes: int | None = None
     fallback_interval_minutes: int = 60
+    # How often the vendor receives data, when it batches (Diver-HUB: weekly).
+    delivery_minutes: int | None = None
     unit: str = ""
     installed_on: str | None = None
     next_step: str | None = None
@@ -201,6 +203,7 @@ def evaluate_sensor(source_id: str, sensor: SourceSensor, now: datetime) -> dict
         voltage_critical=sensor.voltage_critical,
         interval_minutes=sensor.interval_minutes,
         fallback_interval_minutes=sensor.fallback_interval_minutes,
+        delivery_minutes=sensor.delivery_minutes,
         unit=sensor.unit,
     )
     return {

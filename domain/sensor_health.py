@@ -46,6 +46,9 @@ BATTERY_WARN_PERCENT = 30
 BATTERY_CRITICAL_PERCENT = 15
 REPORTING_WARN_INTERVALS = 2
 REPORTING_CRITICAL_INTERVALS = 6
+# Batched sources: one missed delivery is normal slack, three is a problem.
+DELIVERY_WARN_INTERVALS = 1.5
+DELIVERY_CRITICAL_INTERVALS = 3
 SERIES_JUMP_WARN = 10.0
 LOOKBACK_DAYS = 14
 RECENT_READINGS = 6
@@ -67,6 +70,8 @@ def interval_minutes(value: float | None, units: str | None) -> int | None:
 def format_interval(minutes: int) -> str:
     if minutes % (60 * 24) == 0:
         days = minutes // (60 * 24)
+        if days == 7:
+            return "week"
         return "day" if days == 1 else f"{days} days"
     if minutes % 60 == 0:
         return f"{minutes // 60} h"
@@ -88,33 +93,50 @@ def _check(key: str, label: str, status: str, message: str) -> dict:
 
 
 def check_reporting(
-    last_data_at: datetime | None, interval_minutes: int, now: datetime
+    last_data_at: datetime | None,
+    interval_minutes: int,
+    now: datetime,
+    delivery_minutes: int | None = None,
 ) -> dict:
-    every = format_interval(interval_minutes)
+    """How long since the last reading, against when it should have arrived.
+
+    ``delivery_minutes`` is for sources that batch: a logger may record hourly
+    but only reach the vendor's cloud weekly. Then lateness is judged against
+    the delivery cadence, and the readings' own interval only sets the floor.
+    """
     if last_data_at is None:
         return _check("reporting", "Reporting", CRITICAL, "No data received yet.")
     elapsed_minutes = (now - last_data_at).total_seconds() / 60
-    intervals = elapsed_minutes / interval_minutes
     ago = format_elapsed(last_data_at, now)
-    if intervals > REPORTING_CRITICAL_INTERVALS:
+
+    if delivery_minutes and delivery_minutes > interval_minutes:
+        cadence = f"data arrives every {format_interval(delivery_minutes)}"
+        intervals = elapsed_minutes / delivery_minutes
+        warn, critical = DELIVERY_WARN_INTERVALS, DELIVERY_CRITICAL_INTERVALS
+    else:
+        cadence = f"expected every {format_interval(interval_minutes)}"
+        intervals = elapsed_minutes / interval_minutes
+        warn, critical = REPORTING_WARN_INTERVALS, REPORTING_CRITICAL_INTERVALS
+
+    if intervals > critical:
         return _check(
             "reporting",
             "Reporting",
             CRITICAL,
-            f"Not reporting. Last reading {ago}, expected every {every}.",
+            f"Not reporting. Last reading {ago}, {cadence}.",
         )
-    if intervals > REPORTING_WARN_INTERVALS:
+    if intervals > warn:
         return _check(
             "reporting",
             "Reporting",
             WARNING,
-            f"Late. Last reading {ago}, expected every {every}.",
+            f"Late. Last reading {ago}, {cadence}.",
         )
     return _check(
         "reporting",
         "Reporting",
         OK,
-        f"Last reading {ago}, on schedule (every {every}).",
+        f"Last reading {ago}, on schedule ({cadence}).",
     )
 
 
@@ -235,6 +257,7 @@ def evaluate(
     voltage_critical: float | None = None,
     interval_minutes: int | None = None,
     fallback_interval_minutes: int = 60,
+    delivery_minutes: int | None = None,
     unit: str = "",
 ) -> dict:
     """Everything health-related about one sensor, from its readings.
@@ -251,7 +274,7 @@ def evaluate(
     last = times[-1] if times else None
 
     checks = [
-        check_reporting(last, interval, now),
+        check_reporting(last, interval, now, delivery_minutes),
         check_battery(battery_percent, battery_voltage, voltage_warn, voltage_critical),
         check_data([v for _, v in points], unit),
     ]

@@ -34,12 +34,16 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
-from domain.sensor_health import LOOKBACK_DAYS
 from domain.units import convert_cm_to_ft
 from services.sensor_health import Deployed, SourceNotConfigured, SourceSensor
 
 SENSOR_TYPES = ("Pressure Transducer",)
 DEFAULT_INTERVAL_MINUTES = 60
+# Diver data reaches Diver-HUB (and Ocotillo) about once a week, so a Diver is
+# only late after ~10 days and not reporting after 3 weeks.
+DELIVERY_MINUTES = 7 * 24 * 60
+# Long enough to see past the 3-week "not reporting" line.
+FETCH_DAYS = 35
 MAX_WORKERS = 8
 VENDOR_URL = "https://diver-hub.com"
 UNLINKED_STEP = (
@@ -91,7 +95,7 @@ def fetch_points(now: datetime, client=None) -> list[dict]:
         for project in client.projects()
         for point in client.monitoring_points(project["id"])
     ]
-    start = int((now - timedelta(days=LOOKBACK_DAYS)).timestamp())
+    start = int((now - timedelta(days=FETCH_DAYS)).timestamp())
     end = int(now.timestamp())
 
     def readings(point: dict) -> list[tuple[datetime, float]]:
@@ -135,7 +139,7 @@ def sensors_from_points(
                 "value": f"{latest[1]:.2f} ft" if latest else "—",
             },
             {
-                "label": f"Readings in last {LOOKBACK_DAYS} days",
+                "label": f"Readings in last {FETCH_DAYS} days",
                 "value": str(len(readings)),
             },
         ]
@@ -156,6 +160,7 @@ def sensors_from_points(
                 vendor_url=VENDOR_URL,
                 interval_minutes=deployment.interval_minutes if deployment else None,
                 fallback_interval_minutes=DEFAULT_INTERVAL_MINUTES,
+                delivery_minutes=DELIVERY_MINUTES,
                 unit="ft",
                 installed_on=deployment.installed_on if deployment else None,
                 next_step=(
