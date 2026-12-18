@@ -65,13 +65,15 @@ def _parse_time(value: str | None) -> datetime | None:
 
 
 def _default_client():
-    if not (os.getenv("DIVERHUB_USERNAME") and os.getenv("DIVERHUB_PASSWORD")):
+    username = os.getenv("DIVERHUB_USERNAME", "").strip()
+    password = os.getenv("DIVERHUB_PASSWORD", "").strip()
+    if not (username and password):
         raise SourceNotConfigured("No Diver-HUB credentials on this server.")
     import requests
 
     from automated_ingestion.sources.san_acacia.client import DiverHubClient
 
-    return DiverHubClient(requests.Session(), timeout=30)
+    return DiverHubClient(requests.Session(), username, password, timeout=30)
 
 
 def fetch_points(now: datetime, client=None) -> list[dict]:
