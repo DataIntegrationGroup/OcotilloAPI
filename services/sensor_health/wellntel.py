@@ -18,8 +18,8 @@
 Reads the analytics API's ``GET /readings`` with ``WELLNTEL_API_KEY`` from the
 environment, the same cursor paging wellpy and OcotilloUI's client use, and
 groups readings by well (see vendor-specs "Wellntel GET API Setup", 2022).
-Wellntel reports battery voltage, not charge, so the Battery check reads unknown
-and the voltage is shown as a vendor extra; the owner name fields it returns are
+Wellntel reports battery voltage, not charge. The voltage is shown in the
+Battery check but not judged until Wellntel's low-battery thresholds are known; the owner name fields it returns are
 never passed on. Health itself is judged by the shared rules, not here.
 
 Which wells we expect comes from the database: every active deployment of an
@@ -145,11 +145,14 @@ def _parse_records(records: list[dict]) -> dict[str, list[tuple]]:
     }
 
 
+def _latest_voltage(points: list[tuple]) -> float | None:
+    return _scaled(points[-1][2], "batteryvoltage") if points else None
+
+
 def _extras(well_names: list[str], points: list[tuple]) -> list[dict]:
     latest = points[-1] if points else None
     record = latest[2] if latest else None
     temp_f = _scaled(record, "temperature")
-    volts = _scaled(record, "batteryvoltage")
     rssi = (record or {}).get("rssi")
     return [
         {"label": "Wellntel well name", "value": ", ".join(well_names) or "—"},
@@ -164,10 +167,6 @@ def _extras(well_names: list[str], points: list[tuple]) -> list[dict]:
         {
             "label": "Latest temperature",
             "value": f"{(temp_f - 32) * 5 / 9:.1f} °C" if temp_f is not None else "—",
-        },
-        {
-            "label": "Battery voltage",
-            "value": f"{volts:.1f} V" if volts is not None else "—",
         },
         {"label": "Signal (RSSI)", "value": str(rssi) if rssi is not None else "—"},
         {
@@ -213,6 +212,7 @@ def sensors_from_records(
                 fallback_interval_minutes=DEFAULT_INTERVAL_MINUTES,
                 unit="ft",
                 installed_on=deployment.installed_on,
+                battery_voltage=_latest_voltage(points),
                 vendor_extras=_extras(names, points),
             )
         )
@@ -229,6 +229,7 @@ def sensors_from_records(
                 fallback_interval_minutes=DEFAULT_INTERVAL_MINUTES,
                 unit="ft",
                 next_step=UNLINKED_STEP,
+                battery_voltage=_latest_voltage(points),
                 vendor_extras=_extras([name], points),
             )
         )

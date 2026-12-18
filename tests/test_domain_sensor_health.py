@@ -123,3 +123,14 @@ def test_interval_minutes_converts_deployment_units():
     assert rules.interval_minutes(2, "hours") == 120
     assert rules.interval_minutes(None, "hour") is None
     assert rules.interval_minutes(5, "fortnight") is None
+
+
+def test_battery_shows_voltage_and_judges_it_only_with_thresholds():
+    shown = rules.check_battery(None, 3.6)
+    assert shown["status"] == rules.UNKNOWN
+    assert shown["message"].startswith("3.6 V")
+    assert rules.check_battery(None, 3.6, 3.4, 3.2)["status"] == rules.OK
+    assert rules.check_battery(None, 3.3, 3.4, 3.2)["status"] == rules.WARNING
+    assert rules.check_battery(None, 3.1, 3.4, 3.2)["status"] == rules.CRITICAL
+    # Charge wins when a sensor reports both.
+    assert rules.check_battery(80, 3.1, 3.4, 3.2)["status"] == rules.OK

@@ -70,6 +70,10 @@ class SourceSensor:
     vendor_name: str
     thing_id: int | None = None
     battery_percent: float | None = None
+    battery_voltage: float | None = None
+    # Low-battery thresholds for this hardware, when the vendor publishes them.
+    voltage_warn: float | None = None
+    voltage_critical: float | None = None
     interval_minutes: int | None = None
     fallback_interval_minutes: int = 60
     unit: str = ""
@@ -186,6 +190,9 @@ def evaluate_sensor(source_id: str, sensor: SourceSensor, now: datetime) -> dict
         readings=sensor.readings,
         now=now,
         battery_percent=sensor.battery_percent,
+        battery_voltage=sensor.battery_voltage,
+        voltage_warn=sensor.voltage_warn,
+        voltage_critical=sensor.voltage_critical,
         interval_minutes=sensor.interval_minutes,
         fallback_interval_minutes=sensor.fallback_interval_minutes,
         unit=sensor.unit,
@@ -198,6 +205,7 @@ def evaluate_sensor(source_id: str, sensor: SourceSensor, now: datetime) -> dict
         "thing_id": sensor.thing_id,
         "installed_on": sensor.installed_on,
         "battery_percent": sensor.battery_percent,
+        "battery_voltage": sensor.battery_voltage,
         "next_step": sensor.next_step,
         "vendor_name": sensor.vendor_name,
         "vendor_url": sensor.vendor_url,

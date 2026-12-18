@@ -51,6 +51,7 @@ class SensorHealthRow(BaseModel):
     reporting_interval_minutes: int
     last_data_at: datetime | None
     battery_percent: float | None
+    battery_voltage: float | None
     status: HealthStatus
     summary: str
     checks: list[SensorHealthCheck]

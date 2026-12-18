@@ -135,7 +135,7 @@ def test_wellntel_matches_on_reservoir_id_and_shows_vendor_fields():
     assert sensor.point_id == "SA-0240"
     assert len(sensor.readings) == 1
     extras = {e["label"]: e["value"] for e in sensor.vendor_extras}
-    assert extras["Battery voltage"] == "3.6 V"
+    assert sensor.battery_voltage == 3.6
     assert extras["Signal (RSSI)"] == "-71"
     # The owner's name never leaves the source.
     assert "Pat" not in str(sensor.vendor_extras)

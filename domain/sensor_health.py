@@ -118,19 +118,47 @@ def check_reporting(
     )
 
 
-def check_battery(battery_percent: float | None) -> dict:
-    if battery_percent is None:
-        return _check(
-            "battery", "Battery", UNKNOWN, "This sensor doesn't report its battery."
-        )
-    pct = round(battery_percent)
-    if battery_percent < BATTERY_CRITICAL_PERCENT:
-        return _check(
-            "battery", "Battery", CRITICAL, f"Battery critically low ({pct}%)."
-        )
-    if battery_percent < BATTERY_WARN_PERCENT:
-        return _check("battery", "Battery", WARNING, f"Battery low ({pct}%).")
-    return _check("battery", "Battery", OK, f"{pct}%.")
+def check_battery(
+    battery_percent: float | None,
+    battery_voltage: float | None = None,
+    voltage_warn: float | None = None,
+    voltage_critical: float | None = None,
+) -> dict:
+    """Judge charge when the sensor reports it, otherwise voltage.
+
+    Voltage is judged only against thresholds the source supplies for its
+    hardware; without them it is shown but not judged.
+    """
+    if battery_percent is not None:
+        pct = round(battery_percent)
+        if battery_percent < BATTERY_CRITICAL_PERCENT:
+            return _check(
+                "battery", "Battery", CRITICAL, f"Battery critically low ({pct}%)."
+            )
+        if battery_percent < BATTERY_WARN_PERCENT:
+            return _check("battery", "Battery", WARNING, f"Battery low ({pct}%).")
+        return _check("battery", "Battery", OK, f"{pct}%.")
+
+    if battery_voltage is not None:
+        volts = f"{battery_voltage:.1f} V"
+        if voltage_critical is not None and battery_voltage < voltage_critical:
+            return _check(
+                "battery", "Battery", CRITICAL, f"Battery critically low ({volts})."
+            )
+        if voltage_warn is not None and battery_voltage < voltage_warn:
+            return _check("battery", "Battery", WARNING, f"Battery low ({volts}).")
+        if voltage_warn is None and voltage_critical is None:
+            return _check(
+                "battery",
+                "Battery",
+                UNKNOWN,
+                f"{volts}. No low-battery threshold is set for this sensor.",
+            )
+        return _check("battery", "Battery", OK, f"{volts}.")
+
+    return _check(
+        "battery", "Battery", UNKNOWN, "This sensor doesn't report its battery."
+    )
 
 
 def check_data(values: list[float], unit: str = "") -> dict:
@@ -202,6 +230,9 @@ def evaluate(
     readings: list[tuple[datetime, float]],
     now: datetime,
     battery_percent: float | None = None,
+    battery_voltage: float | None = None,
+    voltage_warn: float | None = None,
+    voltage_critical: float | None = None,
     interval_minutes: int | None = None,
     fallback_interval_minutes: int = 60,
     unit: str = "",
@@ -221,7 +252,7 @@ def evaluate(
 
     checks = [
         check_reporting(last, interval, now),
-        check_battery(battery_percent),
+        check_battery(battery_percent, battery_voltage, voltage_warn, voltage_critical),
         check_data([v for _, v in points], unit),
     ]
     status = worst_status([c["status"] for c in checks])
