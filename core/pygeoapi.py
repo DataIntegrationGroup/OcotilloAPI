@@ -384,6 +384,15 @@ def _internal_template_path() -> Path:
     return Path(__file__).resolve().parent / "pygeoapi-config-internal.yml"
 
 
+def _html_templates_dir() -> Path:
+    """Ocotillo's overrides of pygeoapi's Jinja HTML templates.
+
+    pygeoapi searches this directory before its own, so it holds only the
+    templates we change; see the note in each file for why.
+    """
+    return Path(__file__).resolve().parent / "pygeoapi_templates"
+
+
 def _sanitized_mount_path(env_var: str, default: str) -> str:
     # Read and sanitize the configured mount path, falling back to `default`.
     path = (os.environ.get(env_var, default) or "").strip()
@@ -690,6 +699,7 @@ def _write_config(
     config = template.format(
         server_url=server_url,
         terms_of_service_url=_terms_of_service_url(),
+        templates_path=_html_templates_dir(),
         postgres_host=host,
         postgres_port=port,
         postgres_db=dbname,

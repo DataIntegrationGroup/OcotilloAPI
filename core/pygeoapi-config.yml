@@ -18,6 +18,10 @@ server:
   map:
     url: https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png
     attribution: "© OpenStreetMap contributors"
+  # Searched before pygeoapi's own templates, so a file here overrides only
+  # that one template. No `static` key: pygeoapi keeps its own static files.
+  templates:
+    path: {templates_path}
 
 logging:
   level: INFO

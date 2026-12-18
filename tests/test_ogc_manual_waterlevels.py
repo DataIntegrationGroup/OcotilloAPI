@@ -387,6 +387,58 @@ def test_ogc_manual_waterlevels_collection_lists_parameters(
     )
 
 
+def test_ogc_manual_waterlevels_collection_html_page_renders(
+    ogc_client, water_well_thing, groundwater_level_observation
+):
+    """A browser's request for the collection page gets HTML, not a 500.
+
+    The reason parameter has no unit, which 500'd pygeoapi's own
+    collection.html; core/pygeoapi_templates overrides it.
+    """
+    with session_ctx() as session:
+        session.execute(
+            text("UPDATE observation SET release_status = 'public' WHERE id = :oid"),
+            {"oid": groundwater_level_observation.id},
+        )
+        session.commit()
+
+    response = ogc_client.get(
+        "/ogcapi/collections/manual_waterlevels",
+        headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<td>groundwater level reason</td>" in response.text
+    assert "<td>ft</td>" in response.text
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/ogcapi/collections/manual_waterlevels/locations",
+        "/ogcapi/collections/water_wells/items",
+    ],
+)
+def test_ogc_map_pages_load_a_markercluster_that_exists(
+    ogc_client, water_well_thing, groundwater_level_observation, path
+):
+    """The EDR /locations and Features /items maps cluster their markers with
+    leaflet.markercluster. Unversioned, unpkg serves 2.0.0, which lacks the
+    script these pages load, and the maps drew nothing; the overrides in
+    core/pygeoapi_templates pin 1.5.3."""
+    response = ogc_client.get(
+        path, headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+    )
+
+    assert response.status_code == 200
+    assert (
+        "https://unpkg.com/leaflet.markercluster@1.5.3/dist/"
+        "leaflet.markercluster-src.js" in response.text
+    )
+    assert "unpkg.com/leaflet.markercluster/" not in response.text
+
+
 def test_ogc_manual_waterlevels_schema_lists_reason_values(
     ogc_client, water_well_thing, groundwater_level_observation
 ):
