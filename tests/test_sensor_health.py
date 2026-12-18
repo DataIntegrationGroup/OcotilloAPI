@@ -21,8 +21,9 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
+from fastapi.routing import iter_route_contexts
 
-from core.dependencies import amp_viewer_function
+from core.dependencies import amp_editor_function, amp_viewer_function
 from db.engine import session_ctx
 from main import app
 from services.sensor_health import (
@@ -286,7 +287,7 @@ def test_route_answers_with_unconfigured_sources(monkeypatch):
     monkeypatch.delenv("WELLNTEL_API_KEY", raising=False)
     monkeypatch.delenv("DIVERHUB_USERNAME", raising=False)
     monkeypatch.delenv("DIVERHUB_PASSWORD", raising=False)
-    app.dependency_overrides[amp_viewer_function] = override_authentication()
+    app.dependency_overrides[amp_editor_function] = override_authentication()
     try:
         response = client.get("/sensor-health")
     finally:
@@ -298,3 +299,15 @@ def test_route_answers_with_unconfigured_sources(monkeypatch):
         "diverhub": "not_configured",
         "wellntel": "not_configured",
     }
+
+
+def test_route_is_gated_on_amp_editor():
+    """Sensor health shares HydroSync's gate: AMP.Editor, not AMP.Viewer."""
+    route = next(
+        r
+        for r in iter_route_contexts(app.routes)
+        if (r.path_format or r.path) == "/sensor-health"
+    )
+    calls = {d.call for d in route.dependant.dependencies}
+    assert amp_editor_function in calls
+    assert amp_viewer_function not in calls
