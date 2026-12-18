@@ -17,14 +17,16 @@
 
 Reads the analytics API's ``GET /readings`` with ``WELLNTEL_API_KEY`` from the
 environment, the same cursor paging wellpy and OcotilloUI's client use, and
-groups readings by well. The API reports no battery, so that check reads
-unknown. Health itself is judged by the shared rules, not here.
+groups readings by well (see vendor-specs "Wellntel GET API Setup", 2022).
+Wellntel reports battery voltage, not charge, so the Battery check reads unknown
+and the voltage is shown as a vendor extra; the owner name fields it returns are
+never passed on. Health itself is judged by the shared rules, not here.
 
 Which wells we expect comes from the database: every active deployment of an
 ``Acoustic Sounder`` sensor (all of Ocotillo's acoustic sensors are Wellntel).
-Wellntel names a reading only by its well name, so a reading is matched to a
-deployment when that name equals the sensor's serial number, the sensor's name,
-or the Thing's PointID, ignoring case. A deployment with no matching readings
+Wellntel identifies a well by its name and its integer ``reservoirid``, so a
+reading is matched to a deployment when either equals the sensor's serial
+number, the sensor's name, or the Thing's PointID, ignoring case. A deployment with no matching readings
 still gets a row, so a silent sensor shows up; a Wellntel well that matches no
 deployment gets a row too, flagged so someone can link it.
 """
@@ -47,7 +49,7 @@ SENSOR_TYPES = ("Acoustic Sounder",)
 DEFAULT_INTERVAL_MINUTES = 4 * 60
 UNLINKED_STEP = (
     "Wellntel reports this well, but no active Acoustic Sounder deployment "
-    "matches it. Set the sensor's serial number to the Wellntel well name."
+    "matches it. Set the sensor's serial number to the Wellntel well name or id."
 )
 
 DT_FMT = "%Y-%m-%d %H:%M:%S"
@@ -95,7 +97,12 @@ async def fetch_readings(
             if not isinstance(page, list) or not page:
                 break
             for record in page:
-                key_ = (record.get("wellname"), record.get("timestamp"))
+                # Wellntel's reading id, when present, is the reading's identity.
+                key_ = (
+                    ("id", record["id"])
+                    if record.get("id") is not None
+                    else (record.get("wellname"), record.get("timestamp"))
+                )
                 if None in key_ or key_ in seen:
                     continue
                 seen.add(key_)
@@ -115,8 +122,15 @@ def _match_keys(deployment: Deployed) -> list[str]:
     return [k.strip().lower() for k in keys if k and k.strip()]
 
 
+def _scaled(record: dict | None, field: str) -> float | None:
+    """A field Wellntel reports in tenths (temperature, battery voltage)."""
+    value = (record or {}).get(field)
+    return value / 10 if isinstance(value, (int, float)) else None
+
+
 def _parse_records(records: list[dict]) -> dict[str, list[tuple]]:
-    by_well: dict[str, list[tuple[datetime, float, float | None]]] = {}
+    """Readings by well name, oldest first, each as (time, depth, record)."""
+    by_well: dict[str, list[tuple[datetime, float, dict]]] = {}
     for record in records:
         when = _parse_time(record.get("timestamp"))
         try:
@@ -125,27 +139,40 @@ def _parse_records(records: list[dict]) -> dict[str, list[tuple]]:
             continue
         if when is None or not record.get("wellname"):
             continue
-        temp = record.get("temperature")
-        by_well.setdefault(record["wellname"], []).append(
-            (when, depth, float(temp) if isinstance(temp, (int, float)) else None)
-        )
-    return {name: sorted(points) for name, points in by_well.items()}
+        by_well.setdefault(record["wellname"], []).append((when, depth, record))
+    return {
+        name: sorted(points, key=lambda p: p[0]) for name, points in by_well.items()
+    }
 
 
 def _extras(well_names: list[str], points: list[tuple]) -> list[dict]:
     latest = points[-1] if points else None
-    temp_c = (
-        ((latest[2] / 10 - 32) * 5 / 9) if latest and latest[2] is not None else None
-    )
+    record = latest[2] if latest else None
+    temp_f = _scaled(record, "temperature")
+    volts = _scaled(record, "batteryvoltage")
+    rssi = (record or {}).get("rssi")
     return [
         {"label": "Wellntel well name", "value": ", ".join(well_names) or "—"},
+        {
+            "label": "Wellntel well id",
+            "value": str((record or {}).get("reservoirid") or "—"),
+        },
         {
             "label": "Latest depth to water",
             "value": f"{latest[1]} ft" if latest else "—",
         },
         {
             "label": "Latest temperature",
-            "value": f"{temp_c:.1f} °C" if temp_c is not None else "—",
+            "value": f"{(temp_f - 32) * 5 / 9:.1f} °C" if temp_f is not None else "—",
+        },
+        {
+            "label": "Battery voltage",
+            "value": f"{volts:.1f} V" if volts is not None else "—",
+        },
+        {"label": "Signal (RSSI)", "value": str(rssi) if rssi is not None else "—"},
+        {
+            "label": "Last contact",
+            "value": str((record or {}).get("lastcontact") or "—"),
         },
         {"label": f"Readings in last {LOOKBACK_DAYS} days", "value": str(len(points))},
     ]
@@ -155,9 +182,13 @@ def sensors_from_records(
     records: list[dict], deployed: list[Deployed]
 ) -> list[SourceSensor]:
     by_well = _parse_records(records)
+    # A well is found by its name or by Wellntel's integer well id.
     by_key: dict[str, set[str]] = {}
-    for name in by_well:
+    for name, points in by_well.items():
         by_key.setdefault(name.strip().lower(), set()).add(name)
+        for _, _, record in points:
+            if record.get("reservoirid") is not None:
+                by_key.setdefault(str(record["reservoirid"]), set()).add(name)
     claimed: set[str] = set()
 
     sensors = []
@@ -167,7 +198,9 @@ def sensors_from_records(
             - claimed
         )
         claimed.update(names)
-        points = sorted(p for name in names for p in by_well[name])
+        points = sorted(
+            (p for name in names for p in by_well[name]), key=lambda p: p[0]
+        )
         sensors.append(
             SourceSensor(
                 sensor_type=SENSOR_TYPES[0],

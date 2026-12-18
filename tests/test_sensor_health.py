@@ -122,6 +122,37 @@ def test_wellntel_matches_readings_to_deployments_from_the_database():
     assert unlinked.next_step == wellntel.UNLINKED_STEP
 
 
+def test_wellntel_matches_on_reservoir_id_and_shows_vendor_fields():
+    reading = {
+        **record(1, 30.0, well="Somebody's Well"),
+        "reservoirid": 4417,
+        "batteryvoltage": 36,
+        "rssi": -71,
+        "givenname": "Pat",
+        "surname": "Owner",
+    }
+    [sensor] = wellntel.sensors_from_records([reading], [deployed("SA-0240", "4417")])
+    assert sensor.point_id == "SA-0240"
+    assert len(sensor.readings) == 1
+    extras = {e["label"]: e["value"] for e in sensor.vendor_extras}
+    assert extras["Battery voltage"] == "3.6 V"
+    assert extras["Signal (RSSI)"] == "-71"
+    # The owner's name never leaves the source.
+    assert "Pat" not in str(sensor.vendor_extras)
+
+
+def test_wellntel_dedupes_on_the_reading_id(wellntel_key):
+    pages = [[{**record(1, 30.0), "id": 9}, {**record(1, 30.0), "id": 9}], []]
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(200, json=pages[len(calls) - 1])
+
+    client_ = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    assert len(run(wellntel.fetch_readings(NOW, client_))) == 1
+
+
 def test_wellntel_matches_on_point_id_when_the_serial_differs():
     sensors = wellntel.sensors_from_records(
         [record(1, 30.0, well="SA-0240")], [deployed("SA-0240", "WN-123")]
