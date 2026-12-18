@@ -26,7 +26,7 @@ dependencies = [
   "charset-normalizer==3.5.3",
   "click==8.5.1",
   "cloud-sql-python-connector==1.24.2",
-  "cryptography==50.0.2",
+  "cryptography==51.0.1",
   "dnspython==2.9.2",
   "dotenv==0.9.9",
   "email-validator==2.4.0",
