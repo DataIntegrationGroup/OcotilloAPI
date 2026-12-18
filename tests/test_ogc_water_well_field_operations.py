@@ -195,6 +195,36 @@ def test_elevation_unit_overrides_the_shared_default(ogc_client):
     assert "feet" in elevation["description"].lower()
 
 
+def test_html_pages_of_each_mount_render_with_their_own_config(ogc_client):
+    """pygeoapi caches the translated config its HTML templates read per
+    locale only, process-wide, and both mounts share it: once a public page
+    rendered first, this internal-only collection's page 500'd, and in the
+    other order public pages linked into /ogcapi-internal.
+    core.pygeoapi_patches.apply_translated_config_cache_patch keys it per
+    mount."""
+    import pygeoapi.l10n as l10n
+
+    import core.pygeoapi_patches as patches
+
+    # Start from the order that failed, whatever earlier tests rendered.
+    l10n._cfg_cache.clear()
+    patches._translated_configs.clear()
+    html = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+
+    public = ogc_client.get("/ogcapi/collections/water_wells", headers=html)
+    internal = ogc_client.get(
+        "/ogcapi-internal/collections/water_well_field_operations", headers=html
+    )
+    public_again = ogc_client.get("/ogcapi/collections/water_wells", headers=html)
+
+    assert public.status_code == 200
+    assert internal.status_code == 200
+    assert internal.headers["content-type"].startswith("text/html")
+    assert public_again.status_code == 200
+    for page in (public, public_again):
+        assert "/ogcapi-internal" not in page.text
+
+
 # ------------------------------------------------------------- construction
 
 

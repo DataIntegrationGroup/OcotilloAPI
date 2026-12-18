@@ -1610,6 +1610,24 @@ def test_collection_lists_parameters(ogc_client, mount, legacy_readings):
 
 
 @pytest.mark.parametrize("mount", MOUNTS)
+def test_collection_html_page_renders(ogc_client, mount, legacy_readings):
+    """A browser's request for the collection page gets HTML, not a 500.
+
+    Qualifiers have no unit, which 500'd pygeoapi's own collection.html;
+    HTML_TEMPLATE_PATCHES (core/pygeoapi.py) patches it.
+    """
+    response = ogc_client.get(
+        f"{mount}/{COLLECTION}",
+        headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<td>Ca qualifier</td>" in response.text
+    assert "<td>mg/L</td>" in response.text
+
+
+@pytest.mark.parametrize("mount", MOUNTS)
 def test_schema_lists_qualifier_values(ogc_client, mount, legacy_readings):
     """/schema lists a qualifier's allowed values as a JSON Schema enum."""
     response = ogc_client.get(f"{mount}/{COLLECTION}/schema")
