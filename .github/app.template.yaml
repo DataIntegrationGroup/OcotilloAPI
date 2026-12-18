@@ -41,6 +41,14 @@ env_variables:
   # docs/internal-ogc-desktop-gis.md. Unset means bearer-JWT access only.
   INTERNAL_OGC_API_KEYS: |-
     ${INTERNAL_OGC_API_KEYS}
+  # Sensor health sources (/sensor-health), from the Secret Manager secrets
+  # `wellntel-api-key`, `diverhub-username` and `diverhub-password`.
+  WELLNTEL_API_KEY: |-
+    ${WELLNTEL_API_KEY}
+  DIVERHUB_USERNAME: |-
+    ${DIVERHUB_USERNAME}
+  DIVERHUB_PASSWORD: |-
+    ${DIVERHUB_PASSWORD}
   CLOUD_SQL_IAM_AUTH: "${CLOUD_SQL_IAM_AUTH}"
   GCS_SERVICE_ACCOUNT_KEY: |-
     ${GCS_SERVICE_ACCOUNT_KEY}

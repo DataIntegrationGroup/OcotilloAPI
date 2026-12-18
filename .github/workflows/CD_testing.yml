@@ -52,6 +52,9 @@ jobs:
             slack_feedback_webhook_url:${{ vars.GCP_PROJECT_ID }}/slack-feedback-webhook-url
             slack_edits_webhook_url:${{ vars.GCP_PROJECT_ID }}/slack-edits-webhook-url
             internal_ogc_api_keys:${{ vars.GCP_PROJECT_ID }}/internal-ogc-api-keys
+            wellntel_api_key:${{ vars.GCP_PROJECT_ID }}/wellntel-api-key
+            diverhub_username:${{ vars.GCP_PROJECT_ID }}/diverhub-username
+            diverhub_password:${{ vars.GCP_PROJECT_ID }}/diverhub-password
 
       - name: Run Alembic migrations on staging database
         env:
@@ -84,6 +87,9 @@ jobs:
           PYGEOAPI_POSTGRES_PASSWORD: "${{ secrets.PYGEOAPI_POSTGRES_PASSWORD }}"
           PYGEOAPI_SERVER_URL: "${{ vars.PYGEOAPI_SERVER_URL }}"
           INTERNAL_OGC_API_KEYS: "${{ steps.app-secrets.outputs.internal_ogc_api_keys }}"
+          WELLNTEL_API_KEY: "${{ steps.app-secrets.outputs.wellntel_api_key }}"
+          DIVERHUB_USERNAME: "${{ steps.app-secrets.outputs.diverhub_username }}"
+          DIVERHUB_PASSWORD: "${{ steps.app-secrets.outputs.diverhub_password }}"
           CLOUD_SQL_IAM_AUTH: "true"
           GCS_SERVICE_ACCOUNT_KEY: "${{ secrets.GCS_SERVICE_ACCOUNT_KEY }}"
           GCS_BUCKET_NAME: "${{ vars.GCS_BUCKET_NAME }}"
