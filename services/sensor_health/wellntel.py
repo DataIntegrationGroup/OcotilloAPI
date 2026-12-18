@@ -19,6 +19,14 @@ Reads the analytics API's ``GET /readings`` with ``WELLNTEL_API_KEY`` from the
 environment, the same cursor paging wellpy and OcotilloUI's client use, and
 groups readings by well. The API reports no battery, so that check reads
 unknown. Health itself is judged by the shared rules, not here.
+
+Which wells we expect comes from the database: every active deployment of an
+``Acoustic Sounder`` sensor (all of Ocotillo's acoustic sensors are Wellntel).
+Wellntel names a reading only by its well name, so a reading is matched to a
+deployment when that name equals the sensor's serial number, the sensor's name,
+or the Thing's PointID, ignoring case. A deployment with no matching readings
+still gets a row, so a silent sensor shows up; a Wellntel well that matches no
+deployment gets a row too, flagged so someone can link it.
 """
 
 import os
@@ -27,22 +35,20 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from domain.sensor_health import LOOKBACK_DAYS
-from services.sensor_health import SourceNotConfigured, SourceSensor
+from services.sensor_health import Deployed, SourceNotConfigured, SourceSensor
 
 DEFAULT_API_URL = "https://connect.wellntel.com/analytics-api"
 TIMEOUT = httpx.Timeout(20.0, connect=5.0)
 PAGE_SIZE = 1000
 MAX_PAGES = 50
-SENSOR_TYPE = "Wellntel acoustic"
 
-# wellpy's POINTID_MAP, as OcotilloUI's client carries it. Until deployments
-# record the Wellntel well name, it is also the only list of wells we expect,
-# so a well that went silent for the whole window still gets a row.
-POINT_ID_MAP = {
-    "Gaume Well": "WL-0036",
-    "Eileen Dodds Well": "SA-0240",
-    "Moss Farms Well": "EB-165",
-}
+# Sensor.sensor_type terms this source reports on.
+SENSOR_TYPES = ("Acoustic Sounder",)
+DEFAULT_INTERVAL_MINUTES = 4 * 60
+UNLINKED_STEP = (
+    "Wellntel reports this well, but no active Acoustic Sounder deployment "
+    "matches it. Set the sensor's serial number to the Wellntel well name."
+)
 
 DT_FMT = "%Y-%m-%d %H:%M:%S"
 
@@ -104,61 +110,98 @@ async def fetch_readings(
             await client.aclose()
 
 
-def sensors_from_records(records: list[dict]) -> list[SourceSensor]:
-    by_well: dict[str, list[tuple[datetime, float, float | None]]] = {
-        name: [] for name in POINT_ID_MAP
-    }
+def _match_keys(deployment: Deployed) -> list[str]:
+    keys = [deployment.serial_no, deployment.sensor_name, deployment.point_id]
+    return [k.strip().lower() for k in keys if k and k.strip()]
+
+
+def _parse_records(records: list[dict]) -> dict[str, list[tuple]]:
+    by_well: dict[str, list[tuple[datetime, float, float | None]]] = {}
     for record in records:
         when = _parse_time(record.get("timestamp"))
         try:
             depth = float(record.get("depth"))
         except (TypeError, ValueError):
             continue
-        if when is None:
+        if when is None or not record.get("wellname"):
             continue
         temp = record.get("temperature")
         by_well.setdefault(record["wellname"], []).append(
             (when, depth, float(temp) if isinstance(temp, (int, float)) else None)
         )
+    return {name: sorted(points) for name, points in by_well.items()}
+
+
+def _extras(well_names: list[str], points: list[tuple]) -> list[dict]:
+    latest = points[-1] if points else None
+    temp_c = (
+        ((latest[2] / 10 - 32) * 5 / 9) if latest and latest[2] is not None else None
+    )
+    return [
+        {"label": "Wellntel well name", "value": ", ".join(well_names) or "—"},
+        {
+            "label": "Latest depth to water",
+            "value": f"{latest[1]} ft" if latest else "—",
+        },
+        {
+            "label": "Latest temperature",
+            "value": f"{temp_c:.1f} °C" if temp_c is not None else "—",
+        },
+        {"label": f"Readings in last {LOOKBACK_DAYS} days", "value": str(len(points))},
+    ]
+
+
+def sensors_from_records(
+    records: list[dict], deployed: list[Deployed]
+) -> list[SourceSensor]:
+    by_well = _parse_records(records)
+    by_key: dict[str, set[str]] = {}
+    for name in by_well:
+        by_key.setdefault(name.strip().lower(), set()).add(name)
+    claimed: set[str] = set()
 
     sensors = []
-    for name in sorted(by_well):
-        points = sorted(by_well[name])
-        latest = points[-1] if points else None
-        temp_c = (
-            ((latest[2] / 10 - 32) * 5 / 9)
-            if latest and latest[2] is not None
-            else None
+    for deployment in deployed:
+        names = sorted(
+            set().union(*(by_key.get(k, set()) for k in _match_keys(deployment)))
+            - claimed
         )
+        claimed.update(names)
+        points = sorted(p for name in names for p in by_well[name])
         sensors.append(
             SourceSensor(
-                sensor_type=SENSOR_TYPE,
-                serial_no=name,
-                point_id=POINT_ID_MAP.get(name, name),
+                sensor_type=SENSOR_TYPES[0],
+                serial_no=deployment.serial_no or deployment.sensor_name,
+                point_id=deployment.point_id,
+                thing_id=deployment.thing_id,
                 readings=[(t, d) for t, d, _ in points],
                 vendor_name="Wellntel",
-                fallback_interval_minutes=4 * 60,
+                interval_minutes=deployment.interval_minutes,
+                fallback_interval_minutes=DEFAULT_INTERVAL_MINUTES,
                 unit="ft",
-                vendor_extras=[
-                    {"label": "Wellntel well name", "value": name},
-                    {
-                        "label": "Latest depth to water",
-                        "value": f"{latest[1]} ft" if latest else "—",
-                    },
-                    {
-                        "label": "Latest temperature",
-                        "value": f"{temp_c:.1f} °C" if temp_c is not None else "—",
-                    },
-                    {
-                        "label": f"Readings in last {LOOKBACK_DAYS} days",
-                        "value": str(len(points)),
-                    },
-                ],
+                installed_on=deployment.installed_on,
+                vendor_extras=_extras(names, points),
+            )
+        )
+
+    for name in sorted(set(by_well) - claimed):
+        points = by_well[name]
+        sensors.append(
+            SourceSensor(
+                sensor_type=SENSOR_TYPES[0],
+                serial_no=name,
+                point_id=None,
+                readings=[(t, d) for t, d, _ in points],
+                vendor_name="Wellntel",
+                fallback_interval_minutes=DEFAULT_INTERVAL_MINUTES,
+                unit="ft",
+                next_step=UNLINKED_STEP,
+                vendor_extras=_extras([name], points),
             )
         )
     return sensors
 
 
-async def fetch(now: datetime) -> list[SourceSensor]:
+async def fetch(now: datetime, deployed: list[Deployed]) -> list[SourceSensor]:
     records = await fetch_readings(now - timedelta(days=LOOKBACK_DAYS))
-    return sensors_from_records(records)
+    return sensors_from_records(records, deployed)

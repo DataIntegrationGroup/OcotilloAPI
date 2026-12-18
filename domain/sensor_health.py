@@ -51,6 +51,19 @@ LOOKBACK_DAYS = 14
 RECENT_READINGS = 6
 
 
+_MINUTES_PER = {"second": 1 / 60, "minute": 1, "hour": 60, "day": 1440}
+
+
+def interval_minutes(value: float | None, units: str | None) -> int | None:
+    """A deployment's recording interval in whole minutes, or None if unknown."""
+    if not value or value <= 0:
+        return None
+    per = _MINUTES_PER.get((units or "").strip().lower().rstrip("s"))
+    if per is None:
+        return None
+    return max(1, round(value * per))
+
+
 def format_interval(minutes: int) -> str:
     if minutes % (60 * 24) == 0:
         days = minutes // (60 * 24)

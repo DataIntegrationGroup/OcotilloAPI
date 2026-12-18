@@ -114,3 +114,12 @@ def test_sort_key_puts_problems_first_then_oldest_data():
     rows.sort(key=rules.sort_key)
     assert [r["status"] for r in rows] == ["critical", "warning", "warning", "ok"]
     assert rows[1]["last_data_at"] == hours_ago(5)
+
+
+def test_interval_minutes_converts_deployment_units():
+    assert rules.interval_minutes(24, "hour") == 1440
+    assert rules.interval_minutes(15, "minute") == 15
+    assert rules.interval_minutes(30, "second") == 1
+    assert rules.interval_minutes(2, "hours") == 120
+    assert rules.interval_minutes(None, "hour") is None
+    assert rules.interval_minutes(5, "fortnight") is None

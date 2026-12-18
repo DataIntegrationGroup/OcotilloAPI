@@ -23,11 +23,14 @@ import httpx
 import pytest
 
 from core.dependencies import amp_viewer_function
+from db.engine import session_ctx
 from main import app
 from services.sensor_health import (
+    Deployed,
     Source,
     SourceNotConfigured,
     SourceSensor,
+    active_deployments,
     build_report,
     wellntel,
 )
@@ -78,14 +81,65 @@ def test_wellntel_without_a_key_is_not_configured(monkeypatch):
         run(wellntel.fetch_readings(NOW))
 
 
-def test_wellntel_keeps_a_silent_known_well():
-    sensors = wellntel.sensors_from_records(
-        [record(8, 41.2), record(4, 41.3), record(0, 41.25)]
+def deployed(point_id, serial_no, thing_id=1, interval=None):
+    return Deployed(
+        point_id=point_id,
+        thing_id=thing_id,
+        sensor_name=f"sensor {serial_no}",
+        serial_no=serial_no,
+        model=None,
+        installed_on="2025-01-01",
+        interval_minutes=interval,
     )
-    by_name = {s.serial_no: s for s in sensors}
-    assert by_name["Gaume Well"].point_id == "WL-0036"
-    assert len(by_name["Gaume Well"].readings) == 3
-    assert by_name["Moss Farms Well"].readings == []
+
+
+def test_wellntel_matches_readings_to_deployments_from_the_database():
+    sensors = wellntel.sensors_from_records(
+        [
+            record(8, 41.2),
+            record(4, 41.3, well="gaume well "),
+            record(0, 41.25),
+            record(2, 12.0, well="Unknown Well"),
+        ],
+        [
+            deployed("WL-0036", "Gaume Well", thing_id=36, interval=240),
+            deployed("EB-165", "Moss Farms Well", thing_id=165),
+        ],
+    )
+    by_point = {s.point_id: s for s in sensors}
+
+    gaume = by_point["WL-0036"]
+    assert gaume.thing_id == 36
+    assert gaume.interval_minutes == 240
+    assert len(gaume.readings) == 3  # case and whitespace don't matter
+
+    # Deployed but silent: still a row, with no readings.
+    assert by_point["EB-165"].readings == []
+
+    # Reported by Wellntel but not deployed: a row that says how to link it.
+    unlinked = by_point[None]
+    assert unlinked.serial_no == "Unknown Well"
+    assert unlinked.next_step == wellntel.UNLINKED_STEP
+
+
+def test_wellntel_matches_on_point_id_when_the_serial_differs():
+    sensors = wellntel.sensors_from_records(
+        [record(1, 30.0, well="SA-0240")], [deployed("SA-0240", "WN-123")]
+    )
+    assert [(s.point_id, len(s.readings)) for s in sensors] == [("SA-0240", 1)]
+
+
+def test_active_deployments_reads_the_database(sensor_to_water_well_thing_deployment):
+    with session_ctx() as session:
+        rows = active_deployments(session, ("Pressure Transducer",))
+        assert active_deployments(session, ()) == []
+    mine = [
+        r for r in rows if r.thing_id == sensor_to_water_well_thing_deployment.thing_id
+    ]
+    assert mine
+    assert mine[0].point_id == "Test Well"
+    assert mine[0].interval_minutes == 24 * 60
+    assert mine[0].installed_on == "2023-01-01"
 
 
 def _source(id_, fetch):
@@ -93,7 +147,7 @@ def _source(id_, fetch):
 
 
 def test_report_evaluates_every_source_the_same_way_and_isolates_failures():
-    async def good(now):
+    async def good(now, deployed):
         return [
             SourceSensor(
                 sensor_type="Acoustic",
@@ -112,10 +166,10 @@ def test_report_evaluates_every_source_the_same_way_and_isolates_failures():
             ),
         ]
 
-    async def unconfigured(now):
+    async def unconfigured(now, deployed):
         raise SourceNotConfigured("No key.")
 
-    async def broken(now):
+    async def broken(now, deployed):
         raise RuntimeError("boom")
 
     report = run(
