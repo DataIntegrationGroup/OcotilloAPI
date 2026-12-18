@@ -1,10 +1,14 @@
-"""Ocotillo's overrides of pygeoapi's HTML templates (core/pygeoapi_templates).
+"""pygeoapi's HTML templates, patched at startup (core/pygeoapi.py).
 
-- collections/collection.html: pygeoapi's read ``parameter['unit']['symbol']
+_write_html_templates copies the pygeoapi templates named in
+HTML_TEMPLATE_PATCHES into each mount's runtime directory with exact
+one-line edits, and the configs point server.templates.path there:
+
+- collections/collection.html: upstream read ``parameter['unit']['symbol']
   ['value']`` for every EDR parameter. StationEDRProvider omits ``unit`` for a
   unitless parameter and publishes ``symbol`` as a string, so the HTML landing
   page of every EDR collection was a 500 in production.
-- collections/{edr/query,items/index,coverage/index}.html: pygeoapi's load
+- collections/{edr/query,items/index,coverage/index}.html: upstream loads
   leaflet.markercluster unversioned from unpkg, which resolves to 2.0.0, a
   release without the script they load. Every map drew no features.
 """
@@ -16,16 +20,30 @@ from pathlib import Path
 import pytest
 import yaml
 
-from core.pygeoapi import _html_templates_dir, _internal_template_path, _write_config
+import core.pygeoapi as ocotillo_pygeoapi
+from core.pygeoapi import (
+    HTML_TEMPLATE_PATCHES,
+    _internal_template_path,
+    _upstream_templates_dir,
+    _write_config,
+    _write_html_templates,
+)
 
 pytestmark = pytest.mark.skipif(
     find_spec("pygeoapi") is None,
     reason="pygeoapi is not installed in this environment",
 )
 
+PATCHED_TEMPLATES = sorted({name for name, _, _ in HTML_TEMPLATE_PATCHES})
+
+
+@pytest.fixture
+def html_templates_dir(tmp_path) -> Path:
+    return _write_html_templates(tmp_path)
+
 
 @pytest.fixture(params=["public", "internal"])
-def runtime_config(request, tmp_path, monkeypatch) -> dict:
+def runtime_config(request, tmp_path, html_templates_dir, monkeypatch) -> dict:
     monkeypatch.setenv("PYGEOAPI_POSTGRES_USER", "u")
     monkeypatch.setenv("PYGEOAPI_POSTGRES_PASSWORD", "p")
     path = tmp_path / "pygeoapi-config.yml"
@@ -36,30 +54,89 @@ def runtime_config(request, tmp_path, monkeypatch) -> dict:
             "template_path": _internal_template_path(),
             "include_internal_only": True,
         }
-    _write_config(path, server_url="http://test/ogcapi", include_edr=True, **kwargs)
+    _write_config(
+        path,
+        server_url="http://test/ogcapi",
+        html_templates_dir=html_templates_dir,
+        include_edr=True,
+        **kwargs,
+    )
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def test_both_mounts_search_the_override_directory(runtime_config):
-    assert runtime_config["server"]["templates"] == {"path": str(_html_templates_dir())}
+def test_both_mounts_search_the_patched_templates(runtime_config, html_templates_dir):
+    assert runtime_config["server"]["templates"] == {"path": str(html_templates_dir)}
 
 
-def test_every_override_exists_upstream():
-    """An override pygeoapi no longer has would be silently dead code."""
-    import pygeoapi
+@pytest.mark.parametrize(
+    "template, upstream",
+    [(name, upstream) for name, upstream, _ in HTML_TEMPLATE_PATCHES],
+)
+def test_each_patched_upstream_text_occurs_exactly_once(template, upstream):
+    """A pygeoapi upgrade that changes or fixes a patched line fails here,
+    instead of the patch silently no longer applying. When upstream fixes
+    it, drop the entry from HTML_TEMPLATE_PATCHES."""
+    text = (_upstream_templates_dir() / template).read_text(encoding="utf-8")
 
-    upstream = Path(pygeoapi.__file__).parent / "templates"
-    overrides = list(_html_templates_dir().rglob("*.html"))
-    assert overrides
-    for override in overrides:
-        relative = override.relative_to(_html_templates_dir())
-        assert (upstream / relative).is_file(), relative
+    assert text.count(upstream) == 1
+
+
+@pytest.mark.parametrize("template", PATCHED_TEMPLATES)
+def test_patched_templates_change_only_the_patched_lines(template, html_templates_dir):
+    upstream = (_upstream_templates_dir() / template).read_text(encoding="utf-8")
+    patched = (html_templates_dir / template).read_text(encoding="utf-8")
+    patches = [p for p in HTML_TEMPLATE_PATCHES if p[0] == template]
+
+    upstream_lines = upstream.splitlines()
+    patched_lines = patched.splitlines()
+    assert len(patched_lines) == len(upstream_lines)
+    changed = [
+        (before, after)
+        for before, after in zip(upstream_lines, patched_lines)
+        if before != after
+    ]
+    assert len(changed) == len(patches)
+    for (_, old, new), (before, after) in zip(patches, changed):
+        assert old in before
+        assert after == before.replace(old, new)
+
+
+def test_a_dropped_patch_leaves_no_stale_template(tmp_path, monkeypatch):
+    """The runtime directory outlives the process, so a template patched by
+    an earlier version must not keep shadowing pygeoapi's after its patch is
+    dropped."""
+    templates_dir = _write_html_templates(tmp_path)
+    assert (templates_dir / "collections/items/index.html").is_file()
+
+    monkeypatch.setattr(
+        ocotillo_pygeoapi,
+        "HTML_TEMPLATE_PATCHES",
+        tuple(
+            p for p in HTML_TEMPLATE_PATCHES if p[0] != "collections/items/index.html"
+        ),
+    )
+    _write_html_templates(tmp_path)
+
+    assert not (templates_dir / "collections/items/index.html").exists()
+    assert (templates_dir / "collections/collection.html").is_file()
+
+
+def test_startup_fails_when_a_patch_no_longer_matches(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        ocotillo_pygeoapi,
+        "HTML_TEMPLATE_PATCHES",
+        (("collections/collection.html", "<td>not in the template</td>", ""),),
+    )
+
+    with pytest.raises(RuntimeError, match="not once"):
+        _write_html_templates(tmp_path)
 
 
 # Unversioned or @latest CDN libraries that the served templates load and that
 # still work. Each is a page that can break the day its package publishes an
-# incompatible release, as leaflet.markercluster did. Pin one by overriding
-# its template; do not add to this list without checking the page works.
+# incompatible release, as leaflet.markercluster did. Pin one with an entry in
+# HTML_TEMPLATE_PATCHES; do not add to this list without checking the page
+# works.
 KNOWN_UNPINNED = {
     "@asyncapi/react-component@latest",  # asyncapi.html
     "leaflet.vectorgrid@latest",  # collections/tiles/index.html
@@ -74,21 +151,19 @@ _CDN_PACKAGE = re.compile(
 )
 
 
-def _served_templates() -> dict[str, Path]:
-    """Each template pygeoapi renders, resolved the way its loader does:
-    ours where we override it, pygeoapi's otherwise."""
-    import pygeoapi
-
+def _served_templates(html_templates_dir: Path) -> dict[str, Path]:
+    """Each template pygeoapi renders, resolved the way its loader does: the
+    patched copy where there is one, pygeoapi's otherwise."""
     served = {}
-    for root in (Path(pygeoapi.__file__).parent / "templates", _html_templates_dir()):
+    for root in (_upstream_templates_dir(), html_templates_dir):
         for path in root.rglob("*.html"):
-            served[str(path.relative_to(root))] = path  # ours replace upstream
+            served[str(path.relative_to(root))] = path  # patched replace upstream
     return served
 
 
-def test_served_templates_pin_every_cdn_library():
+def test_served_templates_pin_every_cdn_library(html_templates_dir):
     unpinned = {}
-    for name, path in _served_templates().items():
+    for name, path in _served_templates(html_templates_dir).items():
         for package, version in _CDN_PACKAGE.findall(path.read_text()):
             spec = package + version
             if version in ("", "@latest") and spec not in KNOWN_UNPINNED:
@@ -97,10 +172,10 @@ def test_served_templates_pin_every_cdn_library():
     assert unpinned == {}
 
 
-def test_served_templates_load_markercluster_1x():
+def test_served_templates_load_markercluster_1x(html_templates_dir):
     loaders = {
         name: re.findall(r"leaflet\.markercluster(@[^/]+)?/", path.read_text())
-        for name, path in _served_templates().items()
+        for name, path in _served_templates(html_templates_dir).items()
     }
     loaders = {name: versions for name, versions in loaders.items() if versions}
 

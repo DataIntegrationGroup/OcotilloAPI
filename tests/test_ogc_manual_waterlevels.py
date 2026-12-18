@@ -393,7 +393,7 @@ def test_ogc_manual_waterlevels_collection_html_page_renders(
     """A browser's request for the collection page gets HTML, not a 500.
 
     The reason parameter has no unit, which 500'd pygeoapi's own
-    collection.html; core/pygeoapi_templates overrides it.
+    collection.html; HTML_TEMPLATE_PATCHES (core/pygeoapi.py) patches it.
     """
     with session_ctx() as session:
         session.execute(
@@ -425,8 +425,8 @@ def test_ogc_map_pages_load_a_markercluster_that_exists(
 ):
     """The EDR /locations and Features /items maps cluster their markers with
     leaflet.markercluster. Unversioned, unpkg serves 2.0.0, which lacks the
-    script these pages load, and the maps drew nothing; the overrides in
-    core/pygeoapi_templates pin 1.5.3."""
+    script these pages load, and the maps drew nothing; HTML_TEMPLATE_PATCHES
+    (core/pygeoapi.py) pins 1.5.3."""
     response = ogc_client.get(
         path, headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
     )

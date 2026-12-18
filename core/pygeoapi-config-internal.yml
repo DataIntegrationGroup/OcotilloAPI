@@ -12,7 +12,8 @@ server:
   map:
     url: https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png
     attribution: "© OpenStreetMap contributors"
-  # Same override directory as the public mount (see pygeoapi-config.yml).
+  # The same patched templates as the public mount (see pygeoapi-config.yml),
+  # written to this mount's runtime directory.
   templates:
     path: {templates_path}
 

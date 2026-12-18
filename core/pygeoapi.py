@@ -387,13 +387,94 @@ def _internal_template_path() -> Path:
     return Path(__file__).resolve().parent / "pygeoapi-config-internal.yml"
 
 
-def _html_templates_dir() -> Path:
-    """Ocotillo's overrides of pygeoapi's Jinja HTML templates.
+# Exact edits to pygeoapi's own HTML templates, applied at startup by
+# _write_html_templates: (template, upstream text, replacement). Each upstream
+# text must occur exactly once in its template, or startup fails -- so a
+# pygeoapi upgrade that changes or fixes a line fails CI rather than drifting
+# silently. Drop an entry once upstream fixes it.
+_MARKERCLUSTER_UNPINNED = "https://unpkg.com/leaflet.markercluster/dist/"
+_MARKERCLUSTER_PINNED = "https://unpkg.com/leaflet.markercluster@1.5.3/dist/"
+HTML_TEMPLATE_PATCHES: tuple[tuple[str, str, str], ...] = (
+    # The EDR collection page's units cell. StationEDRProvider leaves `unit`
+    # out of a parameter with no unit (qualifiers, Sr87:Sr86, groundwater
+    # level reason) and publishes `symbol` as a string; upstream reads
+    # unit.symbol.value unconditionally, and the missing key 500'd the page.
+    (
+        "collections/collection.html",
+        "<td>{{ parameter['unit']['symbol']['value'] }}</td>",
+        "<td>{% if parameter['unit'] %}{{ parameter['unit']['symbol']['value'] "
+        "if parameter['unit']['symbol'] is mapping "
+        "else parameter['unit']['symbol'] }}{% endif %}</td>",
+    ),
+    # Unversioned, unpkg serves leaflet.markercluster 2.0.0, which has no
+    # dist/leaflet.markercluster-src.js: the script 404s and every map draws
+    # nothing. 1.5.3 is the last 1.x and works with the Leaflet 1.3.1 these
+    # pages load. pygeoapi 0.25.0 pins 1.5.3 itself; drop these on upgrade.
+    *(
+        (
+            template,
+            f"{_MARKERCLUSTER_UNPINNED}{asset}",
+            f"{_MARKERCLUSTER_PINNED}{asset}",
+        )
+        for template in (
+            "collections/edr/query.html",
+            "collections/items/index.html",
+            "collections/coverage/index.html",
+        )
+        for asset in (
+            "MarkerCluster.css",
+            "MarkerCluster.Default.css",
+            "leaflet.markercluster-src.js",
+        )
+    ),
+)
 
-    pygeoapi searches this directory before its own, so it holds only the
-    templates we change; see the note in each file for why.
+
+def _upstream_templates_dir() -> Path:
+    from pygeoapi.util import TEMPLATESDIR
+
+    return Path(TEMPLATESDIR)
+
+
+def _patched_template(template: str) -> str:
+    """pygeoapi's ``template`` with every HTML_TEMPLATE_PATCHES edit for it."""
+    text = (_upstream_templates_dir() / template).read_text(encoding="utf-8")
+    for name, upstream, replacement in HTML_TEMPLATE_PATCHES:
+        if name != template:
+            continue
+        count = text.count(upstream)
+        if count != 1:
+            raise RuntimeError(
+                f"pygeoapi template {template!r} contains {upstream!r} "
+                f"{count} times, not once. pygeoapi changed it: re-check "
+                "HTML_TEMPLATE_PATCHES in core/pygeoapi.py."
+            )
+        text = text.replace(upstream, replacement)
+    return text
+
+
+def _write_html_templates(runtime_dir: Path) -> Path:
+    """Write the patched templates under ``runtime_dir/templates``.
+
+    The configs name that folder as server.templates.path. pygeoapi searches
+    it before its own templates, so only the patched files change.
     """
-    return Path(__file__).resolve().parent / "pygeoapi_templates"
+    templates_dir = runtime_dir / "templates"
+    templates = list(dict.fromkeys(name for name, _, _ in HTML_TEMPLATE_PATCHES))
+    for template in templates:
+        path = templates_dir / template
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _write_atomic(path, _patched_template(template), 0o644)
+
+    # A template no longer patched (an entry dropped after a pygeoapi
+    # upgrade) would otherwise keep shadowing the new upstream file from a
+    # runtime directory that outlives the process. Current files are never
+    # removed: other workers may be rendering them.
+    current = {templates_dir / template for template in templates}
+    for stale in templates_dir.rglob("*.html"):
+        if stale not in current:
+            stale.unlink(missing_ok=True)
+    return templates_dir
 
 
 def _sanitized_mount_path(env_var: str, default: str) -> str:
@@ -664,6 +745,7 @@ def _write_config(
     path: Path,
     *,
     server_url: str,
+    html_templates_dir: Path,
     table_prefix: str = "ogc_",
     template_path: Path | None = None,
     include_edr: bool = False,
@@ -702,7 +784,7 @@ def _write_config(
     config = template.format(
         server_url=server_url,
         terms_of_service_url=_terms_of_service_url(),
-        templates_path=_html_templates_dir(),
+        templates_path=html_templates_dir,
         postgres_host=host,
         postgres_port=port,
         postgres_db=dbname,
@@ -913,7 +995,12 @@ def mount_pygeoapi(app: FastAPI) -> None:
     pygeoapi_dir = _pygeoapi_dir()
     config_path = pygeoapi_dir / "pygeoapi-config.yml"
     openapi_path = pygeoapi_dir / "pygeoapi-openapi.yml"
-    _write_config(config_path, server_url=_server_url(), include_edr=True)
+    _write_config(
+        config_path,
+        server_url=_server_url(),
+        html_templates_dir=_write_html_templates(pygeoapi_dir),
+        include_edr=True,
+    )
     _generate_openapi(config_path, openapi_path)
 
     pygeoapi_app = _load_pygeoapi_app("public", config_path, openapi_path)
@@ -952,6 +1039,7 @@ def mount_pygeoapi_internal(app: FastAPI) -> None:
     _write_config(
         config_path,
         server_url=_internal_server_url(),
+        html_templates_dir=_write_html_templates(internal_dir),
         table_prefix="ogc_internal_",
         template_path=_internal_template_path(),
         include_edr=True,

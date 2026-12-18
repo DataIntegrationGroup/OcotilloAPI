@@ -1614,7 +1614,7 @@ def test_collection_html_page_renders(ogc_client, mount, legacy_readings):
     """A browser's request for the collection page gets HTML, not a 500.
 
     Qualifiers have no unit, which 500'd pygeoapi's own collection.html;
-    core/pygeoapi_templates overrides it.
+    HTML_TEMPLATE_PATCHES (core/pygeoapi.py) patches it.
     """
     response = ogc_client.get(
         f"{mount}/{COLLECTION}",
