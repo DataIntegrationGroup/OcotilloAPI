@@ -13,6 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ===============================================================================
+from datetime import date
 from typing import Optional, List, TYPE_CHECKING
 
 from geoalchemy2 import Geometry, WKBElement
@@ -25,7 +26,6 @@ from core.constants import SRID_WGS84
 from db.base import Base, AutoBaseMixin, ReleaseMixin, lexicon_term
 
 if TYPE_CHECKING:
-    from db.group import GroupThingAssociation
     from db.thing import Thing
 
 
@@ -33,6 +33,8 @@ class Group(Base, AutoBaseMixin, ReleaseMixin):
     # --- Column Definitions ---
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str] = mapped_column(String(255), nullable=True)
+    start_date: Mapped[Optional[date]] = mapped_column(nullable=True)
+    end_date: Mapped[Optional[date]] = mapped_column(nullable=True)
     project_area: Mapped[Optional[WKBElement]] = mapped_column(
         Geometry(geometry_type="MULTIPOLYGON", srid=SRID_WGS84, spatial_index=True)
     )
