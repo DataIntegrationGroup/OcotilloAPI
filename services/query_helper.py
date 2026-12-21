@@ -40,10 +40,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Session
 from sqlalchemy.sql.elements import OperatorExpression
-from starlette.status import HTTP_404_NOT_FOUND
 
 from db import search as search_func
 from services.env import to_bool
+from services.exceptions_helper import get_or_404
 from services.regex import QUERY_REGEX
 
 # -----------------------------------------------------------------------------
@@ -170,14 +170,7 @@ def simple_get_by_id(
     """
     Helper function to get a record by ID from the database.
     """
-
-    item = session.get(table, item_id)
-    if item is None:
-        raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=f"{table.__name__} with ID {item_id} not found.",
-        )
-    return item
+    return get_or_404(session, table, item_id)
 
 
 def simple_all_getter(session, table) -> list[object]:

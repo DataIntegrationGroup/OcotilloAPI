@@ -1,8 +1,5 @@
-from fastapi import HTTPException
 from fastapi_pagination.ext.sqlalchemy import paginate
-from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
-from starlette.status import HTTP_404_NOT_FOUND
 
 from db import (
     Contact,
@@ -16,6 +13,7 @@ from db import (
     ThingAquiferAssociation,
     ThingContactAssociation,
 )
+from services.exceptions_helper import get_or_404
 from services.query_helper import order_sort_filter
 
 THING_RESPONSE_BASE = (
@@ -104,12 +102,4 @@ def get_sample_by_id_with_relationships(
     session: Session,
     sample_id: int,
 ) -> Sample:
-    sql = select(Sample).where(Sample.id == sample_id)
-    sql = sql.options(*SAMPLE_LOADER_OPTIONS)
-    sample = session.execute(sql).unique().scalar_one_or_none()
-    if sample is None:
-        raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=f"Sample with ID {sample_id} not found.",
-        )
-    return sample
+    return get_or_404(session, Sample, sample_id, options=SAMPLE_LOADER_OPTIONS)

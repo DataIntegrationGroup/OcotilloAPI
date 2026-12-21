@@ -17,13 +17,11 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Query, Request
 from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import selectinload
 from starlette.status import (
     HTTP_200_OK,
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
-    HTTP_409_CONFLICT,
 )
 
 from api.pagination import CustomPage
@@ -54,7 +52,7 @@ from schemas.thing import (
 from schemas.well_details import WellDetailsResponse
 from schemas.well_export import WellExportResponse
 from services.crud_helper import model_patcher, model_adder, model_deleter
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import ConstraintRule, translate_db_errors
 from services.lexicon_helper import get_terms_by_category
 from services.query_helper import (
     simple_get_by_id,
@@ -78,66 +76,24 @@ from services.well_details_helper import (
 router = APIRouter(prefix="/thing", tags=["thing"])
 
 
-def database_error_handler(
-    payload: CreateWell | CreateSpring | CreateWellScreen | CreateThingIdLink,
-    error: IntegrityError | ProgrammingError,
-) -> None:
-    """
-    Handle errors raised by the database when adding or updating a thing.
-    """
+def _invalid_screen_type(value) -> str:
+    valid_terms = " | ".join(t["term"] for t in get_terms_by_category("screen_type"))
+    return f"{value} is an invalid screen type. Valid types are: {valid_terms}."
 
-    orig = getattr(error, "orig", None)
-    if hasattr(orig, "args") and orig.args and isinstance(orig.args[0], dict):
-        error_message = orig.args[0].get("M", "")
-    else:
-        error_message = str(orig or error)
 
-    if 'constraint "group_thing_association_group_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "group_id"],
-            "msg": f"Group with ID {payload.group_id} not found.",
-            "type": "value_error",
-            "input": {"group_id": payload.group_id},
-        }
-    elif 'constraint "location_thing_association_location_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "location_id"],
-            "msg": f"Location with ID {payload.location_id} not found.",
-            "type": "value_error",
-            "input": {"location_id": payload.location_id},
-        }
-    elif 'constraint "well_screen_thing_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "thing_id"],
-            "msg": f"Thing with ID {payload.thing_id} not found.",
-            "type": "value_error",
-            "input": {"thing_id": payload.thing_id},
-        }
-    elif 'constraint "well_screen_screen_type_fkey"' in error_message:
-        valid_screen_types = get_terms_by_category("casing_material")
-        valid_screen_types_for_msg = " | ".join(valid_screen_types)
-        detail = {
-            "loc": ["body", "screen_type"],
-            "msg": f"{payload.screen_type} is an invalid screen type. Valid types are: {valid_screen_types_for_msg}.",
-            "type": "value_error",
-            "input": {"screen_type": payload.screen_type},
-        }
-    elif 'constraint "thing_id_link_thing_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "thing_id"],
-            "msg": f"Thing with ID {payload.thing_id} not found.",
-            "type": "value_error",
-            "input": {"thing_id": payload.thing_id},
-        }
-    else:
-        detail = {
-            "loc": ["body"],
-            "msg": error_message,
-            "type": "value_error",
-            "input": {},
-        }
+_THING_NOT_FOUND = ConstraintRule("thing_id", "Thing with ID {value} not found.")
 
-    raise PydanticStyleException(status_code=HTTP_409_CONFLICT, detail=[detail])
+CONSTRAINT_RULES = {
+    "group_thing_association_group_id_fkey": ConstraintRule(
+        "group_id", "Group with ID {value} not found."
+    ),
+    "location_thing_association_location_id_fkey": ConstraintRule(
+        "location_id", "Location with ID {value} not found."
+    ),
+    "well_screen_thing_id_fkey": _THING_NOT_FOUND,
+    "well_screen_screen_type_fkey": ConstraintRule("screen_type", _invalid_screen_type),
+    "thing_id_link_thing_id_fkey": _THING_NOT_FOUND,
+}
 
 
 # GET ==========================================================================
@@ -446,10 +402,8 @@ def create_thing_id_link(
     """
     Create a new link between a thing and an alternate ID.
     """
-    try:
+    with translate_db_errors(link_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         return model_adder(session, ThingIdLink, link_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(link_data, e)
 
 
 @router.post(
@@ -466,12 +420,10 @@ def create_well(
     """
     Create a new water well in the database.
     """
-    try:
+    with translate_db_errors(thing_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         thing = add_thing(session=session, data=thing_data, request=request, user=user)
         modify_well_descriptor_tables(session, thing, thing_data, user)
         return thing
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(thing_data, e)
 
 
 @router.post(
@@ -488,10 +440,8 @@ def create_spring(
     """
     Create a new well in the database.
     """
-    try:
+    with translate_db_errors(thing_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         return add_thing(session=session, data=thing_data, request=request, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(thing_data, e)
 
 
 @router.post(
@@ -507,12 +457,10 @@ def create_wellscreen(
     """
     Create a new well screen in the database.
     """
-    try:
+    with translate_db_errors(
+        well_screen_data, CONSTRAINT_RULES, unmatched_as_conflict=True
+    ):
         return add_well_screen(session, well_screen_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(well_screen_data, e)
-    except PydanticStyleException as e:
-        raise e
 
 
 # PATCH ========================================================================

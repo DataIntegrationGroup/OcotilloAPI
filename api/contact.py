@@ -18,7 +18,6 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from sqlalchemy import select
 from starlette import status
-from sqlalchemy.exc import IntegrityError, ProgrammingError
 from api.pagination import CustomPage
 from fastapi_pagination.ext.sqlalchemy import paginate
 
@@ -50,73 +49,33 @@ from services.query_helper import (
     simple_get_by_id,
     paginated_all_getter,
 )
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import (
+    ConstraintRule,
+    conflict,
+    translate_db_errors,
+)
 
 router = APIRouter(prefix="/contact", tags=["contact"])
 
-# ====== DB ERROR HANDLERS =====================================================
+# ====== DB ERROR RULES ========================================================
 
 
-def database_error_handler(
-    payload: CreateAddress | CreateEmail | CreateContact | CreatePhone,
-    error: IntegrityError | ProgrammingError,
-) -> None:
-    """
-    Handle errors raised by the database when adding or updating a sample.
-    """
+def _invalid_contact_type(_value) -> str:
+    valid_terms = " | ".join(t["term"] for t in get_terms_by_category("contact_type"))
+    return f"Invalid contact_type. Valid terms are: {valid_terms}"
 
-    orig = getattr(error, "orig", None)
-    if hasattr(orig, "args") and orig.args and isinstance(orig.args[0], dict):
-        error_message = orig.args[0].get("M", "")
-    else:
-        error_message = str(orig or error)
 
-    if 'constraint "thing_contact_association_thing_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "thing_id"],
-            "msg": f"Thing with ID {payload.thing_id} not found.",
-            "type": "value_error",
-            "input": {"thing_id": payload.thing_id},
-        }
-    elif 'constraint "email_contact_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "contact_id"],
-            "msg": f"Contact with ID {payload.contact_id} not found.",
-            "type": "value_error",
-            "input": {"contact_id": payload.contact_id},
-        }
-    elif 'constraint "phone_contact_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "contact_id"],
-            "msg": f"Contact with ID {payload.contact_id} not found.",
-            "type": "value_error",
-            "input": {"contact_id": payload.contact_id},
-        }
-    elif 'constraint "address_contact_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "contact_id"],
-            "msg": f"Contact with ID {payload.contact_id} not found.",
-            "type": "value_error",
-            "input": {"contact_id": payload.contact_id},
-        }
-    elif 'constraint "contact_contact_type_fkey"' in error_message:
-        valid_terms = get_terms_by_category("contact_type")
-        valid_contact_types_for_msg = " | ".join(valid_terms)
-        detail = {
-            "loc": ["body", "contact_type"],
-            "msg": f"Invalid contact_type. Valid terms are: {valid_contact_types_for_msg}",
-            "type": "value_error",
-            "input": {"contact_type": payload.contact_type},
-        }
-    else:
-        detail = {
-            "loc": ["body"],
-            "msg": error_message,
-            "type": "value_error",
-            "input": {},
-        }
+_CONTACT_NOT_FOUND = ConstraintRule("contact_id", "Contact with ID {value} not found.")
 
-    raise PydanticStyleException(status_code=status.HTTP_409_CONFLICT, detail=[detail])
+CONSTRAINT_RULES = {
+    "thing_contact_association_thing_id_fkey": ConstraintRule(
+        "thing_id", "Thing with ID {value} not found."
+    ),
+    "email_contact_id_fkey": _CONTACT_NOT_FOUND,
+    "phone_contact_id_fkey": _CONTACT_NOT_FOUND,
+    "address_contact_id_fkey": _CONTACT_NOT_FOUND,
+    "contact_contact_type_fkey": ConstraintRule("contact_type", _invalid_contact_type),
+}
 
 
 # ====== POST ==================================================================
@@ -130,10 +89,10 @@ def database_error_handler(
 def create_contact(
     contact_data: CreateContact, session: session_dependency, user: amp_admin_dependency
 ) -> ContactResponse:
-    try:
+    with translate_db_errors(
+        contact_data, CONSTRAINT_RULES, unmatched_as_conflict=True
+    ):
         return add_contact(session, contact_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(contact_data, e)
 
 
 @router.post(
@@ -153,10 +112,10 @@ def create_address(
     :param session: Database session
     :return: Response containing the added address
     """
-    try:
+    with translate_db_errors(
+        address_data, CONSTRAINT_RULES, unmatched_as_conflict=True
+    ):
         return model_adder(session, Address, address_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(address_data, e)
 
 
 @router.post(
@@ -169,10 +128,8 @@ def create_email(
     session: session_dependency,
     user: amp_admin_dependency,
 ) -> EmailResponse:
-    try:
+    with translate_db_errors(email_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         return model_adder(session, Email, email_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(email_data, e)
 
 
 @router.post(
@@ -185,10 +142,8 @@ def create_phone(
     session: session_dependency,
     user: amp_admin_dependency,
 ) -> PhoneResponse:
-    try:
+    with translate_db_errors(phone_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         return model_adder(session, Phone, phone_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(phone_data, e)
 
 
 # @router.post(
@@ -331,40 +286,26 @@ def update_contact(
         and payload_excluding_unsets.get("name", "unset") is None
         and payload_excluding_unsets.get("organization", "unset") == "unset"
     ):
-        raise PydanticStyleException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=[
-                {
-                    "loc": ["body", "name"],
-                    "msg": "name cannot be set to None because organization is already None.",
-                    "type": "value_error",
-                    "input": {"name": payload_excluding_unsets.get("name")},
-                }
-            ],
+        raise conflict(
+            ["body", "name"],
+            "name cannot be set to None because organization is already None.",
+            {"name": payload_excluding_unsets.get("name")},
         )
     elif (
         contact.name is None
         and payload_excluding_unsets.get("organization", "unset") is None
         and payload_excluding_unsets.get("name", "unset") == "unset"
     ):
-        raise PydanticStyleException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=[
-                {
-                    "loc": ["body", "organization"],
-                    "msg": "organization cannot be set to None because name is already None.",
-                    "type": "value_error",
-                    "input": {
-                        "organization": payload_excluding_unsets.get("organization")
-                    },
-                }
-            ],
+        raise conflict(
+            ["body", "organization"],
+            "organization cannot be set to None because name is already None.",
+            {"organization": payload_excluding_unsets.get("organization")},
         )
 
-    try:
+    with translate_db_errors(
+        contact_data, CONSTRAINT_RULES, unmatched_as_conflict=True
+    ):
         return model_patcher(session, Contact, contact_id, contact_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(contact_data, e)
 
 
 # ====== GET ===================================================================

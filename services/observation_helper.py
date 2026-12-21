@@ -8,7 +8,7 @@ from fastapi_pagination.ext.sqlalchemy import paginate
 from pydantic import BaseModel
 from sqlalchemy import asc, select, desc
 from sqlalchemy.orm import Session
-from starlette.status import HTTP_404_NOT_FOUND, HTTP_422_UNPROCESSABLE_CONTENT
+from starlette.status import HTTP_422_UNPROCESSABLE_CONTENT
 
 from db import (
     Observation,
@@ -25,7 +25,7 @@ from schemas.observation import (
     WaterChemistryObservationResponse,
     GroundwaterLevelObservationResponse,
 )
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import not_found, pydantic_error
 from services.env import get_bool_env
 from services.query_helper import simple_get_by_id, order_sort_filter
 
@@ -214,19 +214,12 @@ def _sorted_transducer_query(query, sort: str | None, order: str | None):
     ordered page reads as data changing, not as a bad request.
     """
     if sort and sort not in _TRANSDUCER_SORT_COLUMNS:
-        raise PydanticStyleException(
-            status_code=HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=[
-                {
-                    "loc": ["query", "sort"],
-                    "msg": (
-                        f"Cannot sort by '{sort}'. Valid fields: "
-                        f"{', '.join(sorted(_TRANSDUCER_SORT_COLUMNS))}"
-                    ),
-                    "type": "value_error",
-                    "input": sort,
-                }
-            ],
+        raise pydantic_error(
+            HTTP_422_UNPROCESSABLE_CONTENT,
+            ["query", "sort"],
+            f"Cannot sort by '{sort}'. Valid fields: "
+            f"{', '.join(sorted(_TRANSDUCER_SORT_COLUMNS))}",
+            sort,
         )
 
     normalized_order = (order or "desc").lower()
@@ -234,19 +227,12 @@ def _sorted_transducer_query(query, sort: str | None, order: str | None):
         # Rejected for the same reason an unknown sort field is: anything other
         # than `asc` used to fall through to descending, so `order=ascending`
         # returned 200 with the opposite of what was asked for.
-        raise PydanticStyleException(
-            status_code=HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=[
-                {
-                    "loc": ["query", "order"],
-                    "msg": (
-                        f"Cannot order by '{order}'. Valid values: "
-                        f"{', '.join(sorted(_TRANSDUCER_SORT_ORDERS))}"
-                    ),
-                    "type": "value_error",
-                    "input": order,
-                }
-            ],
+        raise pydantic_error(
+            HTTP_422_UNPROCESSABLE_CONTENT,
+            ["query", "order"],
+            f"Cannot order by '{order}'. Valid values: "
+            f"{', '.join(sorted(_TRANSDUCER_SORT_ORDERS))}",
+            order,
         )
 
     column = _TRANSDUCER_SORT_COLUMNS.get(
@@ -346,16 +332,10 @@ def verify_observed_property_corresponds_with_activity_type(
     actual_activity_type = observation.sample.field_activity.activity_type
 
     if actual_activity_type != requested_activity_type:
-        raise PydanticStyleException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=[
-                {
-                    "loc": ["path", "observation_id"],
-                    "type": "value_error",
-                    "input": {"observation_id": observation.id},
-                    "msg": f"Observation with ID {observation.id} is not a {requested_activity_type} observation. It is a {actual_activity_type} observation.",
-                }
-            ],
+        raise not_found(
+            ["path", "observation_id"],
+            f"Observation with ID {observation.id} is not a {requested_activity_type} observation. It is a {actual_activity_type} observation.",
+            {"observation_id": observation.id},
         )
 
 
