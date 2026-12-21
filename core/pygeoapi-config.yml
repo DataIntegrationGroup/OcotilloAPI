@@ -18,6 +18,11 @@ server:
   map:
     url: https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png
     attribution: "© OpenStreetMap contributors"
+  # pygeoapi templates with HTML_TEMPLATE_PATCHES applied, written at startup
+  # by core/pygeoapi.py. Searched before pygeoapi's own templates, so only the
+  # patched files change. No `static` key: pygeoapi keeps its static files.
+  templates:
+    path: {templates_path}
 
 logging:
   level: INFO
