@@ -464,8 +464,8 @@ def get_transferable_wells(
     # NMBGMR
     usgs_df = df[df["DataSource"] == "USGS"]
 
-    waterlevel_df = read_csv("WaterLevels")
-    waterlevel_df = waterlevel_df[waterlevel_df["MeasuringAgency"] == "NMBGMR"]
+    all_waterlevel_df = read_csv("WaterLevels")
+    waterlevel_df = all_waterlevel_df[all_waterlevel_df["MeasuringAgency"] == "NMBGMR"]
 
     usgs_pointids = (
         usgs_df[usgs_df["PointID"].isin(waterlevel_df["PointID"])]["PointID"]
@@ -491,7 +491,52 @@ def get_transferable_wells(
     logger.info(f"ownerpointids: {len(ownerpointids)} {ownerpointids[:10]}")
     pointids = pointids + ownerpointids
 
+    measured_pointids = get_blank_datasource_measured_pointids(df, all_waterlevel_df)
+    logger.info(
+        f"blank DataSource pointids with measurements: {len(measured_pointids)} "
+        f"{measured_pointids[:10]}"
+    )
+    pointids = pointids + measured_pointids
+
     return df[df["DataSource"].isin(valid_datasources) | df["PointID"].isin(pointids)]
+
+
+def get_blank_datasource_measured_pointids(
+    df: pd.DataFrame, waterlevel_df: pd.DataFrame
+) -> list[str]:
+    """PointIDs of wells with a blank DataSource that carry measurements.
+
+    A blank DataSource matches no row in valid_welldata_datasources.csv, so
+    without this rule those wells are dropped along with their water levels,
+    chemistry and transducer data (BDMS-1686). Bare records stay excluded.
+    A well counts as measured when it has a water level from an agency the
+    water level transfer keeps, a chemistry sample, or continuous data.
+    """
+    datasource = df["DataSource"]
+    blank = df[datasource.isna() | (datasource.astype(str).str.strip() == "")]
+    if blank.empty:
+        return []
+
+    candidates = set(blank["PointID"].dropna())
+    measured = set(filter_by_valid_measuring_agency(waterlevel_df)["PointID"])
+
+    for table in ("WaterLevelsContinuous_Pressure", "WaterLevelsContinuous_Acoustic"):
+        continuous_df = read_csv(table, usecols=["PointID"])
+        measured |= set(continuous_df["PointID"].dropna())
+
+    if "LocationId" in blank.columns:
+        chemistry_df = read_csv("Chemistry_SampleInfo", usecols=["LocationId"])
+        sampled_locations = {
+            str(v).strip().lower() for v in chemistry_df["LocationId"].dropna()
+        }
+        measured |= {
+            pid
+            for pid, location_id in zip(blank["PointID"], blank["LocationId"])
+            if location_id is not None
+            and str(location_id).strip().lower() in sampled_locations
+        }
+
+    return sorted(candidates & measured)
 
 
 def filter_by_valid_measuring_agency(df: pd.DataFrame) -> pd.DataFrame:
