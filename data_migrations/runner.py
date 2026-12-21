@@ -29,14 +29,28 @@ from sqlalchemy import (
     MetaData,
     String,
     Table,
+    event,
     func,
     select,
 )
 from sqlalchemy.orm import Session
 
 from data_migrations.base import DataMigration
+from data_migrations.log import ensure_logging, logger
 from data_migrations.registry import get_migration, list_migrations
-from transfers.logger import logger
+
+# Applied migrations that commit inside run(). They predate the commit check,
+# and only run again under --force. New migrations must not be added here: the
+# runner commits a migration's changes together with its history row, and a
+# commit inside run() leaves changes applied with no history row if anything
+# fails afterwards.
+COMMITS_INSIDE_RUN = frozenset(
+    {
+        "20260205_0001_move_nma_location_notes",
+        "20260714_0001_publish_project_areas",
+        "20260905_0003_group_table_parity_with_staging",
+    }
+)
 
 metadata = MetaData()
 data_migration_history = Table(
@@ -151,22 +165,65 @@ def _ensure_alembic_applied(
         )
 
 
+class MigrationCommitError(RuntimeError):
+    """A migration committed inside run() or dry_run()."""
+
+
+def _call_without_commit(session: Session, migration: DataMigration, fn) -> object:
+    """Call fn(session), raising if it commits.
+
+    The listener is removed before returning, so the runner's own commit of the
+    history row afterwards is unaffected.
+    """
+
+    def _refuse_commit(_session: Session) -> None:
+        raise MigrationCommitError(
+            f"Data migration {migration.id} committed inside {fn.__name__}(). "
+            "The runner owns the transaction: flush instead of committing."
+        )
+
+    event.listen(session, "before_commit", _refuse_commit)
+    try:
+        return fn(session)
+    finally:
+        event.remove(session, "before_commit", _refuse_commit)
+
+
+def _is_rerun_safe(migration: DataMigration) -> bool:
+    return migration.is_repeatable or migration.rerun_safe
+
+
+def _refuse_unsafe_force(migration: DataMigration) -> None:
+    raise ValueError(
+        f"Refusing to force a re-run of data migration {migration.id}: it is "
+        "already applied and not marked rerun_safe, so running it again could "
+        "change the same rows a second time. Write a new migration instead."
+    )
+
+
 def run_migration(
     session: Session,
     migration: DataMigration,
     *,
     force: bool = False,
 ) -> bool:
+    ensure_logging()
     ensure_history_table(session)
     applied_revisions = _get_applied_alembic_revisions(session)
     _ensure_alembic_applied(session, migration, applied_revisions=applied_revisions)
 
-    if not migration.is_repeatable and not force and _is_applied(session, migration):
-        logger.info("Skipping data migration %s (already applied)", migration.id)
-        return False
+    if not migration.is_repeatable and _is_applied(session, migration):
+        if not force:
+            logger.info("Skipping data migration %s (already applied)", migration.id)
+            return False
+        if not migration.rerun_safe:
+            _refuse_unsafe_force(migration)
 
     logger.info("Running data migration %s - %s", migration.id, migration.name)
-    migration.run(session)
+    if migration.id in COMMITS_INSIDE_RUN:
+        migration.run(session)
+    else:
+        _call_without_commit(session, migration, migration.run)
     _record_migration(session, migration)
     session.commit()
     return True
@@ -191,10 +248,11 @@ def dry_run_migration(session: Session, migration: DataMigration) -> None:
     if migration.dry_run is None:
         raise ValueError(f"Data migration {migration.id} has no dry run")
 
+    ensure_logging()
     _ensure_alembic_applied(session, migration)
     logger.info("Dry run of data migration %s - %s", migration.id, migration.name)
     try:
-        migration.dry_run(session)
+        _call_without_commit(session, migration, migration.dry_run)
     finally:
         session.rollback()
 
@@ -213,10 +271,25 @@ def run_all(
     force: bool = False,
     allowed_alembic_revisions: set[str] | None = None,
 ) -> list[str]:
+    ensure_logging()
     if allowed_alembic_revisions is None:
         allowed_alembic_revisions = _get_applied_alembic_revisions(session)
+    migrations = list_migrations()
+
+    # Check every forced re-run up front, so a refusal stops run-all before it
+    # has applied (and committed) anything.
+    if force:
+        ensure_history_table(session)
+        for migration in migrations:
+            if (
+                migration.alembic_revision in allowed_alembic_revisions
+                and not _is_rerun_safe(migration)
+                and _is_applied(session, migration)
+            ):
+                _refuse_unsafe_force(migration)
+
     ran = []
-    for migration in list_migrations():
+    for migration in migrations:
         if (
             allowed_alembic_revisions is not None
             and migration.alembic_revision not in allowed_alembic_revisions

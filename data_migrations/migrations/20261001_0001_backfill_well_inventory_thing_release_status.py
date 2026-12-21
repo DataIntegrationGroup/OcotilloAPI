@@ -42,10 +42,15 @@ The current Location is resolved with ``Thing.current_location``, the same
 property the API uses, so the migration and the app agree on which Location a
 Thing is at.
 
-Things are mutated by attribute assignment rather than a bulk Core
-``update()``. ``Thing`` is SQLAlchemy-Continuum versioned, and Continuum only
-writes ``thing_version`` rows from the Session's unit of work. That history is
-the only record of the old values, and therefore the reversal path.
+Things are changed through ``apply_orm_updates`` (``data_migrations/scaffold.py``),
+which assigns attributes rather than issuing a bulk Core ``update()``. ``Thing``
+is SQLAlchemy-Continuum versioned, and Continuum only writes ``thing_version``
+rows from the Session's unit of work. That history is the only record of the
+old values, and therefore the reversal path.
+
+Safe to re-run (``rerun_safe=True``): only Things still at ``draft`` are
+selected, and ``apply_orm_updates`` re-checks ``draft`` under a row lock at
+apply time, so a second run finds nothing to change.
 
 There is no reverse migration. To undo, write a second narrow migration setting
 the same Things back to ``draft``, cross-checked against ``thing_version`` and
@@ -61,19 +66,19 @@ Review the dry run before applying:
 
 from __future__ import annotations
 
-import csv
-from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from data_migrations.base import DataMigration
+from data_migrations.scaffold import (
+    Plan,
+    ReportSpec,
+    apply_orm_updates,
+    planned_migration,
+)
 from db.field import FieldActivity, FieldEvent
 from db.thing import Thing
-from transfers.logger import logger
 
 # The activity type the well inventory importer stamps on every well it creates.
 WELL_INVENTORY_ACTIVITY_TYPE = "well inventory"
@@ -84,19 +89,18 @@ DRAFT = "draft"
 # the rule it ran with, and cannot track a moving import.
 COPYABLE_STATUSES = ("public", "private")
 
-REPORT_DIR = Path("reports")
-
 
 @dataclass(frozen=True)
 class PlannedChange:
-    thing_id: int
+    # Field order is the change report's column order.
     well_name: str
+    thing_id: int
     location_id: int
-    before: str
-    after: str
+    release_status_before: str
+    release_status_after: str
 
 
-def _plan(session: Session) -> list[PlannedChange]:
+def _plan(session: Session) -> Plan[PlannedChange]:
     """Read-only. The Things to change, with their before and after statuses."""
     things = session.scalars(
         select(Thing)
@@ -118,119 +122,27 @@ def _plan(session: Session) -> list[PlannedChange]:
             continue
         changes.append(
             PlannedChange(
-                thing_id=thing.id,
                 well_name=thing.name,
+                thing_id=thing.id,
                 location_id=location.id,
-                before=thing.release_status,
-                after=location.release_status,
+                release_status_before=thing.release_status,
+                release_status_after=location.release_status,
             )
         )
-    return changes
+
+    return Plan(changes)
 
 
-def _write_change_report(changes: list[PlannedChange]) -> Path:
-    """Write what changed to a timestamped CSV.
-
-    This is a plain filesystem write, not part of the database transaction: it
-    is NOT undone by session.rollback(). That is deliberate during a dry run,
-    where the report is the durable artifact you are left with after the
-    database changes are discarded, but it does mean every dry run leaves its
-    own file behind, hence the timestamp in the name.
-    """
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H_%M_%S")
-    path = REPORT_DIR / f"backfill_thing_release_status_{stamp}.csv"
-    with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=[
-                "well_name",
-                "thing_id",
-                "location_id",
-                "release_status_before",
-                "release_status_after",
-            ],
-        )
-        writer.writeheader()
-        for change in changes:
-            writer.writerow(
-                {
-                    "well_name": change.well_name,
-                    "thing_id": change.thing_id,
-                    "location_id": change.location_id,
-                    "release_status_before": change.before,
-                    "release_status_after": change.after,
-                }
-            )
-    return path
-
-
-def _log_plan(changes: list[PlannedChange], report: Path) -> None:
-    for change in changes:
-        logger.info(
-            "  %-20s id=%-7s %s -> %s",
-            change.well_name,
-            change.thing_id,
-            change.before,
-            change.after,
-        )
-    if changes:
-        counts = Counter(change.after for change in changes)
-        logger.info(
-            "thing release status - %d Things: %d to public, %d to private",
-            len(changes),
-            counts["public"],
-            counts["private"],
-        )
-    else:
-        logger.warning("thing release status - no Things matched; nothing to copy")
-    logger.info("thing release status - change report: %s", report)
-
-
-def dry_run(session: Session) -> list[PlannedChange]:
-    changes = _plan(session)
-    _log_plan(changes, _write_change_report(changes))
-    return changes
-
-
-def run(session: Session) -> None:
-    changes = _plan(session)
-    report = _write_change_report(changes)
-    _log_plan(changes, report)
-
-    if not changes:
-        return None
-
-    by_id = {c.thing_id: c for c in changes}
-    things = session.scalars(select(Thing).where(Thing.id.in_(by_id.keys()))).all()
-
-    # Guard against the set shifting between planning and loading; a partial
-    # apply would leave the change report describing rows that never changed.
-    if len(things) != len(changes):
-        raise ValueError(
-            f"expected {len(changes)} Things to change, loaded {len(things)}"
-        )
-
-    for thing in things:
-        thing.release_status = by_id[thing.id].after
-
-    session.flush()
-
-    unchanged = [
-        thing.name for thing in things if thing.release_status != by_id[thing.id].after
-    ]
-    if unchanged:
-        raise ValueError(f"Things not changed after flush: {', '.join(unchanged)}")
-
-    logger.info(
-        "thing release status - copied onto %d Things; change report: %s",
-        len(things),
-        report,
+def _apply(session: Session, plan: Plan[PlannedChange]) -> None:
+    apply_orm_updates(
+        session,
+        Thing,
+        {c.thing_id: {"release_status": c.release_status_after} for c in plan.rows},
+        expect={"release_status": DRAFT},
     )
-    return None
 
 
-MIGRATION = DataMigration(
+MIGRATION = planned_migration(
     id="20261001_0001_backfill_well_inventory_thing_release_status",
     alembic_revision="a3b4c5d6e7f8",
     name="Backfill well inventory Thing release status from its Location",
@@ -241,10 +153,19 @@ MIGRATION = DataMigration(
         "public or private status onto Things carrying a 'well inventory' "
         "field activity that are still draft."
     ),
-    run=run,
-    is_repeatable=False,
-    dry_run=dry_run,
+    plan=_plan,
+    apply=_apply,
+    report=ReportSpec("backfill_thing_release_status", PlannedChange),
+    describe_row=lambda c: (
+        f"{c.well_name:<20} id={c.thing_id:<7} "
+        f"{c.release_status_before} -> {c.release_status_after}"
+    ),
+    log_prefix="thing release status",
+    rerun_safe=True,
 )
+
+run = MIGRATION.run
+dry_run = MIGRATION.dry_run
 
 
 # ============= EOF =============================================

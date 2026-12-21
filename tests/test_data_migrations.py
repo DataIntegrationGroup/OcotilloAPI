@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy_continuum import version_class
 
 move_notes = importlib.import_module(
@@ -1654,7 +1654,7 @@ def _cleanup_things_at_locations(session, pairs):
 
 
 def test_backfill_thing_release_status_copies_public_and_private(tmp_path, monkeypatch):
-    monkeypatch.setattr(backfill_thing_release_status, "REPORT_DIR", tmp_path)
+    monkeypatch.setenv("OCO_DATA_MIGRATION_REPORT_DIR", str(tmp_path))
     with session_ctx() as session:
         public = _make_inventory_thing_at_location(
             session, "Release Public", "draft", "public"
@@ -1676,7 +1676,7 @@ def test_backfill_thing_release_status_copies_public_and_private(tmp_path, monke
 def test_backfill_thing_release_status_leaves_other_activity_types(
     tmp_path, monkeypatch
 ):
-    monkeypatch.setattr(backfill_thing_release_status, "REPORT_DIR", tmp_path)
+    monkeypatch.setenv("OCO_DATA_MIGRATION_REPORT_DIR", str(tmp_path))
     with session_ctx() as session:
         # Same shape, different provenance: not created by the importer.
         other = _make_inventory_thing_at_location(
@@ -1692,7 +1692,7 @@ def test_backfill_thing_release_status_leaves_other_activity_types(
 
 
 def test_backfill_thing_release_status_keeps_non_draft_things(tmp_path, monkeypatch):
-    monkeypatch.setattr(backfill_thing_release_status, "REPORT_DIR", tmp_path)
+    monkeypatch.setenv("OCO_DATA_MIGRATION_REPORT_DIR", str(tmp_path))
     with session_ctx() as session:
         # Someone already chose a status for this Thing; the Location must not
         # override it.
@@ -1709,7 +1709,7 @@ def test_backfill_thing_release_status_keeps_non_draft_things(tmp_path, monkeypa
 
 
 def test_backfill_thing_release_status_leaves_draft_locations(tmp_path, monkeypatch):
-    monkeypatch.setattr(backfill_thing_release_status, "REPORT_DIR", tmp_path)
+    monkeypatch.setenv("OCO_DATA_MIGRATION_REPORT_DIR", str(tmp_path))
     with session_ctx() as session:
         unanswered = _make_inventory_thing_at_location(
             session, "Release Unanswered", "draft", "draft"
@@ -1726,7 +1726,7 @@ def test_backfill_thing_release_status_leaves_draft_locations(tmp_path, monkeypa
 
 
 def test_backfill_thing_release_status_dry_run_writes_nothing(tmp_path, monkeypatch):
-    monkeypatch.setattr(backfill_thing_release_status, "REPORT_DIR", tmp_path)
+    monkeypatch.setenv("OCO_DATA_MIGRATION_REPORT_DIR", str(tmp_path))
     with session_ctx() as session:
         imported = _make_inventory_thing_at_location(
             session, "Release Dry Run", "draft", "public"
@@ -1738,6 +1738,44 @@ def test_backfill_thing_release_status_dry_run_writes_nothing(tmp_path, monkeypa
         session.refresh(imported[0])
         assert imported[0].release_status == "draft"
         assert list(tmp_path.glob("backfill_thing_release_status_*.csv"))
+
+        _cleanup_things_at_locations(session, [imported])
+
+
+def test_backfill_thing_release_status_second_run_changes_nothing(
+    tmp_path, monkeypatch
+):
+    # Marked rerun_safe, so a forced re-run must be a no-op.
+    monkeypatch.setenv("OCO_DATA_MIGRATION_REPORT_DIR", str(tmp_path))
+    ThingVersion = version_class(Thing)
+    with session_ctx() as session:
+        imported = _make_inventory_thing_at_location(
+            session, "Release Run Twice", "draft", "public"
+        )
+
+        backfill_thing_release_status.run(session)
+        session.commit()
+        versions = session.scalar(
+            select(func.count())
+            .select_from(ThingVersion)
+            .where(ThingVersion.id == imported[0].id)
+        )
+
+        assert not backfill_thing_release_status.dry_run(session).rows
+        backfill_thing_release_status.run(session)
+        session.commit()
+
+        session.refresh(imported[0])
+        assert imported[0].release_status == "public"
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(ThingVersion)
+                .where(ThingVersion.id == imported[0].id)
+            )
+            == versions
+        )
+        assert backfill_thing_release_status.MIGRATION.rerun_safe
 
         _cleanup_things_at_locations(session, [imported])
 

@@ -19,6 +19,8 @@ these transfers, keep the following rules in mind to avoid hour-long runs:
   SQLAlchemy `session.execute(stmt, execution_options={"synchronize_session": False})`.
 - If validation is required (Pydantic models, bound schemas), validate first and dump to dicts before the
   Core insert.
+- Exception: Continuum-versioned models (`__versioned__`, e.g. `Thing`, `Location`, `Observation`) need the
+  ORM unit of work to write their `*_version` history. In data migrations use `apply_orm_updates` (section 3).
 
   
 ## 2. Running pytest safely
@@ -30,9 +32,19 @@ these transfers, keep the following rules in mind to avoid hour-long runs:
   right instance before running destructive suites.
 - When done, `deactivate` to exit the venv and avoid polluting other shells.
 
-## 3. Data migrations must be idempotent
-- Data migrations should be safe to re-run without creating duplicate rows or corrupting data.
-- Use upserts or duplicate checks and update source fields only after successful inserts.
+## 3. Data migrations use the scaffold
+- Every new data migration in `data_migrations/migrations/` is built with `planned_migration` from
+  `data_migrations/scaffold.py`, starting from `data_migrations/migrations/_template.py`. A test fails for any
+  new migration that is not. Read **`data_migrations/AGENTS.md`** first; `docs/data-migrations.md` has the
+  reasoning.
+- Write a read-only `_plan` returning a `Plan` of frozen dataclass rows, and an `_apply` that makes exactly
+  those changes. `run` and `dry_run` share that path, and the CSV change report comes from the row dataclass.
+- Never commit inside a migration; the runner commits with the history row and raises on an inner commit.
+- Versioned models (`Thing`, `Location`, `Observation`, anything with `__versioned__`) change through
+  `apply_orm_updates`, never Core `update()`/`delete()` (section 1 does not apply to them), so `*_version`
+  history is written.
+- Prefer selections that exclude rows already changed, so a re-run is a no-op; mark those `rerun_safe=True`.
+  The runner refuses `--force` on any other applied migration.
 
 ## 4. Do a cleanup and code analysis pass after code changes
 - After completing any code modification, do a cleanup and code analysis pass adjusted to the size and risk of the change.
