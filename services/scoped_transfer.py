@@ -21,6 +21,7 @@ from db import (
     Asset,
     AssetThingAssociation,
     Contact,
+    DataProvenance,
     FieldActivity,
     FieldEvent,
     FieldEventParticipant,
@@ -962,6 +963,12 @@ class ScopedWaterLevelTransferer(WaterLevelTransferer):
                 session.add(sample)
                 session.flush()
                 stats["samples_created"] += 1
+
+                provenance = self._make_sample_provenance_row(
+                    session, prep["row"], sample.id, prep["release_status"]
+                )
+                if provenance:
+                    session.add(DataProvenance(**provenance))
 
                 observation = self._make_observation(
                     prep["row"],

@@ -25,6 +25,7 @@ from db.base import Base, AutoBaseMixin, ReleaseMixin
 if TYPE_CHECKING:
     from db.thing import Thing
     from db.location import Location
+    from db.sample import Sample
 
 
 class DataProvenance(AutoBaseMixin, ReleaseMixin, Base):
@@ -86,6 +87,12 @@ class DataProvenance(AutoBaseMixin, ReleaseMixin, Base):
     _location_target: Mapped["Location"] = relationship(
         "Location",
         primaryjoin="and_(foreign(DataProvenance.target_id) == Location.id, DataProvenance.target_table == 'location')",
+        viewonly=True,
+    )
+    # Legacy water levels record who supplied the measurement (BDMS-1687).
+    _sample_target: Mapped["Sample"] = relationship(
+        "Sample",
+        primaryjoin="and_(foreign(DataProvenance.target_id) == Sample.id, DataProvenance.target_table == 'sample')",
         viewonly=True,
     )
 
