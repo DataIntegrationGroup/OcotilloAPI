@@ -504,7 +504,14 @@ def filter_by_valid_measuring_agency(df: pd.DataFrame) -> pd.DataFrame:
         logger.info("Valid Measuring Agencies:")
         for vma in valid_measuring_agencies:
             logger.info(f"  {vma}")
-    return df[df["MeasuringAgency"].isin(valid_measuring_agencies)]
+
+    # A blank agency matches no row in the list, but those levels are
+    # third-party measurements compiled into NM_Aquifer that have no other
+    # public home, so they are kept (BDMS-1687). Their source is recorded as
+    # provenance on the sample by the water level transferers.
+    agency = df["MeasuringAgency"]
+    blank_agency = agency.isna() | (agency.astype(str).str.strip() == "")
+    return df[agency.isin(valid_measuring_agencies) | blank_agency]
 
 
 def filter_to_valid_point_ids(df: pd.DataFrame, pointids: list = None) -> pd.DataFrame:

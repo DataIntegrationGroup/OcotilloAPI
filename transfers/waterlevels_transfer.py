@@ -34,6 +34,8 @@ from db import (
     FieldEventParticipant,
     Parameter,
     Notes,
+    DataProvenance,
+    LexiconTerm,
 )
 from db.engine import session_ctx
 from transfers.transferer import Transferer
@@ -378,6 +380,22 @@ class WaterLevelTransferer(Transferer):
                     )
                     stats["samples_created"] += len(sample_rows)
 
+                # Provenance batch: who supplied each level
+                provenance_rows = [
+                    provenance
+                    for prepared_idx, pos in sample_row_pos_by_prepared_idx.items()
+                    if (
+                        provenance := self._make_sample_provenance_row(
+                            session,
+                            prepared_rows[prepared_idx]["row"],
+                            sample_ids[pos],
+                            prepared_rows[prepared_idx]["release_status"],
+                        )
+                    )
+                ]
+                if provenance_rows:
+                    session.execute(insert(DataProvenance), provenance_rows)
+
                 # Observation batch (non-destroyed rows)
                 observation_rows: list[dict[str, Any]] = []
                 for prepared_idx, prep in enumerate(prepared_rows):
@@ -571,6 +589,51 @@ class WaterLevelTransferer(Transferer):
             "release_status": release_status,
             "review_state": "approved" if release_status == "public" else "provisional",
         }
+
+    def _make_sample_provenance_row(
+        self, session: Session, row, sample_id: int, release_status: str
+    ) -> dict[str, Any] | None:
+        """Record who supplied a legacy water level (BDMS-1687).
+
+        NM_Aquifer keeps the measuring agency and an LU_DataSource code
+        ("S" measured by NMBGMR staff, "R" reported by another person, ...)
+        on each WaterLevels row; nothing else in the new schema holds them,
+        so a level reported by a consultant or a city would otherwise read
+        the same as one the Bureau measured.
+        """
+        code = getattr(row, "DataSource", None)
+        code = None if code is None or pd.isna(code) else str(code).strip() or None
+        agency = getattr(row, "MeasuringAgency", None)
+        agency = (
+            None if agency is None or pd.isna(agency) else str(agency).strip() or None
+        )
+        if code is None and agency is None:
+            return None
+
+        source_type = None
+        if code is not None:
+            term = lexicon_mapper.map_value(f"LU_DataSource:{code}", default="")
+            if term in self._get_lexicon_terms(session):
+                source_type = term
+
+        return {
+            "target_id": sample_id,
+            "target_table": "sample",
+            "field_name": None,
+            "source_type": source_type,
+            "source_reference": (
+                f"NM_Aquifer WaterLevels: MeasuringAgency={agency or '(blank)'}; "
+                f"DataSource={code or '(blank)'}"
+            ),
+            "release_status": release_status,
+        }
+
+    def _get_lexicon_terms(self, session: Session) -> set[str]:
+        terms = getattr(self, "_lexicon_terms", None)
+        if terms is None:
+            terms = {t for (t,) in session.query(LexiconTerm.term).all()}
+            self._lexicon_terms = terms
+        return terms
 
     def _make_sample(self, row, field_activity, dt_utc, sampler) -> Sample:
         sample_method = self._get_sample_method(row)
