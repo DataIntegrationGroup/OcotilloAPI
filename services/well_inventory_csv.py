@@ -70,7 +70,7 @@ from pydantic import ValidationError
 from schemas.thing import CreateWell
 from schemas.well_inventory import WellInventoryRow
 from services.contact_helper import add_contact
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import PydanticStyleException, pydantic_error
 from services.field_event_participant_helper import (
     ensure_field_event_participants,
     lead_participant,
@@ -434,16 +434,12 @@ def _make_well_permission(
     no PermissionHistory record is created and a 400 error is raised.
     """
     if contact is None:
-        raise PydanticStyleException(
+        raise pydantic_error(
             HTTP_400_BAD_REQUEST,
-            detail=[
-                {
-                    "loc": [],
-                    "msg": f"Permission of type '{permission_type}' cannot be created without a contact.",
-                    "type": "Missing contact",
-                    "input": {"permission_type": permission_type},
-                }
-            ],
+            [],
+            f"Permission of type '{permission_type}' cannot be created without a contact.",
+            {"permission_type": permission_type},
+            "Missing contact",
         )
 
     permission = PermissionHistory(

@@ -36,7 +36,6 @@ from sqlalchemy import select
 from starlette.status import (
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
-    HTTP_404_NOT_FOUND,
 )
 
 from core.dependencies import internal_ogc_dependency, session_dependency
@@ -56,7 +55,7 @@ from schemas.api_key import (
     NewApiKeyResponse,
     UpdateApiKey,
 )
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import not_found
 
 router = APIRouter(prefix="/api_key", tags=["api_key"])
 logger = logging.getLogger(__name__)
@@ -83,16 +82,10 @@ def _owned_key(session, key_id: int, user) -> ApiKey:
         select(ApiKey).where(ApiKey.id == key_id, ApiKey.owner_sub == owner_sub)
     ).one_or_none()
     if key is None:
-        raise PydanticStyleException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=[
-                {
-                    "loc": ["path", "api_key_id"],
-                    "msg": f"API key with ID {key_id} not found.",
-                    "type": "value_error",
-                    "input": {"api_key_id": key_id},
-                }
-            ],
+        raise not_found(
+            ["path", "api_key_id"],
+            f"API key with ID {key_id} not found.",
+            {"api_key_id": key_id},
         )
     return key
 

@@ -19,14 +19,13 @@ from datetime import datetime
 from typing import Sequence, Optional
 from zoneinfo import ZoneInfo
 
-from fastapi import Request, HTTPException
+from fastapi import Request
 from fastapi_pagination.ext.sqlalchemy import paginate
 from pydantic import BaseModel
 from shapely import wkb
 from shapely.geometry import mapping
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session, aliased, selectinload
-from starlette.status import HTTP_404_NOT_FOUND, HTTP_409_CONFLICT
 
 from db import (
     LocationThingAssociation,
@@ -47,7 +46,7 @@ from db import (
 )
 from services.audit_helper import audit_add
 from services.crud_helper import model_patcher
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import conflict, get_or_404, not_found
 from services.env import get_bool_env
 from services.geospatial_helper import make_within_wkt
 from services.query_helper import make_query, order_sort_filter, simple_get_by_id
@@ -206,34 +205,18 @@ def get_thing_type_from_request(request: Request) -> str:
 
 def verify_thing_type_correspondence(thing: Thing, thing_type: str):
     if thing.thing_type != thing_type:
-        raise PydanticStyleException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=[
-                {
-                    "loc": ["path", "thing_id"],
-                    "type": "value_error",
-                    "input": {"thing_id": thing.id},
-                    "msg": f"Thing with ID {thing.id} is not a {thing_type} Thing. It is a {thing.thing_type} Thing.",
-                }
-            ],
+        raise not_found(
+            ["path", "thing_id"],
+            f"Thing with ID {thing.id} is not a {thing_type} Thing. It is a {thing.thing_type} Thing.",
+            {"thing_id": thing.id},
         )
 
 
 def get_thing_of_a_thing_type_by_id(session: Session, request: Request, thing_id: int):
     started_at = time.perf_counter()
     thing_type = get_thing_type_from_request(request)
-    sql = select(Thing).where(Thing.id == thing_id)
-
-    if thing_type == WATER_WELL_THING_TYPE:
-        sql = sql.options(*WATER_WELL_LOADER_OPTIONS)
-
-    thing = session.execute(sql).scalar_one_or_none()
-
-    if not thing:
-        raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=f"Thing with ID {thing_id} not found.",
-        )
+    options = WATER_WELL_LOADER_OPTIONS if thing_type == WATER_WELL_THING_TYPE else None
+    thing = get_or_404(session, Thing, thing_id, options=options)
 
     verify_thing_type_correspondence(thing, thing_type)
     if is_debug_timing_enabled():
@@ -533,16 +516,10 @@ def add_well_screen(session, well_screen_data: BaseModel, user: dict = None):
 
         thing = session.get(Thing, well_screen_data.thing_id)
         if thing.thing_type != "water well":
-            raise PydanticStyleException(
-                status_code=HTTP_409_CONFLICT,
-                detail=[
-                    {
-                        "loc": ["body", "thing_id"],
-                        "type": "value_error",
-                        "input": {"thing_id": thing.id},
-                        "msg": f"Thing with ID {thing.id} is not a water well Thing. It is a {thing.thing_type} Thing.",
-                    }
-                ],
+            raise conflict(
+                ["body", "thing_id"],
+                f"Thing with ID {thing.id} is not a water well Thing. It is a {thing.thing_type} Thing.",
+                {"thing_id": thing.id},
             )
 
         session.commit()

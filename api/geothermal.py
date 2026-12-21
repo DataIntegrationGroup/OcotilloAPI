@@ -27,12 +27,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query
 from fastapi_pagination.ext.sqlalchemy import paginate
-from starlette.status import HTTP_200_OK, HTTP_404_NOT_FOUND
+from starlette.status import HTTP_200_OK
 
 from api.pagination import CustomPage
 from core.dependencies import session_dependency, viewer_dependency
 from schemas.geothermal import GeothermalWellResponse
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import not_found
 from services.geothermal_helper import (
     geothermal_wells_transformer,
     get_geothermal_well_by_id,
@@ -91,16 +91,10 @@ def get_geothermal_well(
     """
     well = get_geothermal_well_by_id(session, well_data_id)
     if well is None:
-        raise PydanticStyleException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=[
-                {
-                    "loc": ["path", "well_data_id"],
-                    "msg": f"Geothermal well with WellDataID {well_data_id} not found.",
-                    "type": "value_error",
-                    "input": {"well_data_id": str(well_data_id)},
-                }
-            ],
+        raise not_found(
+            ["path", "well_data_id"],
+            f"Geothermal well with WellDataID {well_data_id} not found.",
+            {"well_data_id": str(well_data_id)},
         )
     return well
 

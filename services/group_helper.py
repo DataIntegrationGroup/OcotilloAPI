@@ -26,7 +26,7 @@ from db.thing import Thing
 from schemas.group import GroupResponse
 from services.audit_helper import audit_add, audit_update
 from services.edit_notification_helper import EditEvent, notify_edit_event
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import conflict, get_or_404
 from services.query_helper import order_sort_filter
 
 
@@ -79,16 +79,10 @@ def assert_group_name_type_available(
     if session.scalars(stmt).first() is None:
         return
 
-    raise PydanticStyleException(
-        status_code=HTTP_409_CONFLICT,
-        detail=[
-            {
-                "loc": ["body", "name"],
-                "msg": f"Group with name {name} and group_type {group_type} already exists.",
-                "type": "value_error",
-                "input": {"name": name, "group_type": group_type},
-            }
-        ],
+    raise conflict(
+        ["body", "name"],
+        f"Group with name {name} and group_type {group_type} already exists.",
+        {"name": name, "group_type": group_type},
     )
 
 
@@ -100,19 +94,8 @@ def group_to_response(group: Group, well_count: int = 0) -> GroupResponse:
 def add_thing_to_group(
     session: Session, group_id: int, thing_id: int, user: dict
 ) -> GroupThingAssociation:
-    group = session.get(Group, group_id)
-    if group is None:
-        raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=f"Group with ID {group_id} not found.",
-        )
-
-    thing = session.get(Thing, thing_id)
-    if thing is None:
-        raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail=f"Thing with ID {thing_id} not found.",
-        )
+    group = get_or_404(session, Group, group_id)
+    thing = get_or_404(session, Thing, thing_id)
 
     existing = session.execute(
         select(GroupThingAssociation).where(

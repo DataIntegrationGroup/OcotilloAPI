@@ -27,8 +27,6 @@ from datetime import datetime
 from sqlalchemy import delete, insert, select, text, update
 from sqlalchemy.orm import Session
 from starlette.status import (
-    HTTP_404_NOT_FOUND,
-    HTTP_409_CONFLICT,
     HTTP_422_UNPROCESSABLE_CONTENT,
 )
 
@@ -55,7 +53,7 @@ from schemas.transducer import (
     TransducerObservationResponse,
     UpdateTransducerObservation,
 )
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import conflict, not_found, pydantic_error
 
 # A published block has not been reviewed by anyone yet, which on USGS terms is
 # exactly `provisional`. Once a reviewer marks the block `approved` the readings
@@ -66,31 +64,11 @@ _DEFAULT_MATURITY = "provisional"
 
 
 def _not_found(field: str, value, message: str):
-    return PydanticStyleException(
-        status_code=HTTP_404_NOT_FOUND,
-        detail=[
-            {
-                "loc": ["body", field],
-                "msg": message,
-                "type": "value_error",
-                "input": value,
-            }
-        ],
-    )
+    return not_found(["body", field], message, value)
 
 
 def _unprocessable(loc: list, value, message: str):
-    return PydanticStyleException(
-        status_code=HTTP_422_UNPROCESSABLE_CONTENT,
-        detail=[
-            {
-                "loc": loc,
-                "msg": message,
-                "type": "value_error",
-                "input": value,
-            }
-        ],
-    )
+    return pydantic_error(HTTP_422_UNPROCESSABLE_CONTENT, loc, message, value)
 
 
 def _enum_value(value):
@@ -331,20 +309,12 @@ def _overlap_conflict(blocks: list[TransducerObservationBlock]):
         for block in blocks
     ]
     ids = ", ".join(str(block.id) for block in blocks)
-    return PydanticStyleException(
-        status_code=HTTP_409_CONFLICT,
-        detail=[
-            {
-                "loc": ["body", "measurements"],
-                "msg": (
-                    f"Time span overlaps existing block(s) {ids}. Retry with "
-                    "?replace_overlapping=true to replace the stored readings "
-                    "in this span."
-                ),
-                "type": "value_error",
-                "input": {"overlapping_blocks": overlapping},
-            }
-        ],
+    return conflict(
+        ["body", "measurements"],
+        f"Time span overlaps existing block(s) {ids}. Retry with "
+        "?replace_overlapping=true to replace the stored readings "
+        "in this span.",
+        {"overlapping_blocks": overlapping},
     )
 
 
@@ -489,20 +459,12 @@ def _reject_colliding_observations(
     if collisions is None:
         return
 
-    raise PydanticStyleException(
-        status_code=HTTP_409_CONFLICT,
-        detail=[
-            {
-                "loc": ["body", "measurements"],
-                "msg": (
-                    f"Deployment {deployment_id} already has readings in this "
-                    f"time span (earliest {collisions.isoformat()}) that no block "
-                    "covers. Delete them by range before publishing."
-                ),
-                "type": "value_error",
-                "input": {"deployment_id": deployment_id},
-            }
-        ],
+    raise conflict(
+        ["body", "measurements"],
+        f"Deployment {deployment_id} already has readings in this "
+        f"time span (earliest {collisions.isoformat()}) that no block "
+        "covers. Delete them by range before publishing.",
+        {"deployment_id": deployment_id},
     )
 
 
@@ -627,20 +589,6 @@ def _reconcile_blocks(
 # an id cannot reach data the list on the same path would never show.
 
 
-def _observation_not_found(observation_id: int):
-    return PydanticStyleException(
-        status_code=HTTP_404_NOT_FOUND,
-        detail=[
-            {
-                "loc": ["path", "observation_id"],
-                "msg": f"Transducer observation {observation_id} not found",
-                "type": "value_error",
-                "input": observation_id,
-            }
-        ],
-    )
-
-
 def _load_observation(
     session: Session, observation_id: int, parameter_id: int
 ) -> tuple[TransducerObservation, int]:
@@ -657,7 +605,11 @@ def _load_observation(
         .execution_options(populate_existing=True)
     ).first()
     if row is None:
-        raise _observation_not_found(observation_id)
+        raise not_found(
+            ["path", "observation_id"],
+            f"Transducer observation {observation_id} not found",
+            observation_id,
+        )
     observation, thing_id = row
     return observation, thing_id
 
@@ -818,20 +770,6 @@ def delete_transducer_observation(
 # ============= Block review =====================================
 
 
-def _block_not_found(block_id: int):
-    return PydanticStyleException(
-        status_code=HTTP_404_NOT_FOUND,
-        detail=[
-            {
-                "loc": ["path", "block_id"],
-                "msg": f"Transducer observation block {block_id} not found",
-                "type": "value_error",
-                "input": block_id,
-            }
-        ],
-    )
-
-
 def _load_block(
     session: Session, block_id: int, parameter_id: int
 ) -> TransducerObservationBlock:
@@ -844,7 +782,11 @@ def _load_block(
         .execution_options(populate_existing=True)
     ).first()
     if block is None:
-        raise _block_not_found(block_id)
+        raise not_found(
+            ["path", "block_id"],
+            f"Transducer observation block {block_id} not found",
+            block_id,
+        )
     return block
 
 
