@@ -310,21 +310,26 @@ Read **`docs/refine-json-filters-and-virtual-fields.md`** before changing filter
 
 ### Error Handling
 
-All custom exceptions should use `PydanticStyleException` for consistent API error responses:
+Custom exceptions use `PydanticStyleException` (a list of Pydantic-style errors)
+for consistent API error responses. Build single-error ones with the helpers in
+`services/exceptions_helper.py`:
 
 ```python
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import conflict
 
-raise PydanticStyleException(
-    status_code=409,
-    detail=[{
-        "loc": ["body", "sample_name"],
-        "msg": "Sample with sample_name X already exists.",
-        "type": "value_error",
-        "input": {"sample_name": "X"}
-    }]
+raise conflict(
+    ["body", "sample_name"],
+    "Sample with sample_name X already exists.",
+    {"sample_name": "X"},
 )
 ```
+
+`not_found` is the 404 twin and `pydantic_error` takes any status. `get_or_404`
+loads a record by ID and raises a plain `HTTPException` with a string detail;
+the two response shapes are distinct on purpose, so do not merge them.
+
+To turn a database constraint violation into a 409, add the constraint to the
+router's `CONSTRAINT_RULES` and wrap the write in `translate_db_errors`.
 
 **Validation Strategy**:
 - **422 errors**: Pydantic validation on incoming request data (automatic)

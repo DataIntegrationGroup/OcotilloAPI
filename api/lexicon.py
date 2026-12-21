@@ -16,12 +16,10 @@
 from fastapi import APIRouter, Query, HTTPException, Depends
 from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy import select, func
-from sqlalchemy.exc import ProgrammingError
 from starlette.status import (
     HTTP_200_OK,
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
-    HTTP_409_CONFLICT,
 )
 
 from api.pagination import CustomPage
@@ -49,7 +47,7 @@ from schemas.lexicon import (
     UpdateLexiconTriple,
 )
 from services.crud_helper import model_patcher, model_deleter, model_adder
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import ConstraintRule, translate_db_errors
 from services.lexicon_helper import add_lexicon_term, add_lexicon_triple
 from services.query_helper import (
     paginated_all_getter,
@@ -60,37 +58,14 @@ from services.query_helper import (
 router = APIRouter(prefix="/lexicon", tags=["lexicon"])
 
 
-def database_error_handler(
-    payload: UpdateLexiconTriple, error: ProgrammingError
-) -> None:
-    """
-    Handle errors raised by the database when adding or updating a lexicon triple.
-    """
-
-    error_message = error.orig.args[0]["M"]
-
-    if (
-        error_message
-        == 'insert or update on table "lexicon_triple" violates foreign key constraint "lexicon_triple_subject_fkey"'
-    ):
-        detail = {
-            "loc": ["body", "subject"],
-            "msg": f"LexiconTerm with term {payload.subject} not found.",
-            "type": "value_error",
-            "input": {"subject": payload.subject},
-        }
-    elif (
-        error_message
-        == 'insert or update on table "lexicon_triple" violates foreign key constraint "lexicon_triple_object__fkey"'
-    ):
-        detail = {
-            "loc": ["body", "object_"],
-            "msg": f"LexiconTerm with term {payload.object_} not found.",
-            "type": "value_error",
-            "input": {"object_": payload.object_},
-        }
-
-    raise PydanticStyleException(status_code=HTTP_409_CONFLICT, detail=[detail])
+CONSTRAINT_RULES = {
+    "lexicon_triple_subject_fkey": ConstraintRule(
+        "subject", "LexiconTerm with term {value} not found."
+    ),
+    "lexicon_triple_object__fkey": ConstraintRule(
+        "object_", "LexiconTerm with term {value} not found."
+    ),
+}
 
 
 def disabled_endpoint():
@@ -205,10 +180,8 @@ def update_lexicon_triple(
     session: session_dependency,
     user: lexicon_editor_dependency,
 ) -> LexiconTripleResponse:
-    try:
+    with translate_db_errors(triple_data, CONSTRAINT_RULES):
         return model_patcher(session, LexiconTriple, triple_id, triple_data, user=user)
-    except ProgrammingError as e:
-        database_error_handler(triple_data, e)
 
 
 # GET ==========================================================================

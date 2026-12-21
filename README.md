@@ -320,7 +320,7 @@ Notes:
 - All `Update` schema fields are optional and default to `None`
 - All `Response` schema fields are defined as `<type>` if non-nullable and `<type> | None` if nullable
 - All raised exceptions should use the `PydanticStyleException` as defined in `services/exceptions_helper.py`
-- Errors handled by the database should be enumerated and handled in a database_error_handler in each router's file
+- Errors handled by the database should be enumerated in a `CONSTRAINT_RULES` table in each router's file and translated with `translate_db_errors`
 
 ## 📦 Ocotillo CLI
 

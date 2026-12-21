@@ -15,8 +15,7 @@
 # ===============================================================================
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy.exc import IntegrityError, ProgrammingError
-from starlette.status import HTTP_201_CREATED, HTTP_409_CONFLICT
+from starlette.status import HTTP_201_CREATED
 
 from api.pagination import CustomPage
 from core.dependencies import (
@@ -29,7 +28,7 @@ from db.sample import Sample
 from schemas import ResourceNotFoundResponse
 from schemas.sample import CreateSample, SampleResponse, UpdateSample
 from services.crud_helper import model_patcher, model_deleter, model_adder
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import ConstraintRule, translate_db_errors
 from services.sample_helper import (
     get_db_samples,
     get_sample_by_id_with_relationships,
@@ -41,55 +40,21 @@ router = APIRouter(
 )
 
 
-# TODO: add the following database validation handlers
+# TODO: add rules for the following database validations
 # invalid sample_id
 # invalid lexicon terms
 # sample_date of the Sample model cannot be before the
 # event_date of the FieldEvent model
 
 
-def database_error_handler(
-    payload: CreateSample | UpdateSample,
-    error: IntegrityError | ProgrammingError,
-) -> None:
-    """
-    Handle errors raised by the database when adding or updating a sample.
-    """
-    orig = getattr(error, "orig", None)
-    if hasattr(orig, "args") and orig.args and isinstance(orig.args[0], dict):
-        error_message = orig.args[0].get("M", "")
-    else:
-        error_message = str(orig or error)
-    if 'constraint "sample_sample_name_key"' in error_message:
-        detail = {
-            "loc": ["body", "sample_name"],
-            "msg": (
-                f"Sample with sample_name {payload.sample_name} " "already exists."
-            ),
-            "type": "value_error",
-            "input": {"sample_name": payload.sample_name},
-        }
-    elif 'constraint "sample_field_activity_id_fkey"' in error_message:
-        detail = {
-            "loc": ["body", "field_activity_id"],
-            "msg": (
-                f"FieldActivity with ID {payload.field_activity_id} " "does not exist."
-            ),
-            "type": "value_error",
-            "input": {"field_activity_id": payload.field_activity_id},
-        }
-    else:
-        detail = {
-            "loc": ["body"],
-            "msg": error_message,
-            "type": "value_error",
-            "input": {},
-        }
-
-    raise PydanticStyleException(
-        status_code=HTTP_409_CONFLICT,
-        detail=[detail],
-    )
+CONSTRAINT_RULES = {
+    "sample_sample_name_key": ConstraintRule(
+        "sample_name", "Sample with sample_name {value} already exists."
+    ),
+    "sample_field_activity_id_fkey": ConstraintRule(
+        "field_activity_id", "FieldActivity with ID {value} does not exist."
+    ),
+}
 
 
 # ============= Post =============================================
@@ -102,12 +67,10 @@ def add_sample(
     """
     Endpoint to add a sample.
     """
-    try:
+    with translate_db_errors(sample_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         # since this is only one instance N+1 is not a concern for
         # FieldActivity, FieldEvent, and Thing
         return model_adder(session, Sample, sample_data, user=user)
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(sample_data, e)
 
 
 # ============= Update =============================================
@@ -121,7 +84,7 @@ def update_sample(
     """
     Endpoint to update a sample.
     """
-    try:
+    with translate_db_errors(sample_data, CONSTRAINT_RULES, unmatched_as_conflict=True):
         # since this is only one instance N+1 is not a concern for
         # FieldActivity, FieldEvent, and Thing
         return model_patcher(
@@ -131,8 +94,6 @@ def update_sample(
             sample_data,
             user=user,
         )
-    except (IntegrityError, ProgrammingError) as e:
-        database_error_handler(sample_data, e)
 
 
 # ============= Get =============================================

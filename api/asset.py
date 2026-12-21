@@ -20,13 +20,11 @@ import time
 from fastapi import APIRouter, Depends, Form, UploadFile, File
 from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy import delete, select
-from sqlalchemy.exc import ProgrammingError
 from starlette.concurrency import run_in_threadpool
 from starlette.status import (
     HTTP_201_CREATED,
     HTTP_204_NO_CONTENT,
     HTTP_400_BAD_REQUEST,
-    HTTP_409_CONFLICT,
 )
 
 from api.pagination import CustomPage
@@ -52,7 +50,12 @@ from services.edit_notification_helper import (
     notify_edit_event,
 )
 from services.env import get_bool_env
-from services.exceptions_helper import PydanticStyleException
+from services.exceptions_helper import (
+    ConstraintRule,
+    conflict,
+    pydantic_error,
+    translate_db_errors,
+)
 from services.query_helper import simple_get_by_id
 
 router = APIRouter(prefix="/asset", tags=["asset"])
@@ -103,35 +106,13 @@ def get_storage_bucket():
             )
 
 
-def database_error_handler(payload: CreateAsset, error: ProgrammingError) -> None:
-    """
-    Handle errors raised by the database when adding or updating a asset.
-    """
-
-    error_message = error.orig.args[0]["M"]
-
-    if (
-        error_message == 'null value in column "thing_id" of relation '
-        '"asset_thing_association" violates not-null constraint'
-    ):
-        """
-        Developer's notes
-
-        this error occurs because the thing_id is set by the Thing record that
-        is retrieved, so if there is no Thing with thing_id it tries to set
-        thing_id to None in the AssetThingAssociation table
-        """
-        detail = {
-            "loc": ["body", "thing_id"],
-            "msg": f"Thing with ID {payload.thing_id} not found.",
-            "type": "value_error",
-            "input": {"thing_id": payload.thing_id},
-        }
-
-    raise PydanticStyleException(
-        status_code=HTTP_409_CONFLICT,
-        detail=[detail],
-    )
+# The asset's thing_id is only used to look up the Thing for the association, so
+# a missing Thing surfaces as a null in asset_thing_association, not a bad key.
+CONSTRAINT_RULES = {
+    "asset_thing_association.thing_id": ConstraintRule(
+        "thing_id", "Thing with ID {value} not found."
+    ),
+}
 
 
 # POST =======================================================================
@@ -209,19 +190,12 @@ async def upload_and_record_asset(
 
     # ── 1. Validate file type ────────────────────────────────────────────────
     if file.content_type not in ALLOWED_MIME_TYPES:
-        raise PydanticStyleException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=[
-                {
-                    "loc": ["file"],
-                    "msg": (
-                        f"Unsupported file type '{file.content_type}'. "
-                        f"Allowed types: {', '.join(sorted(ALLOWED_MIME_TYPES))}."
-                    ),
-                    "type": "value_error",
-                    "input": {"content_type": file.content_type},
-                }
-            ],
+        raise pydantic_error(
+            HTTP_400_BAD_REQUEST,
+            ["file"],
+            f"Unsupported file type '{file.content_type}'. "
+            f"Allowed types: {', '.join(sorted(ALLOWED_MIME_TYPES))}.",
+            {"content_type": file.content_type},
         )
 
     # ── 2. Validate file size ────────────────────────────────────────────────
@@ -234,34 +208,21 @@ async def upload_and_record_asset(
         file.file.seek(0)
 
     if file_size > MAX_UPLOAD_SIZE_BYTES:
-        raise PydanticStyleException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=[
-                {
-                    "loc": ["file"],
-                    "msg": (
-                        f"File size {file_size} bytes exceeds the maximum "
-                        f"upload size of {MAX_UPLOAD_SIZE_BYTES} bytes (250 MB)."
-                    ),
-                    "type": "value_error",
-                    "input": {"size": file_size},
-                }
-            ],
+        raise pydantic_error(
+            HTTP_400_BAD_REQUEST,
+            ["file"],
+            f"File size {file_size} bytes exceeds the maximum "
+            f"upload size of {MAX_UPLOAD_SIZE_BYTES} bytes (250 MB).",
+            {"size": file_size},
         )
 
     # ── 3. Validate the Thing exists (before upload to avoid orphaned blobs) ─
     thing = session.get(Thing, thing_id)
     if thing is None:
-        raise PydanticStyleException(
-            status_code=HTTP_409_CONFLICT,
-            detail=[
-                {
-                    "loc": ["body", "thing_id"],
-                    "msg": f"Thing with ID {thing_id} not found.",
-                    "type": "value_error",
-                    "input": {"thing_id": thing_id},
-                }
-            ],
+        raise conflict(
+            ["body", "thing_id"],
+            f"Thing with ID {thing_id} not found.",
+            {"thing_id": thing_id},
         )
 
     # ── 4. Upload file to GCS (blocking I/O — run in thread pool) ────────────
@@ -388,7 +349,7 @@ async def add_asset(
     asset_data: CreateAsset,
 ) -> AssetResponse | None:
 
-    try:
+    with translate_db_errors(asset_data, CONSTRAINT_RULES):
         data = asset_data.model_dump()
         thing_id = data.pop("thing_id", None)
 
@@ -424,8 +385,6 @@ async def add_asset(
         session.refresh(asset)
 
         return asset
-    except ProgrammingError as e:
-        database_error_handler(asset_data, e)
 
 
 # GET ========================================================================
@@ -534,16 +493,10 @@ async def update_asset_thing_association(
     if thing_id is not None:
         thing = session.get(Thing, thing_id)
         if thing is None:
-            raise PydanticStyleException(
-                status_code=HTTP_409_CONFLICT,
-                detail=[
-                    {
-                        "loc": ["body", "thing_id"],
-                        "msg": f"Thing with ID {thing_id} not found.",
-                        "type": "value_error",
-                        "input": {"thing_id": thing_id},
-                    }
-                ],
+            raise conflict(
+                ["body", "thing_id"],
+                f"Thing with ID {thing_id} not found.",
+                {"thing_id": thing_id},
             )
 
     association_delete = delete(AssetThingAssociation).where(
